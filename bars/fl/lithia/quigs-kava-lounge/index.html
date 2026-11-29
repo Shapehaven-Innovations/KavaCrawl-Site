@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Quig’s Kava Lounge in Lithia, FL | KavaCrawl</title>
-<meta name="description" content="Quig’s Kava Lounge is a kava bar at 16741 Fishhawk Blvd, Lithia, FL. See menu prices, plus nearby kava bars.">
+<meta name="description" content="Quig’s Kava Lounge is a kava bar at 16741 Fishhawk Blvd, Lithia, FL. See events and menu prices, plus nearby kava bars.">
 <link rel="canonical" href="https://kavacrawl.app/bars/fl/lithia/quigs-kava-lounge/">
 <link rel="icon" type="image/png" sizes="32x32" href="/assets/favicon-32.png">
 <link rel="icon" type="image/png" sizes="48x48" href="/assets/favicon-48.png">
@@ -12,12 +12,12 @@
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="KavaCrawl">
 <meta property="og:title" content="Quig’s Kava Lounge in Lithia, FL | KavaCrawl">
-<meta property="og:description" content="Quig’s Kava Lounge is a kava bar at 16741 Fishhawk Blvd, Lithia, FL. See menu prices, plus nearby kava bars.">
+<meta property="og:description" content="Quig’s Kava Lounge is a kava bar at 16741 Fishhawk Blvd, Lithia, FL. See events and menu prices, plus nearby kava bars.">
 <meta property="og:url" content="https://kavacrawl.app/bars/fl/lithia/quigs-kava-lounge/">
 <meta property="og:image" content="https://kavacrawl.app/assets/lifestyle.png">
 <meta name="twitter:card" content="summary">
 <meta name="twitter:title" content="Quig’s Kava Lounge in Lithia, FL | KavaCrawl">
-<meta name="twitter:description" content="Quig’s Kava Lounge is a kava bar at 16741 Fishhawk Blvd, Lithia, FL. See menu prices, plus nearby kava bars.">
+<meta name="twitter:description" content="Quig’s Kava Lounge is a kava bar at 16741 Fishhawk Blvd, Lithia, FL. See events and menu prices, plus nearby kava bars.">
 <meta name="twitter:image" content="https://kavacrawl.app/assets/lifestyle.png">
 <style>
 /* Bar pages (/bars/{st}/{city}/{slug}/). Copied from the approved mockup, which copies the tokens and
@@ -213,6 +213,13 @@ nav .btn.go svg{width:12px;height:12px}
     </div>
   </header>
   <div class="stack">
+  <section class="panel" id="events" aria-labelledby="events-h">
+    <header><h2 id="events-h">Events</h2><p>Weekly, as posted by the bar</p></header>
+    <ul class="chips" id="tonight" aria-label="Tonight" hidden></ul>
+    <ul class="events">
+      <li data-i="0"><span class="d">Thu</span><span><span class="nm">Men’s Meet Up</span></span><span class="t">7 PM &ndash; 9 PM</span></li>
+    </ul>
+  </section>
   <section class="panel" id="menu" aria-labelledby="menu-h">
     <header><h2 id="menu-h">Menu</h2><p>Latest prices we have</p></header>
     <ul class="menu">
@@ -280,7 +287,7 @@ nav .btn.go svg{width:12px;height:12px}
   <section class="panel near-panel" id="nearby" aria-labelledby="nearby-h">
     <header><h2 id="nearby-h">Nearby bars</h2><p>Closest, in a straight line</p></header>
     <ul class="near">
-      <li><a href="/bars/fl/brandon/moon-mountain/"><span class="nm">Moon Mountain</span><span class="meta"><span class="score" title="KavaCrawl Index">25</span></span><span class="sub">7.6 mi</span></a></li>
+      <li><a href="/bars/fl/brandon/moon-mountain/"><span class="nm">Moon Mountain</span><span class="meta"><span class="score" title="KavaCrawl Index">24</span></span><span class="sub">7.6 mi</span></a></li>
       <li><a href="/bars/fl/riverview/tampa-vapor-and-kava-bar-brandon/"><span class="nm">Tampa Vapor &amp; Kava Bar - Brandon</span><span class="sub">8.2 mi</span></a></li>
       <li><a href="/bars/fl/brandon/the-bay-kava-lounge/"><span class="nm">The Bay Kava Lounge</span><span class="sub">9 mi</span></a></li>
     </ul>
@@ -568,7 +575,7 @@ nav .btn.go svg{width:12px;height:12px}
 }
   </style>
   <!-- footer-css:end -->
-<script type="application/json" id="bar-data">{"tz":"America/New_York","hours":null,"events":[]}</script>
+<script type="application/json" id="bar-data">{"tz":"America/New_York","hours":null,"events":[{"day":4,"start":"19:00","end":"21:00","is_recurring":true,"start_date":null,"end_date":null}]}</script>
 <script type="module">
 // Bar page client: inlined into each /bars/.../ page as a module script (exports stripped by the renderer).
 // Reads the page's JSON data element (id "bar-data") { tz, hours, events } and, in the

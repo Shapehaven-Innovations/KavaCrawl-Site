@@ -1,88 +1,100 @@
 {
-  "generated": "2026-11-23T15:45:49Z",
+  "generated": "2026-11-29T14:00:09Z",
   "totals": {
-    "events": 532,
-    "bars": 170,
-    "states": 13,
-    "cities": 97
+    "events": 608,
+    "bars": 183,
+    "states": 15,
+    "cities": 109
   },
   "byWeekday": [
-    73,
+    78,
+    112,
+    103,
+    87,
     96,
-    88,
-    85,
-    88,
-    60,
-    42
+    74,
+    58
   ],
   "byType": [
     {
       "type": "Games",
-      "events": 165
+      "events": 185
     },
     {
       "type": "Specials",
-      "events": 133
+      "events": 132
     },
     {
       "type": "Community",
-      "events": 77
+      "events": 101
     },
     {
       "type": "Trivia",
-      "events": 49
+      "events": 63
     },
     {
       "type": "Open mic",
-      "events": 44
+      "events": 50
     },
     {
       "type": "Music",
-      "events": 17
-    },
-    {
-      "type": "Karaoke",
       "events": 22
     },
     {
+      "type": "Karaoke",
+      "events": 27
+    },
+    {
       "type": "Movie night",
-      "events": 16
+      "events": 14
     },
     {
       "type": "Art",
-      "events": 9
+      "events": 14
     }
   ],
   "byState": [
     {
       "st": "FL",
       "name": "Florida",
-      "events": 467,
+      "events": 488,
       "bars": 140
+    },
+    {
+      "st": "NC",
+      "name": "North Carolina",
+      "events": 24,
+      "bars": 8
+    },
+    {
+      "st": "TX",
+      "name": "Texas",
+      "events": 20,
+      "bars": 8
+    },
+    {
+      "st": "CO",
+      "name": "Colorado",
+      "events": 19,
+      "bars": 6
     },
     {
       "st": "AZ",
       "name": "Arizona",
       "events": 13,
-      "bars": 6
-    },
-    {
-      "st": "NC",
-      "name": "North Carolina",
-      "events": 12,
       "bars": 5
     },
     {
-      "st": "TX",
-      "name": "Texas",
-      "events": 12,
-      "bars": 4
+      "st": "CA",
+      "name": "California",
+      "events": 10,
+      "bars": 5
     },
     {
-      "st": "CO",
-      "name": "Colorado",
+      "st": "MD",
+      "name": "Maryland",
       "events": 9,
-      "bars": 6
+      "bars": 1
     },
     {
       "st": "GA",
@@ -93,19 +105,25 @@
     {
       "st": "OR",
       "name": "Oregon",
-      "events": 4,
+      "events": 5,
+      "bars": 2
+    },
+    {
+      "st": "TN",
+      "name": "TN",
+      "events": 5,
       "bars": 1
     },
     {
-      "st": "CA",
-      "name": "California",
+      "st": "MI",
+      "name": "Michigan",
       "events": 3,
       "bars": 1
     },
     {
-      "st": "HI",
-      "name": "HI",
-      "events": 1,
+      "st": "MO",
+      "name": "Missouri",
+      "events": 2,
       "bars": 1
     },
     {
@@ -125,101 +143,95 @@
       "name": "NY",
       "events": 1,
       "bars": 1
-    },
-    {
-      "st": "SC",
-      "name": "South Carolina",
-      "events": 1,
-      "bars": 1
     }
   ],
   "typeByWeekday": {
     "Games": [
       19,
-      27,
-      32,
-      28,
-      21,
+      29,
+      40,
+      30,
       23,
-      15
+      25,
+      19
     ],
     "Specials": [
-      17,
+      20,
       35,
-      17,
-      22,
-      29,
-      4,
-      9
+      18,
+      20,
+      23,
+      8,
+      8
     ],
     "Community": [
-      18,
+      19,
+      21,
       8,
       11,
-      13,
-      11,
-      6,
-      10
+      12,
+      14,
+      16
     ],
     "Trivia": [
       5,
+      9,
+      18,
       8,
-      11,
-      7,
-      11,
-      7,
+      19,
+      4,
       0
     ],
     "Open mic": [
       4,
-      6,
-      10,
-      7,
       9,
-      6,
-      2
+      12,
+      7,
+      10,
+      5,
+      3
     ],
     "Music": [
       3,
-      2,
-      2,
-      2,
-      2,
+      1,
       3,
-      3
+      2,
+      2,
+      4,
+      7
     ],
     "Karaoke": [
       1,
       3,
       2,
-      2,
       3,
-      9,
-      2
+      4,
+      10,
+      4
     ],
     "Movie night": [
       4,
-      5,
+      3,
       2,
-      2,
-      2,
-      0,
-      1
-    ],
-    "Art": [
       2,
       2,
       1,
+      0
+    ],
+    "Art": [
+      3,
       2,
       0,
-      2,
-      0
+      4,
+      1,
+      3,
+      1
     ]
   },
   "excluded": {
-    "duplicates": 1,
-    "listings": 4,
-    "outsideMap": 0,
+    "duplicates": 3,
+    "listings": 5,
+    "outsideMap": 26,
     "invalid": 0
   },
   "vintage": "Vintage 2025 (July 1, 2025 resident population estimates)"

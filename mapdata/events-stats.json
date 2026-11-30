@@ -1,13 +1,13 @@
 {
-  "generated": "2026-11-29T14:00:09Z",
+  "generated": "2026-11-30T16:39:32Z",
   "totals": {
-    "events": 608,
-    "bars": 183,
+    "events": 607,
+    "bars": 182,
     "states": 15,
     "cities": 109
   },
   "byWeekday": [
-    78,
+    77,
     112,
     103,
     87,
@@ -50,15 +50,15 @@
     },
     {
       "type": "Art",
-      "events": 14
+      "events": 13
     }
   ],
   "byState": [
     {
       "st": "FL",
       "name": "Florida",
-      "events": 488,
-      "bars": 140
+      "events": 487,
+      "bars": 139
     },
     {
       "st": "NC",
@@ -219,7 +219,7 @@
       0
     ],
     "Art": [
-      3,
+      2,
       2,
       0,
       4,
@@ -231,7 +231,7 @@
   "excluded": {
     "duplicates": 3,
     "listings": 5,
-    "outsideMap": 26,
+    "outsideMap": 38,
     "invalid": 0
   },
   "vintage": "Vintage 2025 (July 1, 2025 resident population estimates)"

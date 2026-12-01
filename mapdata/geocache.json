@@ -335,6 +335,13 @@
   "match": "Exact",
   "addr": "569 32 Rd #9a, Grand Junction, CO 81504"
  },
+ "ChIJ6WDn33g524gRu03ZAPoABVE": {
+  "lat": 26.50115,
+  "lng": -81.96593,
+  "src": "census",
+  "match": "Exact",
+  "addr": "16681 McGregor Blvd Ste 203 Suite 104, Fort Myers, FL 33908"
+ },
  "ChIJ6YAS_w7j2ogReYo7-pHjbTM": {
   "lat": 26.11645,
   "lng": -81.75617,
@@ -517,6 +524,13 @@
   "match": "Non_Exact",
   "addr": "256 SW Port St Lucie Blvd, Port St. Lucie, FL 34984"
  },
+ "ChIJ9aR7H6zhBnwRzJLqSzd6X_0": {
+  "lat": 22.07833,
+  "lng": -159.31555,
+  "src": "census",
+  "match": "Exact",
+  "addr": "4-1495 Kuhio Hwy, Kapaʻa, HI 96746"
+ },
  "ChIJ9ensVgMD2YgRUXxHB8--8Co": {
   "lat": 26.18244,
   "lng": -80.11945,
@@ -551,6 +565,13 @@
   "src": "census",
   "match": "Exact",
   "addr": "3253 NW Federal Hwy, Jensen Beach, FL 34957"
+ },
+ "ChIJAbvv1sf6wogRqxg1LpsRE6I": {
+  "lat": 27.89845,
+  "lng": -82.74572,
+  "src": "census",
+  "match": "Exact",
+  "addr": "13433 S Belcher Rd, Largo, FL 33771"
  },
  "ChIJAeg77qCtGYgR-ItJyfxywiw": {
   "lat": 42.95948,
@@ -1175,6 +1196,13 @@
   "match": "Exact",
   "addr": "910 Barton Blvd Unit 2, Rockledge, FL 32955"
  },
+ "ChIJMes3fHcD2YgRk6kGkzGV_GY": {
+  "lat": 26.23548,
+  "lng": -80.1027,
+  "src": "census",
+  "match": "Exact",
+  "addr": "418 N Federal Hwy, Pompano Beach, FL 33062"
+ },
  "ChIJN0WzKEI7ZIgRBOKyyg7dZ54": {
   "lat": 36.35669,
   "lng": -86.4994,
@@ -1370,6 +1398,13 @@
   "src": "census",
   "match": "Non_Exact",
   "addr": "448 Ralph David Abernathy Blvd SW suite 6, Atlanta, GA 30312"
+ },
+ "ChIJPXH_iOr7wogRJUUYYxbKLhc": {
+  "lat": 27.88341,
+  "lng": -82.76244,
+  "src": "census",
+  "match": "Exact",
+  "addr": "12682 Starkey Rd, Largo, FL 33773"
  },
  "ChIJPZHwhb6dskwRN2QM2J7Bhnk": {
   "lat": 43.6811,
@@ -1664,6 +1699,13 @@
   "src": "census",
   "match": "Non_Exact",
   "addr": "3310 Hayden Rd #106, Scottsdale, AZ 85251"
+ },
+ "ChIJVSwXda392IgRgom4MkfpqdM": {
+  "lat": 26.23196,
+  "lng": -80.09537,
+  "src": "census",
+  "match": "Exact",
+  "addr": "2771 E Atlantic Blvd, Pompano Beach, FL 33062"
  },
  "ChIJVVXlxGmUj4ARz0q_L9sDWsc": {
   "lat": 37.63599,
@@ -2266,6 +2308,13 @@
   "src": "census",
   "match": "Non_Exact",
   "addr": "314 S Ponce De Leon Blvd unit C, St. Augustine, FL 32084"
+ },
+ "ChIJfxdvT13f2IgRcQ-zt44e3vs": {
+  "lat": 26.52796,
+  "lng": -80.05609,
+  "src": "census",
+  "match": "Exact",
+  "addr": "100 NE 6th St Unit 101, Boynton Beach, FL 33435"
  },
  "ChIJfy_Qt2Kf-4gRqNlh4p7AZP4": {
   "lat": 32.05868,

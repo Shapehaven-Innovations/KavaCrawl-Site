@@ -116,6 +116,9 @@ test('site-config.json holds the canonical values', () => {
     radiusMiles: 25,
     maxNewPages: 25,
     appStoreUrl: 'https://apps.apple.com/us/app/kavacrawl/id6772610237',
+    // Content gate valves (site-pipeline.mjs): measured 2026-12-04 on the committed pages, 95 of 472 (20.1%) are
+    // thin, so 40% is twice today's share; rich-to-thin flips were 0 on most of the last 40 daily runs and 3 at most.
+    contentGate: { maxThinShare: 0.4, maxNoindexFlips: 25 },
   })
 })
 

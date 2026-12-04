@@ -10,6 +10,8 @@
 # If a test fails, a pipeline guard refuses, or validation fails, the job stops,
 # nothing is pushed, and one issue titled "Site pipeline failed" is opened (or
 # commented on, if it is already open) with a link to the run.
+# The pipeline appends its content-gate summary (indexable, held back as thin, flipped
+# to noindex and back) to the run's step summary (GITHUB_STEP_SUMMARY) for the SEO review.
 #
 # Manual dispatch inputs:
 #   - dry_run: build and print the plan; write, commit and notify nothing.
@@ -132,7 +134,7 @@ jobs:
           # N = pages written + removed, from the pipeline summary; else the number of staged files.
           n="$(sed -nE 's/^pages: ([0-9]+) written, [0-9]+ unchanged, ([0-9]+) removed.*/\1 \2/p' "$PIPELINE_LOG" | awk '{print $1 + $2; exit}')"
           if [ -z "$n" ]; then n="$(git diff --cached --name-only | wc -l | tr -d ' ')"; fi
-          git commit -m "$(date -u +%Y%d%m)-refresh bar pages (${n} changed)"
+          git commit -m "$(date -u +%Y%m%d)-refresh bar pages (${n} changed)"
           git pull --rebase origin main
           # One retry when the push is rejected (main moved meanwhile); a second rejection fails the step.
           if ! git push origin HEAD:main; then

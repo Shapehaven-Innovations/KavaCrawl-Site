@@ -86,7 +86,7 @@ jobs:
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
           git add mapdata
-          git commit -m "$(date -u +%Y%d%m)-refresh dashboard data"
+          git commit -m "$(date -u +%Y%m%d)-refresh dashboard data"
           # main can move meanwhile (site-pipeline pushes too): rebase and retry.
           for attempt in 1 2 3; do
             if git pull --rebase --autostash origin main && git push origin HEAD:main; then exit 0; fi

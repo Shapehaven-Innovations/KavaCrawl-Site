@@ -1,7 +1,7 @@
 // Hub pages: /bars/ (landing), /bars/{st}/ (state), /bars/{st}/{city}/ (city), built to the approved hub mockups.
 // Pure and deterministic: no clock, no dates printed, stable tie-breaks. Hubs exist for every rendered bar (so every
-// breadcrumb target resolves) but list and count only admitted bars; a hub listing none is generated noindex with an
-// honest empty line. Uses the bar page shell and bar.css, plus assets/hubs.css inlined on hub pages only. City pages
+// breadcrumb target resolves) but list and count only the indexable bars the caller names (admitted and not thin,
+// site-pipeline.mjs); a hub listing none is generated noindex with an honest empty line. Uses the bar page shell and bar.css, plus assets/hubs.css inlined on hub pages only. City pages
 // with hours data also inline assets/bar-client.mjs + assets/hubs-client.mjs for the Open/Closed badges.
 import { readFileSync } from 'node:fs'
 import { documentShell, escapeHtml as e } from './render.mjs'
@@ -355,13 +355,14 @@ ${HUB_CLIENT}
 
 /**
  * Hub pages: [{ path, html, indexable }] for '/bars/index.html', '/bars/{st}/index.html', '/bars/{st}/{city}/index.html'.
- * `bars` are all rendered bars (every breadcrumb target gets a page); only `admitted` ones are listed and counted.
- * A hub is indexable only when it lists at least one admitted bar; otherwise it is noindex.
+ * `bars` are all rendered bars (every breadcrumb target gets a page); only the `indexable` ids (a Set of place_ids:
+ * admitted and not thin) are listed and counted, in the national, state and city numbers alike.
+ * A hub is indexable only when it lists at least one such bar; otherwise it is noindex.
  */
-export function buildHubs(bars, admitted, ctx) {
+export function buildHubs(bars, indexable, ctx) {
   const out = []
   if (!bars.length) return out
-  const isLive = (b) => admitted.has(b.place_id)
+  const isLive = (b) => indexable.has(b.place_id)
   const live = bars.filter(isLive)
   const states = group(bars, stateKeyOf)
   const stateKeys = [...states.keys()].sort((a, b) => cmp(stateName(a), stateName(b)) || cmp(a, b))

@@ -1,0 +1,11 @@
+{
+  "generated": "fixture: content gate (one bar per way of passing, one thin bar, one thin-only city)",
+  "venues": [
+    { "id": "ChIJGateRich001", "name": "Rich Kava", "city": "Tampa", "metro": "Tampa", "addr": "100 Franklin St", "st": "FL" },
+    { "id": "ChIJGateHour002", "name": "Hours Only Kava", "city": "Tampa", "metro": "Tampa", "addr": "200 Franklin St", "st": "FL" },
+    { "id": "ChIJGateMenu003", "name": "Menu Only Kava", "city": "Tampa", "metro": "Tampa", "addr": "300 Franklin St", "st": "FL" },
+    { "id": "ChIJGateEvnt004", "name": "Events Only Kava", "city": "Tampa", "metro": "Tampa", "addr": "400 Franklin St", "st": "FL" },
+    { "id": "ChIJGatePast005", "name": "Past Event Kava", "city": "Tampa", "metro": "Tampa", "addr": "500 Franklin St", "st": "FL" },
+    { "id": "ChIJGateBare006", "name": "Bare Kava", "city": "Ocala", "metro": "Ocala", "addr": "600 Silver Springs Blvd", "st": "FL" }
+  ]
+}

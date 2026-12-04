@@ -16,16 +16,20 @@ const { bars } = buildBars(fixture('d1.json'), curatedIds(fixture('venues.json')
 const ctx = { siteUrl: cfg.SITE_URL, appStoreUrl: cfg.appStoreUrl, footerFragment, indexable: true }
 const admitted = new Set(bars.map((b) => b.place_id))
 
+const hubs = buildHubs(bars, admitted, ctx)
+const hubEntries = hubs.filter((h) => h.indexable).map((h) => ({ loc: cfg.SITE_URL + h.path.replace(/index\.html$/, '') }))
+const barEntries = bars.map((b) => ({ loc: cfg.SITE_URL + b.path, state: b.state }))
+const pages = [{ loc: cfg.SITE_URL + '/' }]
+const thinBar = { ...bars[0], hours: null, events: [], menu: null, shell: null, index: null, compare: null, history: [] }
+
 /** Builds a valid tree in a temp dir and returns { root, write, read }. */
 function tree() {
   const root = mkdtempSync(join(tmpdir(), 'validate-site-'))
   const write = (rel, text) => { mkdirSync(dirname(join(root, rel)), { recursive: true }); writeFileSync(join(root, rel), text) }
   const read = (rel) => readFileSync(join(root, rel), 'utf8')
   for (const b of bars) write(b.path.slice(1) + 'index.html', renderBar(b, ctx))
-  for (const h of buildHubs(bars, admitted, ctx)) write(h.path.slice(1), h.html)
-  const entries = bars.map((b) => ({ loc: cfg.SITE_URL + b.path, state: b.state }))
-  const pages = [{ loc: cfg.SITE_URL + '/' }]
-  for (const s of buildSitemaps(entries, pages, cfg.SITE_URL)) write(s.path, s.xml)
+  for (const h of hubs) write(h.path.slice(1), h.html)
+  for (const s of buildSitemaps(barEntries, pages, cfg.SITE_URL, hubEntries)) write(s.path, s.xml)
   return { root, write, read }
 }
 const run = (fn) => {
@@ -58,12 +62,57 @@ test('fails on a noindex page listed in a sitemap', () => {
 
 test('fails on a noindex hub listed in sitemap-hubs.xml', () => {
   const hub = 'bars/fl/tampa/index.html'
-  const r = run((t) => {
-    for (const s of buildSitemaps([], [{ loc: cfg.SITE_URL + '/' }], cfg.SITE_URL, [{ loc: `${cfg.SITE_URL}/bars/` }, { loc: `${cfg.SITE_URL}/bars/fl/tampa/` }])) t.write(s.path, s.xml)
-    t.write(hub, t.read(hub).replace('<link rel="canonical"', '<meta name="robots" content="noindex">\n<link rel="canonical"'))
-  })
+  const r = run((t) => t.write(hub, t.read(hub).replace('<link rel="canonical"', '<meta name="robots" content="noindex">\n<link rel="canonical"')))
   assert.ok(r.errors.includes('sitemap-hubs.xml: noindex page /bars/fl/tampa/ listed in sitemap'), r.errors.join('\n'))
   assert.equal(r.errors.length, 1, r.errors.join('\n'))
+})
+
+// ---------- content gate (hard failures) ----------
+
+const dropUrl = (xml, path) => xml.replace(new RegExp(`<url>\\s*<loc>[^<]*${path.replace(/[/.]/g, '\\$&')}</loc>[\\s\\S]*?</url>\\s*`), '')
+
+test('fails on an indexable page with the thin layout; the same page noindex and out of the sitemap passes', () => {
+  const bad = run((t) => t.write(first, renderBar(thinBar, ctx)))
+  assert.deepEqual(bad.errors, [`${first}: indexable page is thin: no hours, events or menu (content gate)`])
+  const ok = run((t) => {
+    t.write(first, renderBar(thinBar, { ...ctx, indexable: false }))
+    t.write('sitemap-bars-fl.xml', dropUrl(t.read('sitemap-bars-fl.xml'), bars[0].path))
+  })
+  assert.deepEqual(ok.errors, [])
+  // Left in the sitemap, the noindex page is the existing hard failure.
+  const listed = run((t) => t.write(first, renderBar(thinBar, { ...ctx, indexable: false })))
+  assert.deepEqual(listed.errors, [`sitemap-bars-fl.xml: noindex page ${bars[0].path} listed in sitemap`])
+  // On a retained (stale) page the thin finding is a warning.
+  const stale = run((t) => { t.write(first, renderBar(thinBar, ctx)); t.write('.site-retained.txt', `${first}\n`) })
+  assert.deepEqual(stale.errors, [])
+  assert.deepEqual(stale.warnings, [`${first}: indexable page is thin: no hours, events or menu (content gate)`])
+})
+
+test('fails on an indexable page (bar or hub) that is in no sitemap', () => {
+  const bar = run((t) => t.write('sitemap-bars-fl.xml', dropUrl(t.read('sitemap-bars-fl.xml'), bars[0].path)))
+  assert.deepEqual(bar.errors, [`${first}: indexable page is in no sitemap`])
+  const hubMissing = run((t) => t.write('sitemap-hubs.xml', dropUrl(t.read('sitemap-hubs.xml'), '/bars/fl/tampa/')))
+  assert.deepEqual(hubMissing.errors, ['bars/fl/tampa/index.html: indexable page is in no sitemap'])
+  // A retained page in no sitemap is a warning; a noindex page needs no entry.
+  const stale = run((t) => { t.write('sitemap-bars-fl.xml', dropUrl(t.read('sitemap-bars-fl.xml'), bars[0].path)); t.write('.site-retained.txt', `${first}\n`) })
+  assert.deepEqual(stale.errors, [])
+  assert.deepEqual(stale.warnings, [`${first}: indexable page is in no sitemap`])
+  const noindex = run((t) => {
+    t.write(first, t.read(first).replace('<link rel="canonical"', '<meta name="robots" content="noindex">\n<link rel="canonical"'))
+    t.write('sitemap-bars-fl.xml', dropUrl(t.read('sitemap-bars-fl.xml'), bars[0].path))
+  })
+  assert.deepEqual(noindex.errors, [])
+})
+
+test('fails on a sitemap url whose page is missing or noindex (the two existing rules, named for the gate)', () => {
+  const r = run((t) => {
+    t.write('sitemap-bars-fl.xml', t.read('sitemap-bars-fl.xml').replace('</urlset>', `<url><loc>${cfg.SITE_URL}/bars/fl/tampa/ghost/</loc></url></urlset>`))
+    t.write(second, t.read(second).replace('<link rel="canonical"', '<meta name="robots" content="noindex">\n<link rel="canonical"'))
+  })
+  assert.deepEqual(r.errors, [
+    `sitemap-bars-fl.xml: noindex page ${bars[1].path} listed in sitemap`,
+    `sitemap-bars-fl.xml: url ${cfg.SITE_URL}/bars/fl/tampa/ghost/ has no file`,
+  ])
 })
 
 test('fails on a broken internal link', () => {

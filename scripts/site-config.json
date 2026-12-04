@@ -3,5 +3,9 @@
   "neighbors": 3,
   "radiusMiles": 25,
   "maxNewPages": 25,
-  "appStoreUrl": "https://apps.apple.com/us/app/kavacrawl/id6772610237"
+  "appStoreUrl": "https://apps.apple.com/us/app/kavacrawl/id6772610237",
+  "contentGate": {
+    "maxThinShare": 0.4,
+    "maxNoindexFlips": 25
+  }
 }

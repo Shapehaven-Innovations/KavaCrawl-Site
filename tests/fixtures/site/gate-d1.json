@@ -1,0 +1,24 @@
+{
+  "places": [
+    { "place_id": "ChIJGateRich001", "name": "Rich Kava", "formatted_address": "100 Franklin St, Tampa, FL 33602, USA", "lat": 27.9506, "lng": -82.4572, "phone": "(813) 555-0100", "website": "https://richkava.example", "business_status": "OPERATIONAL", "hours_json": "[{\"open\":{\"day\":1,\"time\":\"1700\"},\"close\":{\"day\":2,\"time\":\"0200\"}}]", "hidden": 0 },
+    { "place_id": "ChIJGateHour002", "name": "Hours Only Kava", "formatted_address": "200 Franklin St, Tampa, FL 33602, USA", "lat": 27.9516, "lng": -82.4572, "phone": null, "website": null, "business_status": "OPERATIONAL", "hours_json": "[{\"open\":{\"day\":2,\"time\":\"1000\"},\"close\":{\"day\":2,\"time\":\"2200\"}}]", "hidden": 0 },
+    { "place_id": "ChIJGateMenu003", "name": "Menu Only Kava", "formatted_address": "300 Franklin St, Tampa, FL 33602, USA", "lat": 27.9526, "lng": -82.4572, "phone": null, "website": null, "business_status": "OPERATIONAL", "hours_json": null, "hidden": 0 },
+    { "place_id": "ChIJGateEvnt004", "name": "Events Only Kava", "formatted_address": "400 Franklin St, Tampa, FL 33602, USA", "lat": 27.9536, "lng": -82.4572, "phone": null, "website": null, "business_status": "OPERATIONAL", "hours_json": null, "hidden": 0 },
+    { "place_id": "ChIJGatePast005", "name": "Past Event Kava", "formatted_address": "500 Franklin St, Tampa, FL 33602, USA", "lat": 27.9546, "lng": -82.4572, "phone": null, "website": "https://pastkava.example", "business_status": "OPERATIONAL", "hours_json": null, "hidden": 0 },
+    { "place_id": "ChIJGateBare006", "name": "Bare Kava", "formatted_address": "600 Silver Springs Blvd, Ocala, FL 34470, USA", "lat": 29.1872, "lng": -82.1401, "phone": "(352) 555-0106", "website": "https://barekava.example", "business_status": "OPERATIONAL", "hours_json": null, "hidden": 0 }
+  ],
+  "scores": [
+    { "place_id": "ChIJGateRich001", "metro": "Tampa", "state": "FL", "total": 80.5, "components_json": "{}" },
+    { "place_id": "ChIJGateBare006", "metro": "Ocala", "state": "FL", "total": 61, "components_json": "{}" }
+  ],
+  "latestPrices": [
+    { "place_id": "ChIJGateRich001", "category": "kava_shell", "item_name": "Shell", "price_usd": 5, "size_oz": null, "shell_equiv": 5 },
+    { "place_id": "ChIJGateMenu003", "category": "kava_shell", "item_name": "Shell", "price_usd": 6, "size_oz": null, "shell_equiv": 6 }
+  ],
+  "shellHistory": [],
+  "events": [
+    { "place_id": "ChIJGateRich001", "title": "Trivia Night", "day_of_week": 1, "start_time": "19:00", "end_time": "21:00", "is_recurring": 1, "start_date": null, "end_date": null },
+    { "place_id": "ChIJGateEvnt004", "title": "Open Mic", "day_of_week": 4, "start_time": "20:00", "end_time": null, "is_recurring": 1, "start_date": null, "end_date": null },
+    { "place_id": "ChIJGatePast005", "title": "Recent One-off", "day_of_week": 6, "start_time": "20:00", "end_time": "23:00", "is_recurring": 0, "start_date": "2026-10-24", "end_date": "2026-10-24" }
+  ]
+}

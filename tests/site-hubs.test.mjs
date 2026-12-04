@@ -3,6 +3,7 @@ import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { buildBars, curatedIds } from '../scripts/lib/site/snapshot.mjs'
 import { buildHubs, stateStats, cityStats, nationalStats, cheapestBars, topRated, popularCities } from '../scripts/lib/site/hubs.mjs'
+import { contentOf } from '../scripts/lib/site/content.mjs'
 import { badgeFor } from '../assets/hubs-client.mjs'
 
 const fixture = (name) => JSON.parse(readFileSync(new URL(`./fixtures/site/${name}`, import.meta.url), 'utf8'))
@@ -278,6 +279,33 @@ test('hub with no admitted bars is noindex and says nothing is listed yet', () =
   assert.ok(none.length > 0 && none.every((h) => h.indexable === false && /name="robots" content="noindex"/.test(h.html) && /No bars listed here yet\./.test(h.html)))
   const withIt = buildHubs(list, new Set([...all, 'ChIJo1']), ctx)
   assert.equal(byPath(withIt, '/bars/tx/austin/index.html').indexable, true)
+})
+
+test('hubs count, list and rank only the indexable set: thin bars are left out of every number, and a thin-only city is noindex', () => {
+  const NOW = '2026-10-28'
+  const { bars: gb } = buildBars(fixture('gate-d1.json'), curatedIds(fixture('gate-venues.json')), {}, cfg, NOW)
+  assert.equal(gb.length, 6)
+  const indexable = new Set(gb.filter((b) => contentOf(b, NOW).ok).map((b) => b.place_id))
+  assert.equal(indexable.size, 4)
+  const live = gb.filter((b) => indexable.has(b.place_id))
+  assert.deepEqual(nationalStats(live), { bars: 4, states: 1, cities: 1 })
+  assert.deepEqual(stateStats(live).map((s) => [s.count, s.cities, s.topCity]), [[4, 1, 'Tampa']])
+  assert.deepEqual(cityStats(live).map((c) => [c.name, c.count]), [['Tampa', 4]])
+  const hubs = buildHubs(gb, indexable, ctx)
+  assert.deepEqual(hubs.map((h) => [h.path, h.indexable]), [
+    ['/bars/index.html', true], ['/bars/fl/index.html', true], ['/bars/fl/ocala/index.html', false], ['/bars/fl/tampa/index.html', true]])
+  const landing = byPath(hubs, '/bars/index.html').html
+  const tiles = [...landing.matchAll(/<div class="stat"><b>([^<]+)<\/b><span>([^<]+)<\/span><\/div>/g)].map((m) => `${m[1]} ${m[2]}`)
+  assert.deepEqual(tiles, ['4 bars listed', '1 state', '1 city'])
+  const state = byPath(hubs, '/bars/fl/index.html').html
+  assert.match(text(linkInner(state, '/bars/fl/tampa/')), /4 bars/)
+  assert.match(text(linkInner(state, '/bars/fl/ocala/')), /No bars listed yet/)
+  const tampa = byPath(hubs, '/bars/fl/tampa/index.html').html
+  assert.deepEqual(cardNames(tampa).sort(), ['Events Only Kava', 'Hours Only Kava', 'Menu Only Kava', 'Rich Kava'])
+  const ocala = byPath(hubs, '/bars/fl/ocala/index.html').html
+  assert.match(ocala, /<meta name="robots" content="noindex">/)
+  assert.match(ocala, /No bars listed here yet\./)
+  assert.doesNotMatch(JSON.stringify(hubs), /bare-kava|past-event-kava/)
 })
 
 test('hub with admitted bars is indexable and lists only admitted bars', () => {

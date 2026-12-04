@@ -76,8 +76,10 @@ function logger() {
   return log
 }
 
-/** n synthetic curated bars in Tampa, all eligible. */
-function synthetic(n, cityOf = () => 'Tampa') {
+const HOURS_JSON = '[{"open":{"day":1,"time":"1000"},"close":{"day":1,"time":"2200"}}]'
+
+/** n synthetic curated bars in Tampa, all eligible; each has opening hours (so it passes the content gate) unless thinOf(i). */
+function synthetic(n, cityOf = () => 'Tampa', thinOf = () => false) {
   const places = []
   const venues = []
   for (let i = 0; i < n; i++) {
@@ -85,7 +87,7 @@ function synthetic(n, cityOf = () => 'Tampa') {
     places.push({
       place_id: id, name: `Bar ${i}`, formatted_address: `${100 + i} Main St, ${cityOf(i)}, FL 33602, USA`,
       lat: 27.95 + i / 1000, lng: -82.45, phone: `(813) 555-${String(1000 + i)}`, website: null,
-      business_status: 'OPERATIONAL', hours_json: null, hidden: 0,
+      business_status: 'OPERATIONAL', hours_json: thinOf(i) ? null : HOURS_JSON, hidden: 0,
     })
     venues.push({ id })
   }
@@ -428,6 +430,293 @@ test('a hub that loses its admitted bars goes noindex and leaves sitemap-hubs.xm
   // A later admission brings it back.
   await run(opts(root, fakeD1(data), { maxNewPages: 1 }))
   assert.ok(locsOf(readFileSync(join(root, 'sitemap-hubs.xml'), 'utf8')).includes(`${SITE}/bars/`))
+})
+
+// ---------- content gate ----------
+
+const GATE = { d1: fixture('gate-d1.json'), venues: fixture('gate-venues.json') }
+const RICH = '/bars/fl/tampa/rich-kava/index.html'
+const BARE = '/bars/fl/ocala/bare-kava/index.html'
+const PAST = '/bars/fl/tampa/past-event-kava/index.html'
+const noindexRe = /<meta name="robots" content="noindex">/
+const lastmodOf = (root) => JSON.parse(readFileSync(join(root, 'lastmod.json'), 'utf8'))
+
+test('thin bars render noindex and stay out of the sitemaps, hub counts and the IndexNow list; rich ones are admitted', async () => {
+  const root = makeRoot(GATE.venues)
+  const o = opts(root, fakeD1(GATE.d1))
+  const s = await run(o)
+  assert.equal(s.eligible, 6)
+  assert.equal(s.indexable, 4)
+  assert.equal(s.thin, 2)
+  assert.equal(s.heldBackNew, 2)
+  assert.deepEqual(s.flippedToNoindex, [])
+  assert.deepEqual(s.flippedBack, [])
+  assert.deepEqual(s.newlyAdmitted, ['ChIJGateEvnt004', 'ChIJGateHour002', 'ChIJGateMenu003', 'ChIJGateRich001'])
+  assert.deepEqual(s.thinLeads, { website: 2, phone: 1, index: 1, pastEventsOnly: 1 })
+  assert.match(readFileSync(join(root, BARE.slice(1)), 'utf8'), noindexRe)
+  assert.match(readFileSync(join(root, PAST.slice(1)), 'utf8'), noindexRe)
+  assert.doesNotMatch(readFileSync(join(root, RICH.slice(1)), 'utf8'), /name="robots"/)
+  const fl = readFileSync(join(root, 'sitemap-bars-fl.xml'), 'utf8')
+  assert.match(fl, /rich-kava\//)
+  assert.doesNotMatch(fl, /bare-kava|past-event-kava/)
+  assert.deepEqual(locsOf(readFileSync(join(root, 'sitemap-hubs.xml'), 'utf8')), [`${SITE}/bars/`, `${SITE}/bars/fl/`, `${SITE}/bars/fl/tampa/`])
+  const ocala = readFileSync(join(root, 'bars/fl/ocala/index.html'), 'utf8')
+  assert.match(ocala, noindexRe)
+  assert.match(ocala, /No bars listed here yet\./)
+  const tampa = readFileSync(join(root, 'bars/fl/tampa/index.html'), 'utf8')
+  assert.match(tampa, /<div class="stat"><b>4<\/b><span>bars listed<\/span><\/div>/)
+  assert.doesNotMatch(tampa, /past-event-kava/)
+  const landing = readFileSync(join(root, 'bars/index.html'), 'utf8')
+  assert.match(landing, /<div class="stat"><b>4<\/b><span>bars listed<\/span><\/div>/)
+  const urls = readFileSync(join(root, '.site-changed-urls.txt'), 'utf8')
+  assert.match(urls, /rich-kava\//)
+  assert.doesNotMatch(urls, /bare-kava|past-event-kava|\/ocala\//)
+  const lm = lastmodOf(root)
+  assert.equal(lm.meta.thin, 2)
+  assert.deepEqual([lm.files[BARE].admitted, lm.files[BARE].thin], [undefined, true])
+  assert.deepEqual([lm.files[PAST].admitted, lm.files[PAST].thin], [undefined, true])
+  assert.deepEqual([lm.files[RICH].admitted, lm.files[RICH].thin], [true, undefined])
+  assert.deepEqual(validateSite(root), { ok: true, errors: [], warnings: [] })
+  assert.match(o.log.text(), /content gate: 4 indexable, 2 held back as thin .* 33\.3% of 6 rendered \(valve 40%\)/)
+  assert.match(o.log.text(), /flipped to noindex: 0 \(valve 25 per run; first gated run: baseline is each page on disk\)/)
+  assert.match(o.log.text(), /held back, never admitted \(take no slot of the daily cap of 25\): 2/)
+  assert.match(o.log.text(), /leads among the held back: website 2, phone 1, Index score 1, past events only 1/)
+})
+
+test('the daily cap counts only indexable admissions: a thin bar takes no slot', async () => {
+  const five = synthetic(30, undefined, (i) => i < 5)
+  const root = makeRoot(five.venues)
+  const s = await run(opts(root, fakeD1(five.data), { maxNewPages: 25 }))
+  assert.equal(s.newlyAdmitted.length, 25)
+  assert.ok(s.newlyAdmitted.every((id) => Number(id.slice(-4)) >= 5), 'the 25 slots go to rich bars')
+  assert.equal(s.indexable, 25)
+  assert.equal(s.heldBackNew, 5)
+  // Fewer rich bars than the cap: every rich one is admitted and the thin ones still wait.
+  const ten = synthetic(30, undefined, (i) => i < 10)
+  const root2 = makeRoot(ten.venues)
+  const s2 = await run(opts(root2, fakeD1(ten.data), { maxNewPages: 25 }))
+  assert.equal(s2.newlyAdmitted.length, 20)
+  assert.equal(s2.thin, 10)
+  assert.equal(s2.heldBackNew, 10)
+  assert.equal(lastmodOf(root2).files['/bars/fl/tampa/bar-0/index.html'].admitted, undefined)
+  // Once a held-back bar has data it competes for a slot like any new bar.
+  const s3 = await run(opts(root2, fakeD1(synthetic(30).data), { maxNewPages: 3, now: '2026-10-29' }))
+  assert.deepEqual(s3.newlyAdmitted, ['ChIJSyn0000', 'ChIJSyn0001', 'ChIJSyn0002'])
+  assert.equal(s3.thin, 0)
+})
+
+test('an admitted page that goes thin flips to noindex and leaves the sitemaps; with data back it flips back without a cap slot; other lastmods do not churn', async () => {
+  const rich = synthetic(10)
+  const root = makeRoot(rich.venues)
+  const s1 = await run(opts(root, fakeD1(rich.data)))
+  assert.equal(s1.indexable, 10)
+  const bar3 = '/bars/fl/tampa/bar-3/index.html'
+  const bar4 = '/bars/fl/tampa/bar-4/index.html'
+  const before = lastmodOf(root)
+  // Bar 3 loses its hours.
+  const lost = synthetic(10, undefined, (i) => i === 3)
+  const o2 = opts(root, fakeD1(lost.data), { maxNewPages: 0 })
+  const s2 = await run(o2)
+  assert.deepEqual(s2.flippedToNoindex, [bar3])
+  assert.deepEqual(s2.flippedBack, [])
+  assert.equal(s2.thin, 1)
+  assert.equal(s2.indexable, 9)
+  assert.equal(s2.heldBackNew, 0, 'it keeps its admission')
+  assert.match(readFileSync(join(root, bar3.slice(1)), 'utf8'), noindexRe)
+  assert.doesNotMatch(readFileSync(join(root, 'sitemap-bars-fl.xml'), 'utf8'), /bar-3\//)
+  assert.match(readFileSync(join(root, 'sitemap-bars-fl.xml'), 'utf8'), /bar-4\//)
+  assert.match(readFileSync(join(root, 'bars/fl/tampa/index.html'), 'utf8'), /<div class="stat"><b>9<\/b><span>bars listed<\/span><\/div>/)
+  const urls2 = readFileSync(join(root, '.site-changed-urls.txt'), 'utf8').split('\n').filter(Boolean)
+  assert.deepEqual(urls2, [`${SITE}/bars/`, `${SITE}/bars/fl/`, `${SITE}/bars/fl/tampa/`], 'the hubs changed; the noindex page is not pinged')
+  const mid = lastmodOf(root)
+  assert.deepEqual([mid.files[bar3].admitted, mid.files[bar3].thin], [true, true])
+  assert.equal(mid.meta.thin, 1)
+  assert.deepEqual(mid.files[bar4], before.files[bar4], 'an untouched page keeps hash and lastmod')
+  assert.deepEqual(validateSite(root), { ok: true, errors: [], warnings: [] })
+  assert.match(o2.log.text(), /flipped to noindex: 1 \(valve 25 per run\)\n {4}\/bars\/fl\/tampa\/bar-3\/index\.html/)
+  // Data returns on a later day: indexable again although the cap is 0 (no new admission needed).
+  const o3 = opts(root, fakeD1(rich.data), { maxNewPages: 0, now: '2026-10-29' })
+  const s3 = await run(o3)
+  assert.deepEqual(s3.flippedBack, [bar3])
+  assert.deepEqual(s3.flippedToNoindex, [])
+  assert.deepEqual(s3.newlyAdmitted, [])
+  assert.equal(s3.indexable, 10)
+  assert.doesNotMatch(readFileSync(join(root, bar3.slice(1)), 'utf8'), /name="robots"/)
+  assert.match(readFileSync(join(root, 'sitemap-bars-fl.xml'), 'utf8'), /bar-3\//)
+  const after = lastmodOf(root)
+  assert.deepEqual([after.files[bar3].admitted, after.files[bar3].thin, after.files[bar3].lastmod], [true, undefined, '2026-10-29'])
+  assert.deepEqual(after.files[bar4], before.files[bar4])
+  assert.equal(after.meta.thin, 0)
+  assert.match(o3.log.text(), /flipped back to indexable: 1\n {4}\/bars\/fl\/tampa\/bar-3\/index\.html/)
+  assert.deepEqual(validateSite(root), { ok: true, errors: [], warnings: [] })
+})
+
+test('safety valve: a thin share above the limit aborts with nothing written; exactly at the limit runs', async () => {
+  const half = synthetic(10, undefined, (i) => i < 5)
+  const root = makeRoot(half.venues)
+  const before = snapshot(root)
+  await assert.rejects(run(opts(root, fakeD1(half.data))), /content gate would hold back 5 of 10 bars \(50%\), above the 40% valve/)
+  assert.deepEqual(snapshot(root), before)
+  const four = synthetic(10, undefined, (i) => i < 4)
+  const s = await run(opts(root, fakeD1(four.data)))
+  assert.equal(s.thin, 4)
+  assert.equal(s.indexable, 6)
+  // The share is a config value: a tighter one refuses the same data.
+  const root2 = makeRoot(four.venues)
+  await assert.rejects(run(opts(root2, fakeD1(four.data), { contentGate: { maxThinShare: 0.3 } })), /above the 30% valve/)
+  await assert.rejects(run(opts(root2, fakeD1(four.data), { contentGate: { maxThinShare: 'lots' } })), /contentGate\.maxThinShare/)
+})
+
+test('safety valve: more flips to noindex than the limit abort with nothing written; the message says how to unblock', async () => {
+  const all = synthetic(100)
+  const root = makeRoot(all.venues)
+  await run(opts(root, fakeD1(all.data), { maxNewPages: 100 }))
+  assert.equal(lastmodOf(root).meta.thin, 0, 'a gated run records its thin count')
+  const before = snapshot(root)
+  delete before['.site-changed-urls.txt']
+  // 30 of 100 go thin: the share (30%) is fine, the flip count is not.
+  const thirty = synthetic(100, undefined, (i) => i < 30)
+  await assert.rejects(run(opts(root, fakeD1(thirty.data), { maxNewPages: 0 })),
+    /would flip 30 indexable pages to noindex, above the 25 valve \(contentGate\.maxNoindexFlips\).*raise this value in scripts\/site-config\.json \(contentGate\) for one run via a commit, then restore it/)
+  const unchanged = snapshot(root)
+  delete unchanged['.site-changed-urls.txt']
+  assert.deepEqual(unchanged, before)
+  // Exactly the limit passes; a tighter config value refuses it.
+  const tf = synthetic(100, undefined, (i) => i < 25)
+  await assert.rejects(run(opts(root, fakeD1(tf.data), { maxNewPages: 0, contentGate: { maxNoindexFlips: 5 } })), /above the 5 valve/)
+  const s = await run(opts(root, fakeD1(tf.data), { maxNewPages: 0 }))
+  assert.equal(s.flippedToNoindex.length, 25)
+  assert.equal(s.indexable, 75)
+  // The share valve's message says the same.
+  const half = synthetic(10, undefined, (i) => i < 5)
+  await assert.rejects(run(opts(makeRoot(half.venues), fakeD1(half.data))), /contentGate\.maxThinShare.*raise this value in scripts\/site-config\.json/)
+})
+
+/** lastmod.json as the pipeline wrote it before the gate: no meta.thin, no thin flags, every bar entry admitted. */
+function legacyLastmod(root) {
+  const lm = lastmodOf(root)
+  delete lm.meta.thin
+  for (const [k, v] of Object.entries(lm.files)) {
+    delete v.thin
+    if (k.split('/').length === 6 && !v.removedOn) v.admitted = true
+  }
+  writeFileSync(join(root, 'lastmod.json'), JSON.stringify(lm, null, 2) + '\n')
+}
+
+test('first gated run (legacy lastmod.json): pages already thin on disk are not flips; a data outage against rich pages trips the flip valve before any write', async () => {
+  // 100 bars, 30 of them thin all along, built as the pre-gate pipeline left them: admitted, with the thin layout and no noindex.
+  const thirty = synthetic(100, undefined, (i) => i < 30)
+  const root = makeRoot(thirty.venues)
+  await run(opts(root, fakeD1(thirty.data), { maxNewPages: 100 }))
+  legacyLastmod(root)
+  for (let i = 0; i < 30; i++) {
+    const f = join(root, `bars/fl/tampa/bar-${i}/index.html`)
+    const html = readFileSync(f, 'utf8').replace('<meta name="robots" content="noindex">\n', '')
+    assert.match(html, /<main class="bar thin/)
+    assert.doesNotMatch(html, /name="robots"/)
+    writeFileSync(f, html)
+  }
+  // A page file that is missing (lastmod still says admitted) is not a flip and does not crash the run.
+  rmSync(join(root, 'bars/fl/tampa/bar-5/index.html'))
+  const o = opts(root, fakeD1(thirty.data), { maxNewPages: 0 })
+  const s = await run(o)
+  assert.deepEqual(s.flippedToNoindex, [], 'the 30 thin-on-disk pages are not unexpected flips')
+  assert.equal(s.thin, 30)
+  assert.equal(s.indexable, 70)
+  assert.match(o.log.text(), /flipped to noindex: 0 \(valve 25 per run; first gated run: baseline is each page on disk\)/)
+  assert.match(o.log.text(), /held back, admitted earlier \(keep their admission\): 30/)
+  const lm = lastmodOf(root)
+  assert.equal(lm.meta.thin, 30)
+  assert.deepEqual([lm.files['/bars/fl/tampa/bar-0/index.html'].admitted, lm.files['/bars/fl/tampa/bar-0/index.html'].thin], [true, true])
+  assert.match(readFileSync(join(root, 'bars/fl/tampa/bar-0/index.html'), 'utf8'), /<meta name="robots" content="noindex">/)
+  assert.doesNotMatch(readFileSync(join(root, 'sitemap-bars-fl.xml'), 'utf8'), /bar-0\//)
+  assert.deepEqual(validateSite(root), { ok: true, errors: [], warnings: [] })
+  // The next run is gated by lastmod.json alone.
+  const forty = synthetic(100, undefined, (i) => i >= 30 && i < 70)
+  await assert.rejects(run(opts(root, fakeD1(forty.data), { maxNewPages: 0 })), /would flip 40 indexable pages/)
+
+  // Outage: rich pages on disk (legacy lastmod), then the data behind 30 of them comes back empty: 30 flips > 25, nothing written.
+  const all = synthetic(100)
+  const root2 = makeRoot(all.venues)
+  await run(opts(root2, fakeD1(all.data), { maxNewPages: 100 }))
+  legacyLastmod(root2)
+  const before = snapshot(root2)
+  delete before['.site-changed-urls.txt']
+  await assert.rejects(run(opts(root2, fakeD1(thirty.data), { maxNewPages: 0 })), /would flip 30 indexable pages to noindex, above the 25 valve/)
+  const unchanged = snapshot(root2)
+  delete unchanged['.site-changed-urls.txt']
+  assert.deepEqual(unchanged, before)
+  // 25 flips on a first gated run pass, as on any run.
+  const s2 = await run(opts(root2, fakeD1(synthetic(100, undefined, (i) => i < 25).data), { maxNewPages: 0 }))
+  assert.equal(s2.flippedToNoindex.length, 25)
+})
+
+test('first gated run with the events table empty: the events-only bar is a flip and a zero valve aborts before any write', async () => {
+  const root = makeRoot(GATE.venues)
+  await run(opts(root, fakeD1(GATE.d1)))
+  legacyLastmod(root)
+  const before = snapshot(root)
+  delete before['.site-changed-urls.txt']
+  // 3 of the 6 fixture bars are thin without events (50%): the share valve is loosened here so the flip valve is the one under test.
+  const noEvents = { ...GATE.d1, events: [] }
+  await assert.rejects(run(opts(root, fakeD1(noEvents), { maxNewPages: 0, contentGate: { maxThinShare: 1, maxNoindexFlips: 0 } })),
+    /would flip 1 indexable pages to noindex, above the 0 valve .*events-only-kava.*Is a D1 table \(hours, prices, events\) empty\?/)
+  await assert.rejects(run(opts(root, fakeD1(noEvents), { maxNewPages: 0 })), /would hold back 3 of 6 bars \(50%\)/, 'with the defaults the share valve trips first')
+  const unchanged = snapshot(root)
+  delete unchanged['.site-changed-urls.txt']
+  assert.deepEqual(unchanged, before)
+  // With the default flip valve the single flip is allowed and reported; the two pages thin on disk are not flips.
+  const o = opts(root, fakeD1(noEvents), { maxNewPages: 0, contentGate: { maxThinShare: 1 } })
+  const s = await run(o)
+  assert.deepEqual(s.flippedToNoindex, ['/bars/fl/tampa/events-only-kava/index.html'])
+  assert.equal(s.thin, 3)
+})
+
+test('dry run prints the gate summary and writes nothing', async () => {
+  const root = makeRoot(GATE.venues)
+  const before = snapshot(root)
+  const o = opts(root, fakeD1(GATE.d1), { dryRun: true })
+  const s = await run(o)
+  assert.deepEqual(snapshot(root), before)
+  assert.equal(s.thin, 2)
+  assert.match(o.log.text(), /dry run/)
+  assert.match(o.log.text(), /content gate: 4 indexable, 2 held back/)
+  assert.match(o.log.text(), /add \/bars\/fl\/ocala\/bare-kava\/index\.html/)
+})
+
+test('idempotent: a second run over thin and rich bars writes nothing and keeps lastmod.json byte for byte', async () => {
+  const root = makeRoot(GATE.venues)
+  const first = await run(opts(root, fakeD1(GATE.d1)))
+  assert.ok(first.written > 0)
+  const before = snapshot(root)
+  delete before['.site-changed-urls.txt']
+  const second = await run(opts(root, fakeD1(GATE.d1), { now: '2026-10-29' }))
+  assert.equal(second.written, 0)
+  assert.equal(second.thin, 2)
+  assert.deepEqual(second.flippedToNoindex, [])
+  assert.deepEqual(second.flippedBack, [])
+  const after = snapshot(root)
+  assert.equal(after['.site-changed-urls.txt'].replace(/^[^:]*:/, ''), '')
+  delete after['.site-changed-urls.txt']
+  assert.deepEqual(after, before)
+})
+
+test('the gate summary is appended to GITHUB_STEP_SUMMARY when that is set, and nowhere otherwise', async () => {
+  const root = makeRoot(GATE.venues)
+  const file = join(root, 'step-summary.md')
+  await run(opts(root, fakeD1(GATE.d1), { env: { ...env, GITHUB_STEP_SUMMARY: file } }))
+  const text = readFileSync(file, 'utf8')
+  assert.match(text, /^## Site build 2026-10-28\n/)
+  assert.match(text, /content gate: 4 indexable, 2 held back/)
+  assert.match(text, /eligible: 6, admitted: 4 \(4 new\)/)
+  assert.doesNotMatch(text, /CLOUDFLARE|token/i)
+  // A second run appends; a dry run says so.
+  await run(opts(root, fakeD1(GATE.d1), { env: { ...env, GITHUB_STEP_SUMMARY: file }, dryRun: true }))
+  assert.equal((readFileSync(file, 'utf8').match(/^## Site build/gm) ?? []).length, 2)
+  assert.match(readFileSync(file, 'utf8'), /## Site build 2026-10-28 \(dry run\)/)
+  const root2 = makeRoot(GATE.venues)
+  await run(opts(root2, fakeD1(GATE.d1)))
+  assert.ok(!existsSync(join(root2, 'step-summary.md')))
 })
 
 test('submitIndexNow posts in batches and reports ok on 202', async () => {

@@ -100,6 +100,15 @@ test('refresh-stats still checks the other schedule on a day the venue list fail
   assert.match(watch, /if: \$\{\{ !cancelled\(\) \}\}/)
 })
 
+test('daily commit messages start with a sortable YYYYMMDD date', () => {
+  // %Y%d%m gave "20262811-refresh bar pages": day and month swapped, so the log does not sort by date.
+  const dated = workflows.filter((w) => /git commit -m "\$\(date /.test(w.code))
+  assert.ok(dated.length >= 2, 'both daily workflows commit with a dated message')
+  for (const w of dated) {
+    for (const [, fmt] of w.code.matchAll(/git commit -m "\$\(date -u \+([^)]*)\)/g)) assert.equal(fmt, '%Y%m%d', w.name)
+  }
+})
+
 test('workflows use supported action runtimes', () => {
   for (const w of workflows) {
     for (const [, action, major] of w.code.matchAll(/uses: actions\/([\w-]+)@v(\d+)/g)) {

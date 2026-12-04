@@ -22,9 +22,22 @@ export function escapeHtml(v) {
 
 const e = escapeHtml
 const WEEK_ORDER = [1, 2, 3, 4, 5, 6, 0] // Mon first, as the mockup
+const DAY_NAMES = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday']
 const money = (n) => `$${n.toFixed(2)}`
 const isNum = (n) => typeof n === 'number' && Number.isFinite(n)
 const hasItems = (a) => Array.isArray(a) && a.length > 0
+const cmp = (a, b) => (a < b ? -1 : a > b ? 1 : 0)
+
+/** Fewest weekly events (this bar plus nearby) for the event-nights panel; at least one must be at a nearby bar. */
+export const MIN_EVENT_NIGHTS = 3
+/** Weekly events listed under one nearby bar before "and N more". */
+const MAX_NEARBY_EVENT_ROWS = 2
+
+/** Guides linked from thin pages. Paths and titles are pinned by tests against guides/<slug>/index.html on disk. */
+export const GUIDES = [
+  { path: '/guides/kava-bar-events-what-to-expect/', title: 'Kava bar events, by the numbers' },
+  { path: '/guides/kava-bars-by-state-and-city/', title: 'Kava bars by state and city' },
+]
 
 const ICON = {
   arrow: '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4"/></svg>',
@@ -198,43 +211,153 @@ function comparePanel(bar) {
   </section>`
 }
 
+/** Thin pages only: a checklist of what is not listed yet (every row is missing by definition of "thin"). */
 function knownPanel(bar) {
-  const missing = ['Hours', 'Events', ...(isNum(bar.shell) ? [] : ['Shell price']), 'Menu']
-  const score = bar.index ? '' : '\n      <div><span class="rbox na">Not yet scored</span></div>'
+  const rows = [
+    ['Hours', 'Not listed yet'], ['Events', 'Not listed yet'],
+    ...(isNum(bar.shell) ? [] : [['Shell price', 'Not listed yet']]),
+    ['Menu', 'Not listed yet'],
+    ...(bar.index ? [] : [['KavaCrawl Index', 'Not yet scored']]),
+  ].map(([k, v]) => `      <li><span class="mark" aria-hidden="true"></span><span class="nm">${k}</span><span class="st">${v}</span></li>`)
   return `<section class="panel" id="known" aria-labelledby="known-h">
-    <header><h2 id="known-h">What we know</h2></header>
-    <div class="unavail">
-      <b>Hours, events and menu aren't listed yet</b>
-      <p>We list only what we've checked. ${bar.phone?.e164 ? "Call ahead, or check the bar's own listing before you go." : "Check the bar's own listing before you go."}</p>
-      <ul class="chips" aria-label="Missing details">${missing.map((m) => `<li>${m}</li>`).join('')}</ul>${score}
-    </div>
+    <header><h2 id="known-h">What we know</h2><p>We list only what we've checked</p></header>
+    <ul class="check" aria-label="Details not listed yet">
+${rows.join('\n')}
+    </ul>
+    <p class="note">${bar.phone?.e164 ? "Call ahead, or check the bar's own listing before you go." : "Check the bar's own listing before you go."}</p>
   </section>`
 }
 
-function nearbyPanel(neighbors) {
+/**
+ * Weekly (recurring) events of a bar and its neighbours. The feed can repeat a row exactly, so one row per place,
+ * lowercased title, weekday and start time: two sets of the same night on one day still count as two, matching what
+ * the nearby list shows. Ended series never reach the snapshot (snapshot.mjs eventsOf drops rows whose end_date has
+ * passed), so no clock is needed here.
+ */
+function weeklyEvents(bar) {
+  const out = []
+  const seen = new Set()
+  const add = (events, who, id) => {
+    for (const ev of events ?? []) {
+      if (!ev.is_recurring || !Number.isInteger(ev.day_of_week) || ev.day_of_week < 0 || ev.day_of_week > 6) continue
+      const key = JSON.stringify([id ?? '', String(ev.title ?? '').trim().toLowerCase(), ev.day_of_week, ev.start_time ?? ''])
+      if (seen.has(key)) continue
+      seen.add(key)
+      out.push({ ...ev, at: who })
+    }
+  }
+  add(bar.events, null, bar.place_id ?? bar.path)
+  for (const n of bar.neighbors ?? []) add(n.events, n, n.place_id ?? n.path)
+  return out
+}
+
+const plural = (n, w) => `${n} ${w}${n === 1 ? '' : 's'}`
+
+/**
+ * Event nights: weekly events per weekday across this bar and its nearby bars, the busiest night, and the nearby bars
+ * that count (linked). The nearby bars' own events are listed in the Nearby bars panel. '' (no panel) with fewer
+ * than MIN_EVENT_NIGHTS weekly events in total, or none of them at a nearby bar.
+ */
+function eventNightsPanel(bar) {
+  const all = weeklyEvents(bar)
+  const nearby = all.filter((ev) => ev.at)
+  if (all.length < MIN_EVENT_NIGHTS || nearby.length === 0) return ''
+  const counts = [0, 0, 0, 0, 0, 0, 0]
+  for (const ev of all) counts[ev.day_of_week]++
+  const max = Math.max(...counts)
+  const top = WEEK_ORDER.filter((d) => counts[d] === max)
+  const bars = (bar.neighbors ?? []).filter((n) => nearby.some((ev) => ev.at === n))
+  const here = all.length - nearby.length
+  const barsWord = `${bars.length} nearby ${bars.length === 1 ? 'bar' : 'bars'}`
+  const scope = here ? `this bar and ${barsWord}` : barsWord
+  const names = top.map((d) => DAY_NAMES[d])
+  const list = names.length > 1 ? `${names.slice(0, -1).join(', ')} and ${names[names.length - 1]}` : names[0]
+  // "Busiest night" only means something with a real peak: one night, or two or three nights with more than one
+  // event each. Otherwise (every night has one, or four or more share the top) just say which nights have events.
+  const spread = max === 1 || top.length >= 4
+  const topText = spread
+    ? (top.length === 7 ? 'Weekly events fall on every night of the week' : `Weekly events fall on ${list}`)
+    : top.length === 1
+      ? `${names[0]} is the busiest night, with ${plural(max, 'weekly event')}`
+      : `${list} tie for the busiest night, with ${plural(max, 'weekly event')} each`
+  const highlight = top.length < 7 && !(max === 1 && top.length >= 4)
+  // One column per weekday. The count text is the data (reads "Thu 2 events"); the bar is scaled to the busiest
+  // night and aria-hidden.
+  const cols = WEEK_ORDER.map((d) => {
+    const n = counts[d]
+    const cls = highlight && n === max ? ' class="top"' : n === 0 ? ' class="none"' : ''
+    const h = Math.round((n / max) * 100)
+    return `      <li${cls}><b>${DAYS[d]}</b> <span class="n">${n}<small> ${n === 1 ? 'event' : 'events'}</small></span><span class="track" aria-hidden="true"><span class="fill" style="height:${h}%"></span></span></li>`
+  })
+  const links = bars.map((n) => `<a href="${e(n.path)}">${e(n.name)}</a>`)
+  const named = links.length > 1 ? `${links.slice(0, -1).join(', ')} and ${links[links.length - 1]}` : links[0]
+  return `<section class="panel" id="event-days" aria-labelledby="event-days-h">
+    <header><h2 id="event-days-h">Event nights nearby</h2><p>${plural(all.length, 'weekly event')} at ${scope}</p></header>
+    <p class="lead">${topText}.</p>
+    <ol class="days" aria-label="Weekly events by weekday, here and nearby">
+${cols.join('\n')}
+    </ol>
+    <p class="note">Counting ${here ? `${plural(here, 'weekly event')} here and the ones at ` : 'the weekly events at '}${named}.</p>
+  </section>`
+}
+
+/**
+ * distance: add a bar per row scaled to the farthest listed neighbour (thin pages). The miles text stays.
+ * Each nearby bar also lists up to MAX_NEARBY_EVENT_ROWS of its weekly events (weekday and start time), after the
+ * link rather than inside it, so the link's accessible name stays the bar's name.
+ */
+function nearbyPanel(neighbors, { distance = false } = {}) {
+  const miles = (n) => (isNum(n.miles) && n.miles > 0 ? n.miles : 0)
+  // Scale to the farthest listed neighbour; if every distance is 0 or unknown, scale to 2 mi so 0 is not 100%.
+  const scale = Math.max(...neighbors.map(miles), 0) || 2
+  const key = (ev) => (ev.day_of_week + 6) % 7
   const rows = neighbors.map((n) => {
     const meta = [
       isNum(n.shell) ? `<span class="price">${money(n.shell)}</span>` : '',
       isNum(n.indexTotal) ? `<span class="score" title="KavaCrawl Index">${Math.round(n.indexTotal)}</span>` : '',
     ].join('')
-    return `      <li><a href="${e(n.path)}"><span class="nm">${e(n.name)}</span>${meta ? `<span class="meta">${meta}</span>` : ''}<span class="sub">${e(n.miles)} mi</span></a></li>`
+    const w = Math.max(2, Math.round((miles(n) / scale) * 100))
+    const dist = distance ? `<span class="dist" aria-hidden="true"><span style="width:${w}%"></span></span>` : ''
+    const weekly = weeklyEvents({ events: n.events, place_id: n.place_id, path: n.path }).sort((a, b) => key(a) - key(b) || cmp(a.start_time ?? '', b.start_time ?? '') || cmp(a.title, b.title))
+    const shown = weekly.slice(0, MAX_NEARBY_EVENT_ROWS)
+    const extra = weekly.length - shown.length
+    const events = shown.length
+      ? `<ul class="near-ev" aria-label="Weekly events at ${e(n.name)}">${shown.map((ev) => `<li><b>${DAYS[ev.day_of_week]}</b> ${e(ev.title)}${fmtTime(ev.start_time, true) ? `<small> ${fmtTime(ev.start_time, true)}</small>` : ''}</li>`).join('')}${extra ? `<li class="more-ev">and ${plural(extra, 'more weekly event')}</li>` : ''}</ul>`
+      : ''
+    return `      <li><a href="${e(n.path)}"><span class="nm">${e(n.name)}</span>${meta ? `<span class="meta">${meta}</span>` : ''}<span class="sub">${e(n.miles)} mi</span>${dist}</a>${events}</li>`
   })
   return `<section class="panel near-panel" id="nearby" aria-labelledby="nearby-h">
     <header><h2 id="nearby-h">Nearby bars</h2><p>Closest, in a straight line</p></header>
-    <ul class="near">
+    <ul class="near${distance ? ' with-dist' : ''}">
 ${rows.join('\n')}
     </ul>
   </section>`
 }
 
-function ctaCard(bar, appStoreUrl) {
+/** Thin pages: the site's guides plus this bar's city hub. Only pages that exist in the repo (tests check). */
+function readMorePanel(bar, { cityPath }) {
+  const links = [
+    ...GUIDES.map((g) => ({ path: g.path, title: g.title, sub: 'Guide' })),
+    { path: cityPath, title: `Kava bars in ${bar.city}, ${bar.state}`, sub: STATE_NAMES[bar.state] ?? bar.state },
+  ]
+  const rows = links.map((l) => `      <li><a href="${e(l.path)}"><span class="nm">${e(l.title)}</span><span class="sub">${e(l.sub)}</span></a></li>`)
+  return `<section class="panel" id="read-more" aria-labelledby="read-more-h">
+    <header><h2 id="read-more-h">Read more</h2><p>On KavaCrawl</p></header>
+    <ul class="more">
+${rows.join('\n')}
+    </ul>
+  </section>`
+}
+
+/** band: the full-width version thin pages put under both columns. */
+function ctaCard(bar, appStoreUrl, { band = false } = {}) {
   const thin = !isNum(bar.shell)
   const tag = thin ? '// help build the map' : '// take it with you'
   const head = thin ? `Been to ${e(bar.name)}? Add the shell price` : `See ${e(bar.name)} on the map`
   const copy = thin
     ? 'One price lights this bar up on the map for the next person.'
     : 'Set a budget, compare every bar nearby and get directions, all without an account.'
-  return `<section class="cta-card">
+  return `<section class="cta-card${band ? ' band' : ''}">
     <div class="cta-copy">
       <div class="cta-tag">${tag}</div>
       <b>${head}</b>
@@ -319,19 +442,47 @@ export function renderBar(bar, ctx) {
   const title = `${bar.name} in ${bar.city}, ${bar.state} | KavaCrawl`
   const description = describe(bar, has)
 
-  const stack = [
-    has.hours ? hoursPanel(bar.hours) : '',
-    has.events ? eventsPanel(events) : '',
-    has.menu ? menuPanel(bar.menu, bar.shell) : '',
-    none ? knownPanel(bar) : '',
-  ].filter(Boolean)
+  const paths = crumbPaths(bar.path)
+  const nights = eventNightsPanel(bar)
+  const nearby = hasItems(bar.neighbors) ? nearbyPanel(bar.neighbors, { distance: none }) : ''
+  const nearbyEst = nearby ? 70 + 80 * bar.neighbors.length + 22 * bar.neighbors.reduce((n, b) => n + Math.min(MAX_NEARBY_EVENT_ROWS + 1, weeklyEvents({ events: b.events, place_id: b.place_id, path: b.path }).length), 0) : 0
 
+  // Two wrappers so bar.css can lay the page out as main column + side column on desktop. DOM order is unchanged
+  // for the panels that existed before (header, hours, events, menu, compare, nearby, cta), so phones keep their
+  // single column. Each entry carries a rough desktop height so the page can fall back to one column (class
+  // one-col) when the main column would end far above the side column.
+  let main, side, after = ''
+  if (none) {
+    // Thin page: checklist, then event nights (when there is data) or the guides; nearby and the rest on the side;
+    // the "help build the map" card as a full-width band under both columns.
+    const more = readMorePanel(bar, paths)
+    main = [[knownPanel(bar), 330], nights ? [nights, 280] : [more, 280]]
+    side = [[nearby, nearbyEst + 12 * (bar.neighbors?.length ?? 0)], nights ? [more, 280] : ['', 0]]
+    after = ctaCard(bar, ctx.appStoreUrl, { band: true })
+  } else {
+    main = [
+      [has.hours ? hoursPanel(bar.hours) : '', 310],
+      [has.events ? eventsPanel(events) : '', 80 + 40 * events.length],
+      [has.menu ? menuPanel(bar.menu, bar.shell) : '', 80 + 44 * (bar.menu?.items.length ?? 0)],
+      [nights, 280],
+    ]
+    const nStats = [bar.index && isNum(bar.index.total), bar.compare, isNum(bar.shell), hasItems(bar.history) && bar.history.length >= 2].filter(Boolean).length
+    side = [
+      [has.compare ? comparePanel(bar) : '', 60 + 96 * nStats],
+      [nearby, nearbyEst],
+      [ctaCard(bar, ctx.appStoreUrl), 250],
+    ]
+  }
+  const est = (list) => list.reduce((sum, [html, h]) => sum + (html ? h : 0), 0)
+  const stack = main.map(([html]) => html).filter(Boolean)
+  const aside = side.map(([html]) => html).filter(Boolean)
+  const oneCol = aside.length === 0 || est(main) < 0.7 * est(side)
   const body = [
-    headerBlock(bar, crumbPaths(bar.path), has.hours),
-    stack.length ? `<div class="stack">\n  ${stack.join('\n  ')}\n  </div>` : '',
-    has.compare ? comparePanel(bar) : '',
-    hasItems(bar.neighbors) ? nearbyPanel(bar.neighbors) : '',
-    ctaCard(bar, ctx.appStoreUrl),
+    headerBlock(bar, paths, has.hours),
+    // Always emitted, even with an empty stack, so the side column keeps its desktop column.
+    `<div class="bar-main">${stack.length ? `\n  <div class="stack">\n  ${stack.join('\n  ')}\n  </div>\n  ` : ''}</div>`,
+    `<aside class="bar-side" aria-label="More about this bar">\n  ${aside.join('\n  ')}\n  </aside>`,
+    after,
   ].filter(Boolean)
 
   const data = scriptJson({
@@ -347,7 +498,7 @@ export function renderBar(bar, ctx) {
     })),
   })
 
-  return documentShell(title, description, bar.path, `<main class="bar${none ? ' thin' : ''}">
+  return documentShell(title, description, bar.path, `<main class="bar${none ? ' thin' : ''}${oneCol ? ' one-col' : ''}">
   ${body.join('\n  ')}
   </main>`, {
     ...ctx,

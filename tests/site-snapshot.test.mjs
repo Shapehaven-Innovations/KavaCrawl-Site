@@ -180,10 +180,16 @@ test('buildBars fills the Bar shape', () => {
   assert.equal(a.menu.items.length, 4)
   assert.deepEqual(a.menu.items[0], { name: 'Chips', category: 'food', price: 2, size_oz: null, shell_equiv: null })
   assert.deepEqual(a.neighbors.map((n) => n.place_id), ['ChIJBbbbbb222', 'ChIJCccccc333', 'ChIJEeeeee555'])
-  assert.deepEqual(Object.keys(a.neighbors[0]).sort(), ['indexTotal', 'miles', 'name', 'path', 'place_id', 'shell'])
+  assert.deepEqual(Object.keys(a.neighbors[0]).sort(), ['events', 'indexTotal', 'miles', 'name', 'path', 'place_id', 'shell'])
   assert.equal(a.neighbors[0].path, '/bars/fl/tampa/kava-haven/', 'A kept its old path, so B takes the free base slug')
   assert.equal(a.neighbors[0].indexTotal, 70)
   assert.equal(a.neighbors[1].indexTotal, null)
+  // A neighbour carries its own filtered, sorted event list (the same array the neighbour's page renders).
+  assert.deepEqual(a.neighbors[0].events, [])
+  assert.deepEqual(a.neighbors[1].events, barOf(out, 'ChIJCccccc333').events)
+  assert.deepEqual(a.neighbors[1].events.map((ev) => [ev.title, ev.day_of_week, ev.is_recurring]), [['Open Mic', 4, true], ['Karaoke Night', 5, true]])
+  assert.ok(!a.neighbors[1].events.some((ev) => ev.title === 'Expired Pop-up'), 'long-expired one-offs are dropped for neighbours too')
+  assert.deepEqual(a.neighbors[2].events.map((ev) => ev.title), ['Trivia Night', 'Live Music'])
 
   const b = barOf(out, 'ChIJBbbbbb222')
   assert.equal(b.website, null, 'non-http website dropped')
@@ -255,16 +261,23 @@ test('buildBars history is the weekly lowest listed kava_shell price on a fixtur
   assert.deepEqual(barOf(out, 'ChIJHhhhhh888').history, [])
 })
 
-test('buildBars keeps recurring events and drops long-expired one-offs', () => {
+test('buildBars keeps running recurring events and drops long-expired one-offs and ended series', () => {
   const out = build()
   const titles = barOf(out, 'ChIJAaaaaa111').events.map((e) => e.title)
-  assert.deepEqual(titles, ['Old Recurring', 'Trivia Night', 'Edge One-off', 'Undated One-off', 'Recent One-off'])
-  const trivia = barOf(out, 'ChIJAaaaaa111').events[1]
+  // "Old Recurring" (weekly, end_date 2025-02-01) is over, so it is gone like an expired one-off.
+  assert.deepEqual(titles, ['Trivia Night', 'Edge One-off', 'Undated One-off', 'Recent One-off'])
+  const trivia = barOf(out, 'ChIJAaaaaa111').events[0]
   assert.deepEqual(trivia, {
     title: 'Trivia Night', day_of_week: 1, start_time: '19:00', end_time: '21:00', is_recurring: true, start_date: null, end_date: null,
   })
-  assert.equal(barOf(out, 'ChIJAaaaaa111').events[2].is_recurring, false)
+  assert.equal(barOf(out, 'ChIJAaaaaa111').events[1].is_recurring, false)
   assert.deepEqual(barOf(out, 'ChIJBbbbbb222').events, [])
+  // The same rule applies to the lists neighbours carry: No Phone Kava's "Ended Series" (end_date 2026-01-31) is dropped.
+  assert.deepEqual(barOf(out, 'ChIJEeeeee555').events.map((e) => e.title), ['Trivia Night', 'Live Music'])
+  assert.deepEqual(barOf(out, 'ChIJAaaaaa111').neighbors[2].events.map((e) => e.title), ['Trivia Night', 'Live Music'])
+  // A series that ends within the grace window is still listed, and one with a future end_date of course.
+  const soon = buildBars({ ...input, events: [...input.events, { place_id: 'ChIJBbbbbb222', title: 'Ending Soon', day_of_week: 3, start_time: '19:00', end_time: null, is_recurring: 1, start_date: '2026-01-01', end_date: '2026-10-25' }] }, curated, {}, cfg, NOW)
+  assert.deepEqual(barOf(soon, 'ChIJBbbbbb222').events.map((e) => e.title), ['Ending Soon'])
 })
 
 test('compare-venue prints api vs snapshot Index total and menu count without network', async () => {

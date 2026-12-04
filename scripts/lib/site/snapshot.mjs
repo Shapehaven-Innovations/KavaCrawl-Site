@@ -113,7 +113,9 @@ function eventsOf(rows, dropBefore) {
   const out = []
   for (const r of rows ?? []) {
     const recurring = r.is_recurring === 1 || r.is_recurring === true
-    if (!recurring && typeof r.end_date === 'string' && r.end_date < dropBefore) continue
+    // Anything whose end_date is more than the grace period ago is over: a one-off that happened, or a weekly
+    // series that ended. (The page's client only hides past one-offs, so ended series must be dropped here.)
+    if (typeof r.end_date === 'string' && r.end_date < dropBefore) continue
     out.push({
       title: r.title, day_of_week: r.day_of_week, start_time: r.start_time, end_time: r.end_time ?? null,
       is_recurring: recurring, start_date: r.start_date ?? null, end_date: r.end_date ?? null,
@@ -210,7 +212,8 @@ export function buildBars(input, curated, existingPaths, cfg, now) {
   for (const b of bars) {
     b.neighbors = nearest(b, bars, cfg).map(({ place_id, miles }) => {
       const n = byId.get(place_id)
-      return { place_id, path: n.path, name: n.name, miles: r1(miles), shell: n.shell, indexTotal: n.index?.total ?? null }
+      // events: the neighbour's own (already filtered and sorted) list, so a page can tally event nights nearby.
+      return { place_id, path: n.path, name: n.name, miles: r1(miles), shell: n.shell, indexTotal: n.index?.total ?? null, events: n.events }
     })
   }
 

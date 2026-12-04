@@ -206,8 +206,8 @@ nav .btn.go svg{width:12px;height:12px}
   /* Header spans the top; the space to the right of the title stays open. Both columns start on the same line and end
      on the same line: whichever column is shorter, its last panel takes the spare height. */
   /* Header like the lab hero: eyebrow, big title on the left, the address in mono behind a thin rule on the right,
-     its rule on the same line as the left edge of the side column below. */
-  .bar-head{grid-column:1/-1;padding-bottom:28px;display:grid;grid-template-columns:minmax(0,1fr) 300px;column-gap:24px;align-items:start}
+     sitting a fixed gap after the title (the title column is as wide as the name, wrapping only if it must). */
+  .bar-head{grid-column:1/-1;padding-bottom:28px;display:grid;grid-template-columns:minmax(0,max-content) minmax(240px,1fr);column-gap:40px;align-items:start}
   .bar-head>*{grid-column:1}
   .bar-head .addr{grid-column:2;grid-row:2/span 2;align-self:center;margin:0}
   .bar-head .actions{grid-column:1/-1}
@@ -250,7 +250,6 @@ nav .btn.go svg{width:12px;height:12px}
 }
 @media(min-width:1024px){
   .bar{grid-template-columns:minmax(0,1fr) 360px;column-gap:32px}
-  .bar-head{grid-template-columns:minmax(0,1fr) 360px;column-gap:32px}
   .bar.one-col{max-width:760px}
 }
 

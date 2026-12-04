@@ -44,6 +44,12 @@
     { "place_id": "ChIJAaaaaa111", "title": "Expired One-off", "day_of_week": 6, "start_time": "20:00", "end_time": null, "is_recurring": 0, "start_date": "2026-10-10", "end_date": "2026-10-10" },
     { "place_id": "ChIJAaaaaa111", "title": "Undated One-off", "day_of_week": 5, "start_time": "20:00", "end_time": null, "is_recurring": 0, "start_date": null, "end_date": null },
     { "place_id": "ChIJAaaaaa111", "title": "Edge One-off", "day_of_week": 3, "start_time": "20:00", "end_time": null, "is_recurring": 0, "start_date": "2026-10-21", "end_date": "2026-10-21" },
-    { "place_id": "ChIJHhhhhh888", "title": "Open Mic", "day_of_week": 4, "start_time": "20:00", "end_time": null, "is_recurring": 1, "start_date": null, "end_date": null }
+    { "place_id": "ChIJHhhhhh888", "title": "Open Mic", "day_of_week": 4, "start_time": "20:00", "end_time": null, "is_recurring": 1, "start_date": null, "end_date": null },
+    { "place_id": "ChIJCccccc333", "title": "Open Mic", "day_of_week": 4, "start_time": "20:00", "end_time": "23:00", "is_recurring": 1, "start_date": null, "end_date": null },
+    { "place_id": "ChIJCccccc333", "title": "Karaoke Night", "day_of_week": 5, "start_time": "21:00", "end_time": null, "is_recurring": 1, "start_date": null, "end_date": null },
+    { "place_id": "ChIJCccccc333", "title": "Expired Pop-up", "day_of_week": 2, "start_time": "18:00", "end_time": null, "is_recurring": 0, "start_date": "2026-10-06", "end_date": "2026-10-06" },
+    { "place_id": "ChIJEeeeee555", "title": "Trivia Night", "day_of_week": 4, "start_time": "19:00", "end_time": "21:00", "is_recurring": 1, "start_date": null, "end_date": null },
+    { "place_id": "ChIJEeeeee555", "title": "Live Music", "day_of_week": 6, "start_time": "20:00", "end_time": null, "is_recurring": 1, "start_date": null, "end_date": null },
+    { "place_id": "ChIJEeeeee555", "title": "Ended Series", "day_of_week": 2, "start_time": "18:00", "end_time": null, "is_recurring": 1, "start_date": "2025-06-01", "end_date": "2026-01-31" }
   ]
 }

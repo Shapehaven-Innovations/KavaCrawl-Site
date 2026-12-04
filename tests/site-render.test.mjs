@@ -387,3 +387,242 @@ test('bar with phone still renders Call as the only primary button', () => {
     assert.match(render(bar), /<a class="btn ghost" href="https:\/\/www\.google\.com\/maps\/search\/[^"]*"[^>]*>[\s\S]*?Directions<\/a>/)
   }
 })
+
+test('main column and side column wrappers keep the single-column DOM order', () => {
+  for (const html of [render(), render(thin)]) {
+    const at = ['class="bar-head"', 'class="bar-main"', 'class="stack"', 'class="bar-side"', 'id="nearby"', 'class="cta-card'].map((s) => html.indexOf(s))
+    for (const i of at) assert.ok(i > 0)
+    assert.deepEqual([...at].sort((a, b) => a - b), at)
+    assert.equal(html.split('<aside class="bar-side"').length, 2)
+    assert.equal((html.match(/<aside\b/g) ?? []).length, (html.match(/<\/aside>/g) ?? []).length)
+  }
+  const full = render()
+  for (const id of ['hours', 'events', 'menu']) assert.ok(full.indexOf(`id="${id}"`) < full.indexOf('class="bar-side"'), id)
+  assert.ok(full.indexOf('id="compare"') > full.indexOf('class="bar-side"'))
+})
+
+test('bar-main is still emitted when only compare data exists (no hours, events or menu)', () => {
+  const html = render({ ...full, hours: null, events: [], menu: null })
+  assert.ok(!html.includes('id="known"'))
+  assert.ok(html.includes('class="bar-main"'))
+  assert.ok(html.indexOf('class="bar-main"') < html.indexOf('class="bar-side"'))
+})
+
+// ---------- event nights (weekly events here and at nearby bars) ----------
+
+import { MIN_EVENT_NIGHTS, GUIDES } from '../scripts/lib/site/render.mjs'
+
+const nightsOf = (html) => /<section class="panel" id="event-days"[\s\S]*?<\/section>/.exec(html)?.[0] ?? ''
+// Each day column reads "Thu 2 events" as text (a literal space after the day).
+const dayCounts = (html) => [...nightsOf(html).matchAll(/<li( class="(top|none)")?><b>(\w+)<\/b> <span class="n">(\d+)<small> (events?)<\/small><\/span>/g)]
+  .map((m) => [m[3], Number(m[4]), m[2] ?? '', m[5]])
+const weekly = (title, day, start = '19:00') => ({ title, day_of_week: day, start_time: start, end_time: null, is_recurring: true, start_date: null, end_date: null })
+
+test('event nights panel tallies weekly events per weekday across this bar and its nearby bars', () => {
+  const html = render()
+  const panel = nightsOf(html)
+  assert.ok(panel, 'panel rendered on the full fixture')
+  assert.equal(MIN_EVENT_NIGHTS, 3)
+  // Mon first. Own recurring: Trivia (Mon); "Old Recurring" ended and is not in the snapshot. Nearby: Open Mic (Thu),
+  // Karaoke (Fri), Trivia (Thu), Live Music (Sat); No Phone Kava's "Ended Series" (Tue) ended and is not there either.
+  assert.deepEqual(dayCounts(html), [
+    ['Mon', 1, '', 'event'], ['Tue', 0, 'none', 'events'], ['Wed', 0, 'none', 'events'], ['Thu', 2, 'top', 'events'],
+    ['Fri', 1, '', 'event'], ['Sat', 1, '', 'event'], ['Sun', 0, 'none', 'events'],
+  ])
+  assert.match(panel, /5 weekly events at this bar and 2 nearby bars/)
+  assert.match(panel, /Thursday is the busiest night, with 2 weekly events\./)
+  assert.match(panel, /Counting 1 weekly event here and the ones at <a href="\/bars\/fl\/st-petersburg\/root-down-kava\/">Root Down Kava<\/a> and <a href="\/bars\/fl\/clearwater\/no-phone-kava\/">No Phone Kava<\/a>\./)
+  // Bars are scaled to the busiest night and hidden from assistive tech; the count text carries the data.
+  assert.match(panel, /class="top"><b>Thu<\/b> [\s\S]*?<span class="track" aria-hidden="true"><span class="fill" style="height:100%">/)
+  assert.match(panel, /<b>Mon<\/b> [\s\S]*?style="height:50%"/)
+  assert.match(panel, /<ol class="days" aria-label="[^"]+">/)
+  assert.doesNotMatch(panel, /One-off|Undated|Expired/, 'one-offs never count')
+  assert.ok(!html.includes('Old Recurring') && !html.includes('Ended Series'), 'ended series are neither counted nor listed anywhere')
+  assert.ok(!render(clearwater).includes('Ended Series'), 'nor on the bar\'s own page')
+  // The panel sits in the main column after the menu on a full page.
+  assert.ok(html.indexOf('id="menu"') < html.indexOf('id="event-days"') && html.indexOf('id="event-days"') < html.indexOf('class="bar-side"'))
+})
+
+test('nearby bars list their weekly events (weekday, title, start) with at most two per bar', () => {
+  const html = render()
+  const near = /<section class="panel near-panel" id="nearby"[\s\S]*?<\/section>/.exec(html)[0]
+  // The list follows the link inside the same li, so the link's accessible name is just the bar name.
+  assert.match(near, /Root Down Kava<\/span>[\s\S]*?<\/a><ul class="near-ev" aria-label="Weekly events at Root Down Kava"><li><b>Thu<\/b> Open Mic<small> 8 PM<\/small><\/li><li><b>Fri<\/b> Karaoke Night<small> 9 PM<\/small><\/li><\/ul><\/li>/)
+  assert.doesNotMatch(near, /<a [^>]*>[^<]*(<(?!\/a>)[^>]*>[^<]*)*<ul/, 'no list inside a link')
+  assert.doesNotMatch(near, /Expired Pop-up|Ended Series/)
+  assert.equal((near.match(/class="near-ev"/g) ?? []).length, 2, 'the Kava Haven neighbour has no events, so no list')
+  const busy = { ...full, neighbors: [{ ...full.neighbors[1], events: [1, 2, 3, 4].map((i) => ({ title: `Night ${i}`, day_of_week: i, start_time: '19:00', end_time: null, is_recurring: true, start_date: null, end_date: null })) }] }
+  const more = /<ul class="near-ev"[\s\S]*?<\/ul>/.exec(render(busy))[0]
+  assert.equal((more.match(/<li><b>/g) ?? []).length, 2)
+  assert.match(more, /<li class="more-ev">and 2 more weekly events<\/li>/)
+})
+
+test('event nights panel is omitted with too little data (no neighbours, fewer than 3 weekly events, or none nearby)', () => {
+  const noNeighbors = render({ ...full, neighbors: [] })
+  assert.ok(!noNeighbors.includes('id="event-days"'))
+  assert.ok(!noNeighbors.replace(/<style>[\s\S]*?<\/style>/, '').includes('Event nights'))
+  const quietNeighbors = render({ ...full, neighbors: full.neighbors.map((n) => ({ ...n, events: [] })) })
+  assert.ok(!quietNeighbors.includes('id="event-days"'), 'own events only never make a panel')
+  const twoTotal = render({ ...full, events: [], neighbors: [{ ...full.neighbors[1] }, { ...full.neighbors[2], events: [] }] })
+  assert.ok(!twoTotal.includes('id="event-days"'), '2 weekly events in total is below the minimum')
+  const threeTotal = render({ ...full, events: [full.events.find((ev) => ev.title === 'Trivia Night')], neighbors: [{ ...full.neighbors[1] }, { ...full.neighbors[2], events: [] }] })
+  assert.ok(threeTotal.includes('id="event-days"'), '3 weekly events with at least one nearby renders')
+  const oneOffsOnly = render({ ...full, events: [], neighbors: full.neighbors.map((n) => ({ ...n, events: n.events.map((ev) => ({ ...ev, is_recurring: false })) })) })
+  assert.ok(!oneOffsOnly.includes('id="event-days"'), 'one-offs do not count')
+  // Thin page without nearby event data: no panel, the Read more panel takes its place in the main column.
+  const thinQuiet = render({ ...thin, neighbors: thin.neighbors.map((n) => ({ ...n, events: [] })) })
+  assert.ok(!thinQuiet.includes('id="event-days"'))
+  assert.ok(thinQuiet.indexOf('id="read-more"') < thinQuiet.indexOf('class="bar-side"'))
+})
+
+test('event nights ties and a thin page with nearby events only are worded correctly', () => {
+  const tied = render({ ...full, events: [] })
+  assert.match(nightsOf(tied), /4 weekly events at 2 nearby bars/)
+  assert.match(nightsOf(tied), /Counting the weekly events at <a/)
+  const t = render({ ...full, events: [], neighbors: [{ ...full.neighbors[1], events: full.neighbors[1].events.filter((ev) => ev.title === 'Open Mic') }, full.neighbors[2]] })
+  assert.match(nightsOf(t), /Thursday is the busiest night, with 2 weekly events\./)
+  // One event on each of three nights is not a "busiest night": a plain line, those three still highlighted.
+  const t2 = render({ ...full, events: [], neighbors: [full.neighbors[1], { ...full.neighbors[2], events: full.neighbors[2].events.filter((ev) => ev.title === 'Live Music') }] })
+  assert.match(nightsOf(t2), /<p class="lead">Weekly events fall on Thursday, Friday and Saturday\.<\/p>/)
+  assert.doesNotMatch(nightsOf(t2), /busiest|tie/)
+  assert.deepEqual(dayCounts(t2).filter((d) => d[2] === 'top').map((d) => d[0]), ['Thu', 'Fri', 'Sat'])
+  // A real tie between two nights with two events each keeps the tie wording.
+  const t3 = render({ ...full, events: [weekly('Trivia Night', 1), weekly('Open Mic', 1, '21:00')], neighbors: [{ ...full.neighbors[1], events: [weekly('Karaoke', 5), weekly('Bingo', 5, '21:00')] }] })
+  assert.match(nightsOf(t3), /Monday and Friday tie for the busiest night, with 2 weekly events each\./)
+})
+
+test('event nights with four or more top nights, or events every night, use a plain line and no highlight', () => {
+  // Max 1, five nights: no "busiest", no top class.
+  const five = render({ ...full, events: [weekly('Trivia Night', 1)], neighbors: [{ ...full.neighbors[1], events: [2, 3, 4, 5].map((d) => weekly(`Night ${d}`, d)) }] })
+  assert.match(nightsOf(five), /<p class="lead">Weekly events fall on Monday, Tuesday, Wednesday, Thursday and Friday\.<\/p>/)
+  assert.ok(!nightsOf(five).includes('class="top"'))
+  // Every night of the week, one each.
+  const seven = render({ ...full, events: [weekly('Trivia Night', 1)], neighbors: [{ ...full.neighbors[1], events: [0, 2, 3, 4, 5, 6].map((d) => weekly(`Night ${d}`, d)) }] })
+  assert.match(nightsOf(seven), /<p class="lead">Weekly events fall on every night of the week\.<\/p>/)
+  assert.ok(!nightsOf(seven).includes('class="top"'))
+  assert.deepEqual(dayCounts(seven).map((d) => [d[1], d[2]]), Array(7).fill([1, '']))
+  // Every night with two each: still plain, and nothing highlighted since all seven share the top.
+  const sevenTwice = render({ ...full, events: [weekly('Trivia Night', 1), weekly('Open Mic', 1, '21:00')], neighbors: [{ ...full.neighbors[1], events: [0, 2, 3, 4, 5, 6].flatMap((d) => [weekly(`Night ${d}`, d), weekly(`Late ${d}`, d, '22:00')]) }] })
+  assert.match(nightsOf(sevenTwice), /every night of the week\./)
+  assert.ok(!nightsOf(sevenTwice).includes('class="top"'))
+  // Four nights with two each (and one with one): plain line naming the four, which are highlighted.
+  const fourTwice = render({ ...full, events: [weekly('Trivia Night', 1), weekly('Open Mic', 1, '21:00')], neighbors: [{ ...full.neighbors[1], events: [...[2, 3, 4].flatMap((d) => [weekly(`Night ${d}`, d), weekly(`Late ${d}`, d, '22:00')]), weekly('Solo', 6)] }] })
+  assert.match(nightsOf(fourTwice), /<p class="lead">Weekly events fall on Monday, Tuesday, Wednesday and Thursday\.<\/p>/)
+  assert.deepEqual(dayCounts(fourTwice).filter((d) => d[2] === 'top').map((d) => d[0]), ['Mon', 'Tue', 'Wed', 'Thu'])
+})
+
+test('weekly events are deduped per place, title, weekday and start time, so the tally matches the nearby list', () => {
+  const twoSets = [weekly('Open Mic', 4, '18:00'), weekly('Open Mic', 4, '21:00'), weekly('Open Mic', 4, '21:00'), weekly('open mic ', 4, '18:00')]
+  const html = render({ ...full, events: [weekly('Trivia Night', 1)], neighbors: [{ ...full.neighbors[1], events: twoSets }] })
+  assert.deepEqual(dayCounts(html).find((d) => d[0] === 'Thu'), ['Thu', 2, 'top', 'events'])
+  assert.match(nightsOf(html), /3 weekly events at this bar and 1 nearby bar/)
+  const list = /<ul class="near-ev"[\s\S]*?<\/ul>/.exec(html)[0]
+  assert.equal((list.match(/<li><b>/g) ?? []).length, 2)
+  assert.doesNotMatch(list, /more-ev/)
+  // The same title and time at two different places are two events.
+  const twoPlaces = render({ ...full, events: [weekly('Trivia Night', 1)], neighbors: [{ ...full.neighbors[1], events: [weekly('Open Mic', 4)] }, { ...full.neighbors[2], events: [weekly('Open Mic', 4)] }] })
+  assert.deepEqual(dayCounts(twoPlaces).find((d) => d[0] === 'Thu'), ['Thu', 2, 'top', 'events'])
+})
+
+test('distance bars treat unknown miles as 0 and never show 0 as a full bar', () => {
+  const widths = (html) => [...html.matchAll(/<span class="dist" aria-hidden="true"><span style="width:(\d+)%">/g)].map((m) => Number(m[1]))
+  const zeros = render({ ...thin, neighbors: thin.neighbors.map((n) => ({ ...n, miles: 0 })) })
+  assert.deepEqual(widths(zeros), [2, 2, 2])
+  const odd = render({ ...thin, neighbors: [{ ...thin.neighbors[0], miles: 'n/a' }, { ...thin.neighbors[1], miles: 0 }, { ...thin.neighbors[2], miles: 4 }] })
+  assert.deepEqual(widths(odd), [2, 2, 100])
+  assert.deepEqual(widths(render(thin)), [6, 80, 100])
+})
+
+test('hostile neighbour names and event titles are escaped in the nearby list, the event nights note and aria-labels', () => {
+  const name = 'A&B <b>"x"</b> \'y\''
+  const title = '<script>alert(1)</script> & "night"'
+  const hostile = { ...full.neighbors[1], name, events: [weekly(title, 4), weekly(`${title} 2`, 5)] }
+  for (const bar of [{ ...full, neighbors: [hostile, full.neighbors[2]] }, { ...thin, neighbors: [hostile, full.neighbors[2]] }]) {
+    const html = withoutFooter(render(bar))
+    assert.ok(!html.includes('<script>alert'), 'raw script never appears')
+    assert.ok(!html.includes('<b>"x"'), 'raw markup never appears')
+    assert.ok(html.includes('aria-label="Weekly events at A&amp;B &lt;b&gt;&quot;x&quot;&lt;/b&gt; &#39;y&#39;"'))
+    assert.ok(html.includes('<li><b>Thu</b> &lt;script&gt;alert(1)&lt;/script&gt; &amp; &quot;night&quot;<small> 7 PM</small></li>'))
+    assert.ok(html.includes('and the ones at <a href="/bars/fl/st-petersburg/root-down-kava/">A&amp;B &lt;b&gt;&quot;x&quot;&lt;/b&gt; &#39;y&#39;</a>') || html.includes('the weekly events at <a href="/bars/fl/st-petersburg/root-down-kava/">A&amp;B &lt;b&gt;&quot;x&quot;&lt;/b&gt; &#39;y&#39;</a>'))
+    assert.ok(html.includes('<span class="nm">A&amp;B &lt;b&gt;&quot;x&quot;&lt;/b&gt; &#39;y&#39;</span>'))
+    const scripts = [...html.matchAll(/<script\b([^>]*)>/g)].map((m) => m[1].trim())
+    assert.deepEqual(scripts, ['type="application/ld+json"', 'type="application/json" id="bar-data"', 'type="module"'])
+  }
+})
+
+test('event nights output is byte-deterministic, prints no dates and keeps ids unique', () => {
+  for (const bar of [full, thin, clearwater]) {
+    const a = render(bar)
+    assert.equal(a, render(bar))
+    assert.equal(a, render({ ...bar, neighbors: [...bar.neighbors].map((n) => ({ ...n, events: [...n.events] })) }), 'copies of the data give the same bytes')
+    const visible = stripScripts(a)
+    assert.doesNotMatch(visible, /\d{4}-\d{2}-\d{2}/)
+    assert.doesNotMatch(visible, /verified|last updated/i)
+    const ids = [...visible.matchAll(/\sid="([^"]+)"/g)].map((m) => m[1])
+    assert.equal(new Set(ids).size, ids.length, `duplicate ids: ${ids.join(',')}`)
+    assert.doesNotThrow(() => ldOf(a))
+  }
+  // Neighbour events never reach JSON-LD (only this bar's dated one-offs do) or the client data blob.
+  const ld = ldOf(render())
+  assert.deepEqual(ld['@graph'].filter((n) => n['@type'] === 'Event').map((n) => n.name).sort(), ['Edge One-off', 'Recent One-off'])
+  const blob = JSON.parse(/<script type="application\/json" id="bar-data">([\s\S]*?)<\/script>/.exec(render())[1])
+  assert.equal(blob.events.length, full.events.length)
+})
+
+// ---------- thin page layout ----------
+
+test('thin page renders the checklist, distance bars, a full-width CTA band and the Read more panel', () => {
+  const html = render(thin)
+  const known = /<section class="panel" id="known"[\s\S]*?<\/section>/.exec(html)[0]
+  assert.deepEqual([...known.matchAll(/<span class="nm">([^<]+)<\/span><span class="st">([^<]+)<\/span>/g)].map((m) => [m[1], m[2]]), [
+    ['Hours', 'Not listed yet'], ['Events', 'Not listed yet'], ['Shell price', 'Not listed yet'], ['Menu', 'Not listed yet'], ['KavaCrawl Index', 'Not yet scored'],
+  ])
+  assert.match(known, /<ul class="check" aria-label="Details not listed yet">/)
+  assert.match(known, /Call ahead, or check the bar/)
+  // Distance bars scaled to the farthest neighbour (21 mi); the miles text stays.
+  const near = /<section class="panel near-panel" id="nearby"[\s\S]*?<\/section>/.exec(html)[0]
+  assert.match(near, /<ul class="near with-dist">/)
+  assert.deepEqual([...near.matchAll(/<span class="sub">([\d.]+) mi<\/span><span class="dist" aria-hidden="true"><span style="width:(\d+)%"><\/span><\/span>/g)].map((m) => [m[1], m[2]]),
+    [['1.3', '6'], ['16.7', '80'], ['21', '100']])
+  assert.ok(!render().includes('class="dist"'), 'full pages have no distance bars')
+  // The CTA band comes after the side column and is the only CTA card.
+  assert.equal((html.match(/class="cta-card/g) ?? []).length, 1)
+  assert.match(html, /<\/aside>\n\s*<section class="cta-card band">/)
+  assert.match(html, /help build the map/)
+  assert.ok(!render().includes('cta-card band'), 'full pages keep the card in the side column')
+  // Read more sits in the side column under nearby when the event nights panel is present.
+  assert.ok(html.indexOf('id="event-days"') < html.indexOf('class="bar-side"'))
+  assert.ok(html.indexOf('id="nearby"') < html.indexOf('id="read-more"'))
+  const more = /<section class="panel" id="read-more"[\s\S]*?<\/section>/.exec(html)[0]
+  assert.deepEqual([...more.matchAll(/<a href="([^"]+)"><span class="nm">([^<]+)<\/span><span class="sub">([^<]+)<\/span>/g)].map((m) => [m[1], m[2], m[3]]), [
+    ['/guides/kava-bar-events-what-to-expect/', 'Kava bar events, by the numbers', 'Guide'],
+    ['/guides/kava-bars-by-state-and-city/', 'Kava bars by state and city', 'Guide'],
+    ['/bars/fl/tampa/', 'Kava bars in Tampa, FL', 'Florida'],
+  ])
+  assert.ok(!render().includes('id="read-more"'), 'full pages have no Read more panel')
+  assert.ok(!html.includes('class="unavail"'))
+})
+
+test('every linked guide exists in the repo with that exact title, and the footer links the same guides', () => {
+  assert.ok(GUIDES.length >= 2)
+  for (const g of GUIDES) {
+    assert.match(g.path, /^\/guides\/[a-z0-9-]+\/$/)
+    const file = new URL(`..${g.path}index.html`, import.meta.url)
+    const page = readFileSync(file, 'utf8')
+    assert.equal(/<title>([^<]*)<\/title>/.exec(page)[1].trim(), g.title, g.path)
+    assert.ok(footerFragment.includes(`href="${g.path}"`), `${g.path} is a real site link`)
+    assert.ok(render(thin).includes(`href="${g.path}"`))
+  }
+  assert.ok(render(thinPhoneless).includes('id="read-more"'))
+})
+
+test('pages whose main column would end far above the side column fall back to one column', () => {
+  assert.doesNotMatch(render(), /class="bar[^"]*one-col/)
+  assert.doesNotMatch(render(thin), /class="bar[^"]*one-col/)
+  // Hours only against compare + nearby + CTA: one column.
+  const sparse = render({ ...full, events: [], menu: null, neighbors: full.neighbors.map((n) => ({ ...n, events: [] })) })
+  assert.match(sparse, /<main class="bar one-col">/)
+  assert.ok(sparse.includes('class="bar-main"') && sparse.includes('class="bar-side"'), 'same wrappers, only the class differs')
+  // No side panels at all: one column.
+  assert.match(render({ ...thin, neighbors: [] }), /<main class="bar thin one-col">/)
+})

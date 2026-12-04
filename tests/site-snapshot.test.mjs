@@ -348,22 +348,27 @@ test('buildBars keeps running recurring events and drops long-expired one-offs a
     barOf(out, 'ChIJAaaaaa111').neighbors[2].events.map((e) => e.title),
     ['Trivia Night', 'Live Music'],
   )
-  // A series that ends within the grace window is still listed, and one with a future end_date of course.
-  const soon = buildBars(
+  // A weekly series is over the day after its end_date (no grace period); one ending today or later is still listed.
+  const series = (title, end_date) => ({
+    place_id: 'ChIJBbbbbb222',
+    title,
+    day_of_week: 3,
+    start_time: '19:00',
+    end_time: null,
+    is_recurring: 1,
+    start_date: '2026-01-01',
+    end_date,
+  })
+  const edge = buildBars(
     {
       ...input,
       events: [
         ...input.events,
-        {
-          place_id: 'ChIJBbbbbb222',
-          title: 'Ending Soon',
-          day_of_week: 3,
-          start_time: '19:00',
-          end_time: null,
-          is_recurring: 1,
-          start_date: '2026-01-01',
-          end_date: '2026-10-25',
-        },
+        series('Ended Yesterday', '2026-10-27'),
+        series('Ended Last Week', '2026-10-21'),
+        series('Ends Today', '2026-10-28'),
+        series('Ends Next Week', '2026-11-04'),
+        { ...series('Past One-off', '2026-10-25'), is_recurring: 0 },
       ],
     },
     curated,
@@ -372,8 +377,9 @@ test('buildBars keeps running recurring events and drops long-expired one-offs a
     NOW,
   )
   assert.deepEqual(
-    barOf(soon, 'ChIJBbbbbb222').events.map((e) => e.title),
-    ['Ending Soon'],
+    barOf(edge, 'ChIJBbbbbb222').events.map((e) => e.title),
+    ['Ends Next Week', 'Ends Today', 'Past One-off'],
+    'ended series gone; ends-today and future kept; a one-off from 3 days ago is inside its grace period',
   )
 })
 

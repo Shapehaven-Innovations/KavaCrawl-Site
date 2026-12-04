@@ -120,13 +120,14 @@ function historyOf(rows, cutoff) {
   return [...weeks].sort((a, b) => cmp(a[0], b[0])).map(([week, vals]) => ({ week, median: r2(Math.min(...vals)) }))
 }
 
-function eventsOf(rows, dropBefore) {
+function eventsOf(rows, dropBefore, today) {
   const out = []
   for (const r of rows ?? []) {
     const recurring = r.is_recurring === 1 || r.is_recurring === true
-    // Anything whose end_date is more than the grace period ago is over: a one-off that happened, or a weekly
-    // series that ended. (The page's client only hides past one-offs, so ended series must be dropped here.)
-    if (typeof r.end_date === 'string' && r.end_date < dropBefore) continue
+    // A weekly series is over the day after its end_date: it will not happen again, so it is dropped at once (the
+    // page's client only hides past one-offs, so ended series must be dropped here). A one-off that happened keeps
+    // the grace period, so a page does not lose last weekend's event the next morning.
+    if (typeof r.end_date === 'string' && r.end_date < (recurring ? today : dropBefore)) continue
     out.push({
       title: r.title,
       day_of_week: r.day_of_week,
@@ -243,7 +244,7 @@ export function buildBars(input, curated, existingPaths, cfg, now) {
       website: httpUrl(place.website),
       tz: zoneOf(parts.state, place.lng, place.lat),
       hours: normalizeHours(place.hours_json),
-      events: eventsOf(events.get(id), dropBefore),
+      events: eventsOf(events.get(id), dropBefore, now),
       menu: menuOf(latest.get(id)),
       shell,
       index: indexOf(scores.get(id)),

@@ -241,8 +241,8 @@ ${rows.join('\n')}
 /**
  * Weekly (recurring) events of a bar and its neighbours. The feed can repeat a row exactly, so one row per place,
  * lowercased title, weekday and start time: two sets of the same night on one day still count as two, matching what
- * the nearby list shows. Ended series never reach the snapshot (snapshot.mjs eventsOf drops rows whose end_date has
- * passed), so no clock is needed here.
+ * the nearby list shows. Ended series never reach the snapshot (snapshot.mjs eventsOf drops a series the day after its
+ * end_date), so no clock is needed here.
  */
 function weeklyEvents(bar) {
   const out = []

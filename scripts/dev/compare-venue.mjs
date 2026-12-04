@@ -67,15 +67,26 @@ export async function main(argv = process.argv.slice(2), env = process.env, fetc
 
   console.log(`place_id   ${id}`)
   console.log(`api        ${res.ok ? `${api?.name ?? '?'}` : `HTTP ${res.status}`}`)
-  console.log(`snapshot   ${bar ? `${bar.name} ${bar.path}` : `not built (${skipped.find((s) => s.place_id === id)?.reason ?? 'not curated'})`}`)
+  console.log(
+    `snapshot   ${bar ? `${bar.name} ${bar.path}` : `not built (${skipped.find((s) => s.place_id === id)?.reason ?? 'not curated'})`}`,
+  )
   if (rowsRead) console.log(`D1 rows read ${rowsRead}`)
   console.log('')
   console.log(`${'field'.padEnd(12)} ${'api'.padStart(8)} ${'snapshot'.padStart(9)}  match`)
   const rows = compareRows(api, bar)
-  for (const [field, a, s, ok] of rows) console.log(`${field.padEnd(12)} ${String(a).padStart(8)} ${String(s).padStart(9)}  ${ok ? 'yes' : 'NO'}`)
+  for (const [field, a, s, ok] of rows)
+    console.log(`${field.padEnd(12)} ${String(a).padStart(8)} ${String(s).padStart(9)}  ${ok ? 'yes' : 'NO'}`)
   return rows.every((r) => r[3]) ? 0 : 1
 }
 
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
-  main().then((code) => { process.exitCode = code }, (err) => { console.error(err.message); process.exitCode = 1 })
+  main().then(
+    (code) => {
+      process.exitCode = code
+    },
+    (err) => {
+      console.error(err.message)
+      process.exitCode = 1
+    },
+  )
 }

@@ -11,7 +11,8 @@ const CSS = readFileSync(new URL('../../../assets/bar.css', import.meta.url), 'u
 const CLIENT = readFileSync(new URL('../../../assets/bar-client.mjs', import.meta.url), 'utf8')
   .replace(/^export /gm, '')
   .trim()
-if (/<\/?script|<!--/i.test(CLIENT) || /<\/style/i.test(CSS)) throw new Error('bar.css / bar-client.mjs must not contain <script, </script, <!-- or </style')
+if (/<\/?script|<!--/i.test(CLIENT) || /<\/style/i.test(CSS))
+  throw new Error('bar.css / bar-client.mjs must not contain <script, </script, <!-- or </style')
 
 const ESC = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }
 
@@ -41,9 +42,11 @@ export const GUIDES = [
 ]
 
 const ICON = {
-  arrow: '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4"/></svg>',
+  arrow:
+    '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4"/></svg>',
   call: '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 2h2.3l1.2 3-1.6 1.1a8 8 0 0 0 4.5 4.5L11 9l3 1.2v2.3A1.5 1.5 0 0 1 12.5 14 11.5 11.5 0 0 1 2 3.5 1.5 1.5 0 0 1 3.5 2z"/></svg>',
-  directions: '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 1.5 14.5 8 8 14.5 1.5 8z"/><path d="M6 9.5V7h3.5L8 5.5M9.5 7 8 8.5"/></svg>',
+  directions:
+    '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 1.5 14.5 8 8 14.5 1.5 8z"/><path d="M6 9.5V7h3.5L8 5.5M9.5 7 8 8.5"/></svg>',
   web: '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8" cy="8" r="6.5"/><path d="M1.5 8h13M8 1.5c2 2 2 11 0 13M8 1.5c-2 2-2 11 0 13"/></svg>',
 }
 
@@ -57,7 +60,8 @@ function directionsUrl(bar) {
 /** Events in display order (Mon first, then start time, as snapshot sorted the rest). */
 function orderedEvents(events) {
   const key = (d) => (Number.isInteger(d) ? (d + 6) % 7 : 7)
-  return [...(events ?? [])].map((ev, i) => [ev, i])
+  return [...(events ?? [])]
+    .map((ev, i) => [ev, i])
     .sort((a, b) => key(a[0].day_of_week) - key(b[0].day_of_week) || a[1] - b[1])
     .map(([ev]) => ev)
 }
@@ -77,9 +81,7 @@ function headerBlock(bar, { statePath, cityPath }, hasHours) {
   else if (bar.tz) status = '<div class="status"><span class="pill" id="open-now" hidden></span></div>'
   const street = bar.street ? `<b>${e(bar.street)}</b><br>` : ''
   const locality = `${e(bar.city)}, ${e(bar.state)}${bar.zip ? ` ${e(bar.zip)}` : ''}`
-  const website = bar.website
-    ? `\n      <a class="btn ghost" href="${e(bar.website)}" rel="noopener">${ICON.web}Website</a>`
-    : ''
+  const website = bar.website ? `\n      <a class="btn ghost" href="${e(bar.website)}" rel="noopener">${ICON.web}Website</a>` : ''
   // Phone is optional (most curated bars have none): no Call button, no tel: link, no phone text then,
   // and Directions takes the primary (mint) button style instead of ghost.
   const phone = bar.phone?.e164 ? bar.phone : null
@@ -130,8 +132,12 @@ ${rows.join('\n')}
 }
 
 function menuPanel(menu, shell) {
-  const selIdx = shell == null ? -1
-    : menu.items.findIndex((it) => it.category === 'kava_shell' && isNum(it.price) && Math.round(it.price * 100) === Math.round(shell * 100))
+  const selIdx =
+    shell == null
+      ? -1
+      : menu.items.findIndex(
+          (it) => it.category === 'kava_shell' && isNum(it.price) && Math.round(it.price * 100) === Math.round(shell * 100),
+        )
   const items = selIdx < 0 ? menu.items : [menu.items[selIdx], ...menu.items.filter((_, i) => i !== selIdx)]
   const rows = items.map((it, i) => {
     const sel = selIdx >= 0 && i === 0
@@ -191,7 +197,9 @@ function comparePanel(bar) {
     stats.push(`<div class="stat"><b>${Math.round(bar.index.total)}</b><span>KavaCrawl Index</span></div>`)
   }
   if (bar.compare) {
-    stats.push(`<div class="stat"><b>${e(bar.compare.rank)} <small>of ${e(bar.compare.total)}</small></b><span>Shell price rank in ${metro}, cheapest first</span></div>`)
+    stats.push(
+      `<div class="stat"><b>${e(bar.compare.rank)} <small>of ${e(bar.compare.total)}</small></b><span>Shell price rank in ${metro}, cheapest first</span></div>`,
+    )
   }
   if (isNum(bar.shell)) {
     let line = 'Lowest shell price on the menu'
@@ -215,7 +223,8 @@ function comparePanel(bar) {
 /** Thin pages only: a checklist of what is not listed yet (every row is missing by definition of "thin"). */
 function knownPanel(bar) {
   const rows = [
-    ['Hours', 'Not listed yet'], ['Events', 'Not listed yet'],
+    ['Hours', 'Not listed yet'],
+    ['Events', 'Not listed yet'],
     ...(isNum(bar.shell) ? [] : [['Shell price', 'Not listed yet']]),
     ['Menu', 'Not listed yet'],
     ...(bar.index ? [] : [['KavaCrawl Index', 'Not yet scored']]),
@@ -241,7 +250,14 @@ function weeklyEvents(bar) {
   const add = (events, who, id) => {
     for (const ev of events ?? []) {
       if (!ev.is_recurring || !Number.isInteger(ev.day_of_week) || ev.day_of_week < 0 || ev.day_of_week > 6) continue
-      const key = JSON.stringify([id ?? '', String(ev.title ?? '').trim().toLowerCase(), ev.day_of_week, ev.start_time ?? ''])
+      const key = JSON.stringify([
+        id ?? '',
+        String(ev.title ?? '')
+          .trim()
+          .toLowerCase(),
+        ev.day_of_week,
+        ev.start_time ?? '',
+      ])
       if (seen.has(key)) continue
       seen.add(key)
       out.push({ ...ev, at: who })
@@ -277,7 +293,9 @@ function eventNightsPanel(bar) {
   // event each. Otherwise (every night has one, or four or more share the top) just say which nights have events.
   const spread = max === 1 || top.length >= 4
   const topText = spread
-    ? (top.length === 7 ? 'Weekly events fall on every night of the week' : `Weekly events fall on ${list}`)
+    ? top.length === 7
+      ? 'Weekly events fall on every night of the week'
+      : `Weekly events fall on ${list}`
     : top.length === 1
       ? `${names[0]} is the busiest night, with ${plural(max, 'weekly event')}`
       : `${list} tie for the busiest night, with ${plural(max, 'weekly event')} each`
@@ -319,7 +337,9 @@ function nearbyPanel(neighbors, { distance = false } = {}) {
     ].join('')
     const w = Math.max(2, Math.round((miles(n) / scale) * 100))
     const dist = distance ? `<span class="dist" aria-hidden="true"><span style="width:${w}%"></span></span>` : ''
-    const weekly = weeklyEvents({ events: n.events, place_id: n.place_id, path: n.path }).sort((a, b) => key(a) - key(b) || cmp(a.start_time ?? '', b.start_time ?? '') || cmp(a.title, b.title))
+    const weekly = weeklyEvents({ events: n.events, place_id: n.place_id, path: n.path }).sort(
+      (a, b) => key(a) - key(b) || cmp(a.start_time ?? '', b.start_time ?? '') || cmp(a.title, b.title),
+    )
     const shown = weekly.slice(0, MAX_NEARBY_EVENT_ROWS)
     const extra = weekly.length - shown.length
     const events = shown.length
@@ -341,7 +361,9 @@ function readMorePanel(bar, { cityPath }) {
     ...GUIDES.map((g) => ({ path: g.path, title: g.title, sub: 'Guide' })),
     { path: cityPath, title: `Kava bars in ${bar.city}, ${bar.state}`, sub: STATE_NAMES[bar.state] ?? bar.state },
   ]
-  const rows = links.map((l) => `      <li><a href="${e(l.path)}"><span class="nm">${e(l.title)}</span><span class="sub">${e(l.sub)}</span></a></li>`)
+  const rows = links.map(
+    (l) => `      <li><a href="${e(l.path)}"><span class="nm">${e(l.title)}</span><span class="sub">${e(l.sub)}</span></a></li>`,
+  )
   return `<section class="panel" id="read-more" aria-labelledby="read-more-h">
     <header><h2 id="read-more-h">Read more</h2><p>On KavaCrawl</p></header>
     <ul class="more">
@@ -434,13 +456,23 @@ export function renderBar(bar, ctx) {
   const paths = crumbPaths(bar.path)
   const nights = eventNightsPanel(bar)
   const nearby = hasItems(bar.neighbors) ? nearbyPanel(bar.neighbors, { distance: none }) : ''
-  const nearbyEst = nearby ? 70 + 80 * bar.neighbors.length + 22 * bar.neighbors.reduce((n, b) => n + Math.min(MAX_NEARBY_EVENT_ROWS + 1, weeklyEvents({ events: b.events, place_id: b.place_id, path: b.path }).length), 0) : 0
+  const nearbyEst = nearby
+    ? 70 +
+      80 * bar.neighbors.length +
+      22 *
+        bar.neighbors.reduce(
+          (n, b) => n + Math.min(MAX_NEARBY_EVENT_ROWS + 1, weeklyEvents({ events: b.events, place_id: b.place_id, path: b.path }).length),
+          0,
+        )
+    : 0
 
   // Two wrappers so bar.css can lay the page out as main column + side column on desktop. DOM order is unchanged
   // for the panels that existed before (header, hours, events, menu, compare, nearby, cta), so phones keep their
   // single column. Each entry carries a rough desktop height so the page can fall back to one column (class
   // one-col) when the main column would end far above the side column.
-  let main, side, after = ''
+  let main,
+    side,
+    after = ''
   if (none) {
     // Thin page: checklist, then event nights (when there is data) or the guides; nearby and the rest on the side;
     // the "help build the map" card as a full-width band under both columns.
@@ -455,7 +487,12 @@ export function renderBar(bar, ctx) {
       [has.menu ? menuPanel(bar.menu, bar.shell) : '', 80 + 44 * (bar.menu?.items.length ?? 0)],
       [nights, 280],
     ]
-    const nStats = [bar.index && isNum(bar.index.total), bar.compare, isNum(bar.shell), hasItems(bar.history) && bar.history.length >= 2].filter(Boolean).length
+    const nStats = [
+      bar.index && isNum(bar.index.total),
+      bar.compare,
+      isNum(bar.shell),
+      hasItems(bar.history) && bar.history.length >= 2,
+    ].filter(Boolean).length
     side = [
       [has.compare ? comparePanel(bar) : '', 60 + 96 * nStats],
       [nearby, nearbyEst],
@@ -487,16 +524,22 @@ export function renderBar(bar, ctx) {
     })),
   })
 
-  return documentShell(title, description, bar.path, `<main class="bar${none ? ' thin' : ''}${oneCol ? ' one-col' : ''}">
+  return documentShell(
+    title,
+    description,
+    bar.path,
+    `<main class="bar${none ? ' thin' : ''}${oneCol ? ' one-col' : ''}">
   ${body.join('\n  ')}
-  </main>`, {
-    ...ctx,
-    jsonLd: barJsonLd(bar, ctx.siteUrl),
-    extraCss: '',
-    afterFooter: `<script type="application/json" id="bar-data">${data}</script>
+  </main>`,
+    {
+      ...ctx,
+      jsonLd: barJsonLd(bar, ctx.siteUrl),
+      extraCss: '',
+      afterFooter: `<script type="application/json" id="bar-data">${data}</script>
 <script type="module">
 ${CLIENT}
 </script>
 `,
-  })
+    },
+  )
 }

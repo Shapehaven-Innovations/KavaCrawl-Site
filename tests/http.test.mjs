@@ -16,7 +16,9 @@ function script(...steps) {
   return { fetchFn, calls }
 }
 const waits = []
-const sleep = async (ms) => { waits.push(ms) }
+const sleep = async (ms) => {
+  waits.push(ms)
+}
 const reset = () => new TypeError('fetch failed', { cause: new Error('read ECONNRESET') })
 
 test('fetchRetry retries a dropped connection, then returns the response', async () => {
@@ -53,7 +55,13 @@ test('fetchRetry gives up: last error is thrown, last bad status is returned', a
 })
 
 test('fetchRetry retries when the body read fails, and sets a timeout signal', async () => {
-  const broken = { ok: true, status: 200, json: async () => { throw new TypeError('terminated') } }
+  const broken = {
+    ok: true,
+    status: 200,
+    json: async () => {
+      throw new TypeError('terminated')
+    },
+  }
   const s = script(broken, reply(200, { a: 2 }))
   const { body } = await fetchRetry('https://x.test', {}, { fetchFn: s.fetchFn, sleep, read: (r) => r.json() })
   assert.deepEqual(body, { a: 2 })
@@ -82,12 +90,24 @@ test('queryD1 survives a transient failure', async () => {
 })
 
 test('queryD1 retries a broken body on a good status, but not a refusal', async () => {
-  const broken = { ok: true, status: 200, json: async () => { throw new TypeError('terminated') } }
+  const broken = {
+    ok: true,
+    status: 200,
+    json: async () => {
+      throw new TypeError('terminated')
+    },
+  }
   const ok = reply(200, { success: true, result: [{ success: true, results: [] }] })
   const s = script(broken, ok)
   await queryD1(env, 'SELECT 1', undefined, s.fetchFn, sleep)
   assert.equal(s.calls.length, 2)
-  const page = { ok: false, status: 403, json: async () => { throw new SyntaxError('not JSON') } }
+  const page = {
+    ok: false,
+    status: 403,
+    json: async () => {
+      throw new SyntaxError('not JSON')
+    },
+  }
   const denied = script(page)
   await assert.rejects(queryD1(env, 'SELECT 1', undefined, denied.fetchFn, sleep), /HTTP 403/)
   assert.equal(denied.calls.length, 1)

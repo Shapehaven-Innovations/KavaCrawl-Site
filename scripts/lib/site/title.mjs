@@ -46,7 +46,10 @@ const QUALIFIER_TOKEN = /\s*(?:\([^()]*\)|#\d+|location \d+)$/i
 const ABBREVIATIONS = new Set(['co', 'inc', 'ltd', 'llc', 'corp', 'st', 'jr', 'sr', 'mt', 'ft', 'dr', 'ave', 'blvd', 'rd'])
 const segmenter = new Intl.Segmenter(undefined, { granularity: 'grapheme' })
 
-const squash = (s) => String(s ?? '').replace(/\s+/g, ' ').trim()
+const squash = (s) =>
+  String(s ?? '')
+    .replace(/\s+/g, ' ')
+    .trim()
 const cmp = (a, b) => (a < b ? -1 : a > b ? 1 : 0)
 
 /** Trailing separators, punctuation, dangling stopwords and an unclosed "(" or quote segment removed. */
@@ -60,7 +63,7 @@ export function trimTail(s) {
     const open = (out.match(/\(/g) ?? []).length
     const close = (out.match(/\)/g) ?? []).length
     if (open > close) out = out.slice(0, out.lastIndexOf('('))
-    if (((out.match(/"/g) ?? []).length) % 2 === 1) out = out.slice(0, out.lastIndexOf('"'))
+    if ((out.match(/"/g) ?? []).length % 2 === 1) out = out.slice(0, out.lastIndexOf('"'))
     out = out.trim()
     if (out === before) return out
   }
@@ -163,7 +166,12 @@ export function cleanStreet(street) {
 export function stripTrailingPeriod(name) {
   const n = squash(name)
   if (!n.endsWith('.')) return n
-  const last = n.slice(0, -1).split(' ').pop().toLowerCase().replace(/[^\p{L}]/gu, '')
+  const last = n
+    .slice(0, -1)
+    .split(' ')
+    .pop()
+    .toLowerCase()
+    .replace(/[^\p{L}]/gu, '')
   return ABBREVIATIONS.has(last) ? n : n.slice(0, -1).trimEnd()
 }
 
@@ -210,7 +218,11 @@ export function titleParts(bar) {
 /** The page title for one bar: titleParts(bar).title. */
 export const barTitle = (bar) => titleParts(bar).title
 
-const slugOf = (bar) => String(bar.path ?? '').split('/').filter(Boolean).pop() || collisionSuffix(bar.place_id)
+const slugOf = (bar) =>
+  String(bar.path ?? '')
+    .split('/')
+    .filter(Boolean)
+    .pop() || collisionSuffix(bar.place_id)
 
 /** Case-insensitive count of each non-empty value. */
 function counts(vals) {
@@ -263,7 +275,10 @@ export function titleQualifiers(bars) {
           const budget = MAX_TITLE - len(` in ${squash(b.city)}, ${squash(b.state)}`) - len(BRAND)
           const w = cutWords(base, budget)
           const n = len(w) >= Math.min(QUALIFIED_NAME_MIN, len(base)) ? w : cutGraphemes(base, budget) || w
-          if (n) { forced.set(b.place_id, n); out.set(b.place_id, { qualifier: null, titleName: n }) }
+          if (n) {
+            forced.set(b.place_id, n)
+            out.set(b.place_id, { qualifier: null, titleName: n })
+          }
         }
         continue
       }
@@ -287,10 +302,12 @@ export function titleQualifiers(bars) {
       const shown = members.map((b) => titleParts(current(b)).name)
       if (new Set(shown).size > 1 && !members.some((b) => forced.has(b.place_id))) {
         const shared = shown.filter(Boolean).sort((a, b) => len(a) - len(b) || cmp(a, b))[0]
-        const ok = shared && members.every((b) => {
-          const p = titleParts({ ...current(b), titleName: shared })
-          return !p.degraded && p.name === shared
-        })
+        const ok =
+          shared &&
+          members.every((b) => {
+            const p = titleParts({ ...current(b), titleName: shared })
+            return !p.degraded && p.name === shared
+          })
         if (ok) for (const b of members) out.get(b.place_id).titleName = shared
       }
     }
@@ -315,10 +332,23 @@ export function describe(bar, has) {
   const compare = bar.compare && bar.metro ? `how its shell price compares in ${squash(bar.metro)}` : null
   const fallback = bar.phone?.e164 ? 'Call, get directions and see nearby kava bars.' : 'Get directions and see nearby kava bars.'
   const tails = parts.length
-    ? [compare ? `See ${listOf([...parts, compare])}, plus nearby kava bars.` : null, `See ${listOf(parts)}, plus nearby kava bars.`, `See ${listOf(parts)}.`]
+    ? [
+        compare ? `See ${listOf([...parts, compare])}, plus nearby kava bars.` : null,
+        `See ${listOf(parts)}, plus nearby kava bars.`,
+        `See ${listOf(parts)}.`,
+      ]
     : [fallback]
   // Compare clause first to go, then the street, then "plus nearby", then the list, then the lead alone.
-  const order = [[true, 0], [true, 1], [false, 0], [false, 1], [true, 2], [false, 2], [true, null], [false, null]]
+  const order = [
+    [true, 0],
+    [true, 1],
+    [false, 0],
+    [false, 1],
+    [true, 2],
+    [false, 2],
+    [true, null],
+    [false, null],
+  ]
   for (const [withStreet, t] of order) {
     if (t != null && (t >= tails.length || tails[t] == null)) continue
     const text = t == null ? lead(name, withStreet) : `${lead(name, withStreet)} ${tails[t]}`
@@ -368,8 +398,15 @@ function cutHyphens(slug, max) {
  * (then by grapheme). Only that last case can make two stubs share a title, and stubs are noindex.
  */
 export function stubTitle(file) {
-  const [, st, citySlug, slug] = String(file).split('/').filter((s) => s && s !== 'index.html')
-  const words = (s) => s.split('-').filter(Boolean).map((w) => w[0].toUpperCase() + w.slice(1)).join(' ')
+  const [, st, citySlug, slug] = String(file)
+    .split('/')
+    .filter((s) => s && s !== 'index.html')
+  const words = (s) =>
+    s
+      .split('-')
+      .filter(Boolean)
+      .map((w) => w[0].toUpperCase() + w.slice(1))
+      .join(' ')
   const ST = st ? st.toUpperCase() : ''
   const city = citySlug ? words(citySlug) : ''
   let labels

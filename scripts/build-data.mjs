@@ -31,7 +31,11 @@ const here = (p) => new URL(p, import.meta.url)
 const get = (path) => getApiJson(API + path)
 
 let prev = null
-try { prev = JSON.parse(await readFile(here('../mapdata/venues.json'), 'utf8')) } catch (e) { if (e.code !== 'ENOENT') throw e }
+try {
+  prev = JSON.parse(await readFile(here('../mapdata/venues.json'), 'utf8'))
+} catch (e) {
+  if (e.code !== 'ENOENT') throw e
+}
 // Only rows with a street address came from the venue list; the rest came from rankings alone.
 const listed = (prev?.venues ?? []).filter((v) => v.addr).length
 const pipeline = await loadVenueList(process.argv[2] ?? VENUE_LIST_URL, { prevCount: listed })
@@ -41,10 +45,14 @@ const zip = new Map(zj.z.map((r) => [r[0], [r[1] / 100, r[2] / 100]]))
 // Ranked bars missing from the pipeline list only have a region label (for example "Space Coast"),
 // so take the real city from the nearest ZIP centroid.
 function nearestCity(lat, lng) {
-  let best = null, bd = Infinity
+  let best = null,
+    bd = Infinity
   for (const r of zj.z) {
-    const d = (r[1] / 100 - lat) ** 2 + ((r[2] / 100 - lng) * Math.cos(lat * Math.PI / 180)) ** 2
-    if (d < bd) { bd = d; best = r }
+    const d = (r[1] / 100 - lat) ** 2 + ((r[2] / 100 - lng) * Math.cos((lat * Math.PI) / 180)) ** 2
+    if (d < bd) {
+      bd = d
+      best = r
+    }
   }
   return zj.c[best[3]]
 }
@@ -73,12 +81,17 @@ if (ranked.length === 0) {
 }
 
 // Geocode every pipeline address (cached; only new or changed addresses reach the network).
-const entries = pipeline.map((p) => {
-  const a = parseAddress(p.formatted_address)
-  return a && { id: p.place_id, ...a }
-}).filter(Boolean)
+const entries = pipeline
+  .map((p) => {
+    const a = parseAddress(p.formatted_address)
+    return a && { id: p.place_id, ...a }
+  })
+  .filter(Boolean)
 const geo = await geocodeAll(entries, (z) => zip.get(z), fileURLToPath(here('../mapdata/geocache.json')))
-const located = (id) => { const g = geo.get(id); return g && (g.src === 'census' || g.src === 'nominatim') ? g : null }
+const located = (id) => {
+  const g = geo.get(id)
+  return g && (g.src === 'census' || g.src === 'nominatim') ? g : null
+}
 
 const byId = new Map()
 const latrFallback = []
@@ -86,20 +99,34 @@ for (const v of ranked) {
   const g = located(v.place_id)
   if (!g) latrFallback.push(`${v.place_id} ${v.name}`)
   byId.set(v.place_id, {
-    id: v.place_id, name: v.name, city: addrCity(pipeById.get(v.place_id)) ?? nearestCity(v.lat_r, v.lng_r), metro: v.metro, addr: street(pipeById.get(v.place_id)), st: v.state,
-    lat: g ? g.lat : v.lat_r, lng: g ? g.lng : v.lng_r, geo: g ? g.src : 'lat_r',
-    idx: v.total, price: v.shell_price > 0 ? v.shell_price : null, updated: v.price_updated,
+    id: v.place_id,
+    name: v.name,
+    city: addrCity(pipeById.get(v.place_id)) ?? nearestCity(v.lat_r, v.lng_r),
+    metro: v.metro,
+    addr: street(pipeById.get(v.place_id)),
+    st: v.state,
+    lat: g ? g.lat : v.lat_r,
+    lng: g ? g.lng : v.lng_r,
+    geo: g ? g.src : 'lat_r',
+    idx: v.total,
+    price: v.shell_price > 0 ? v.shell_price : null,
+    updated: v.price_updated,
   })
 }
 if (latrFallback.length) console.log('ranked bars kept at API lat_r/lng_r (no plausible geocode):\n  ' + latrFallback.join('\n  '))
 
-let approx = 0, skipped = 0
+let approx = 0,
+  skipped = 0
 for (const p of pipeline) {
   if (byId.has(p.place_id)) continue
   const m = /,\s*([A-Z]{2})\s+(\d{5})/.exec(p.formatted_address || '')
   const g = geo.get(p.place_id)
-  if (!m || !g || g.lat == null) { skipped++; continue }
-  let d = null, kept = null
+  if (!m || !g || g.lat == null) {
+    skipped++
+    continue
+  }
+  let d = null,
+    kept = null
   try {
     d = await get(`/venues/${p.place_id}`)
   } catch (err) {
@@ -108,19 +135,32 @@ for (const p of pipeline) {
     console.log(`::warning::${err.message}; keeping the committed values for ${p.name}`)
   }
   // Only real prices: a null, missing or non-numeric price must not become 0 in Math.min.
-  const shells = (d?.prices?.items ?? []).filter((i) => i.category === 'kava_shell' && i.price != null)
-    .map((i) => Number(i.price)).filter((p) => Number.isFinite(p) && p > 0)
+  const shells = (d?.prices?.items ?? [])
+    .filter((i) => i.category === 'kava_shell' && i.price != null)
+    .map((i) => Number(i.price))
+    .filter((p) => Number.isFinite(p) && p > 0)
   const row = {
-    id: p.place_id, name: p.name, city: addrCity(p) ?? p.city, addr: street(p), metro: d?.metro ?? null, st: m[1], lat: g.lat, lng: g.lng,
+    id: p.place_id,
+    name: p.name,
+    city: addrCity(p) ?? p.city,
+    addr: street(p),
+    metro: d?.metro ?? null,
+    st: m[1],
+    lat: g.lat,
+    lng: g.lng,
   }
-  if (g.src === 'zip') { row.approx = true; approx++ }
+  if (g.src === 'zip') {
+    row.approx = true
+    approx++
+  }
   row.geo = g.src
   Object.assign(row, {
     idx: d?.score?.ranked ? d.score.total : null,
     price: shells.length ? Math.min(...shells) : null,
     updated: shells.length ? d.prices.observed_on : null,
   })
-  if (kept) Object.assign(row, { metro: kept.metro ?? null, idx: kept.idx ?? null, price: kept.price ?? null, updated: kept.updated ?? null })
+  if (kept)
+    Object.assign(row, { metro: kept.metro ?? null, idx: kept.idx ?? null, price: kept.price ?? null, updated: kept.updated ?? null })
   byId.set(p.place_id, row)
   await sleep(250)
 }
@@ -135,5 +175,17 @@ if (plan.action === 'unchanged') console.log('unchanged mapdata/venues.json (sam
 else await writeFile(here('../mapdata/venues.json'), JSON.stringify(next))
 const bySrc = {}
 for (const v of venues) bySrc[v.geo] = (bySrc[v.geo] || 0) + 1
-console.log('total', venues.length, 'approx', approx, 'skipped (no geocode or zip)', skipped, 'by source', JSON.stringify(bySrc),
-  'priced', venues.filter((v) => v.price != null).length, 'ranked', venues.filter((v) => v.idx != null).length)
+console.log(
+  'total',
+  venues.length,
+  'approx',
+  approx,
+  'skipped (no geocode or zip)',
+  skipped,
+  'by source',
+  JSON.stringify(bySrc),
+  'priced',
+  venues.filter((v) => v.price != null).length,
+  'ranked',
+  venues.filter((v) => v.idx != null).length,
+)

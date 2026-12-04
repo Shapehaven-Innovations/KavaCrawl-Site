@@ -21,8 +21,11 @@ export async function fetchRetry(url, init = {}, { fetchFn = fetch, sleep = wait
 // JSON from a GET. 404 means "no such record" and gives null; any other failure throws, so an
 // outage can never be mistaken for missing data.
 export async function getApiJson(url, options = {}) {
-  const { res, body } = await fetchRetry(url, { headers: { 'User-Agent': 'KavaCrawl-build/1.0' } },
-    { ...options, read: (r) => (r.ok ? r.json() : null) })
+  const { res, body } = await fetchRetry(
+    url,
+    { headers: { 'User-Agent': 'KavaCrawl-build/1.0' } },
+    { ...options, read: (r) => (r.ok ? r.json() : null) },
+  )
   if (res.status === 404) return null
   if (!res.ok) throw new Error(`GET ${url} failed: HTTP ${res.status}`)
   return body

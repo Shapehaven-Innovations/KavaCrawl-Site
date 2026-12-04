@@ -62,12 +62,22 @@ const SUMMARY_LIST_MAX = 50
 
 const cmp = (a, b) => (a < b ? -1 : a > b ? 1 : 0)
 const pct = (n, d) => (d ? `${Math.round((n / d) * 1000) / 10}%` : '0%')
-const sortedObject = (o) => Object.fromEntries(Object.keys(o).sort(cmp).map((k) => [k, o[k]]))
+const sortedObject = (o) =>
+  Object.fromEntries(
+    Object.keys(o)
+      .sort(cmp)
+      .map((k) => [k, o[k]]),
+  )
 const fileOf = (barPath) => `${barPath}index.html`
 const urlOf = (file) => CFG.SITE_URL + file.replace(/index\.html$/, '')
 
 function readText(path) {
-  try { return readFileSync(path, 'utf8') } catch (err) { if (err.code === 'ENOENT') return null; throw err }
+  try {
+    return readFileSync(path, 'utf8')
+  } catch (err) {
+    if (err.code === 'ENOENT') return null
+    throw err
+  }
 }
 function readJson(path) {
   const t = readText(path)
@@ -153,7 +163,16 @@ function gateSummaryLines(g) {
  * Returns the Summary; throws (with nothing written) when a guard refuses.
  */
 export async function run(opts) {
-  const { root, env, dryRun = false, rebuildAll = false, fetchFn = fetch, log = console.log, renderBarFn = renderBar, writeFileFn = writeFileSync } = opts
+  const {
+    root,
+    env,
+    dryRun = false,
+    rebuildAll = false,
+    fetchFn = fetch,
+    log = console.log,
+    renderBarFn = renderBar,
+    writeFileFn = writeFileSync,
+  } = opts
   const today = String(opts.now).slice(0, 10)
   const maxNew = Number.isFinite(opts.maxNewPages) ? opts.maxNewPages : CFG.maxNewPages
   const gate = { ...CFG.contentGate, ...(opts.contentGate ?? {}) }
@@ -198,15 +217,21 @@ export async function run(opts) {
   if (curatedInD1 < venuesDoc.venues.length * MIN_CURATED_IN_D1) {
     throw new Error(`only ${curatedInD1} curated bars found in D1, below half of the ${venuesDoc.venues.length} in mapdata/venues.json`)
   }
-  const g = checkTotals(typeof prevEligible === 'number' ? prevEligible : null, bars.length, { maxDrop: MAX_ELIGIBLE_DROP, maxRise: Infinity })
+  const g = checkTotals(typeof prevEligible === 'number' ? prevEligible : null, bars.length, {
+    maxDrop: MAX_ELIGIBLE_DROP,
+    maxRise: Infinity,
+  })
   if (!g.ok) throw new Error(`eligible ${g.reason}`)
 
   // Render probe: a bar that cannot render is skipped (its old page, if any, is kept as it is).
   const failed = []
-  const fail = (b, err) => failed.push({ place_id: b.place_id, reason: 'render-error', detail: err?.message ?? String(err), file: fileOf(b.path) })
+  const fail = (b, err) =>
+    failed.push({ place_id: b.place_id, reason: 'render-error', detail: err?.message ?? String(err), file: fileOf(b.path) })
   const tooMany = () => {
     if (failed.length / bars.length > MAX_RENDER_FAIL) {
-      throw new Error(`${failed.length} of ${bars.length} bars failed to render (more than 5%): ${failed.map((f) => `${f.place_id} (${f.detail})`).join(', ')}`)
+      throw new Error(
+        `${failed.length} of ${bars.length} bars failed to render (more than 5%): ${failed.map((f) => `${f.place_id} (${f.detail})`).join(', ')}`,
+      )
     }
   }
   const probed = []
@@ -215,7 +240,9 @@ export async function run(opts) {
     try {
       noindexHtml.set(b.place_id, renderBarFn(b, { ...ctx, indexable: false }))
       probed.push(b)
-    } catch (err) { fail(b, err) }
+    } catch (err) {
+      fail(b, err)
+    }
   }
   tooMany()
 
@@ -228,26 +255,42 @@ export async function run(opts) {
   const gatedBefore = typeof prevDoc.meta?.thin === 'number'
   const indexableOnDisk = (b) => {
     let html = null
-    try { html = readText(at(fileOf(b.path))) } catch { html = null }
+    try {
+      html = readText(at(fileOf(b.path)))
+    } catch {
+      html = null
+    }
     return typeof html === 'string' && !/<main class="bar thin[" ]/.test(html) && !/<meta name="robots" content="noindex">/.test(html)
   }
   const wasIndexable = (b) => Boolean(prevOf(b)?.admitted) && !prevOf(b).thin && !prevOf(b).removedOn && (gatedBefore || indexableOnDisk(b))
   const wasThinAdmitted = (b) => Boolean(prevOf(b)?.admitted) && Boolean(prevOf(b).thin)
-  const flippedToNoindex = probed.filter((b) => thin.has(b.place_id) && wasIndexable(b)).map((b) => fileOf(b.path)).sort(cmp)
+  const flippedToNoindex = probed
+    .filter((b) => thin.has(b.place_id) && wasIndexable(b))
+    .map((b) => fileOf(b.path))
+    .sort(cmp)
   // Safety valves: abort with nothing written rather than de-index a large part of the site in one run.
-  const unblock = 'For a real, permanent data change, raise this value in scripts/site-config.json (contentGate) for one run via a commit, then restore it.'
+  const unblock =
+    'For a real, permanent data change, raise this value in scripts/site-config.json (contentGate) for one run via a commit, then restore it.'
   if (thin.size > probed.length * gate.maxThinShare) {
-    throw new Error(`content gate would hold back ${thin.size} of ${probed.length} bars (${pct(thin.size, probed.length)}), above the ${pct(gate.maxThinShare, 1)} valve (contentGate.maxThinShare); is the hours, menu or events data missing? ${unblock}`)
+    throw new Error(
+      `content gate would hold back ${thin.size} of ${probed.length} bars (${pct(thin.size, probed.length)}), above the ${pct(gate.maxThinShare, 1)} valve (contentGate.maxThinShare); is the hours, menu or events data missing? ${unblock}`,
+    )
   }
   if (flippedToNoindex.length > gate.maxNoindexFlips) {
-    throw new Error(`content gate would flip ${flippedToNoindex.length} indexable pages to noindex, above the ${gate.maxNoindexFlips} valve (contentGate.maxNoindexFlips): ${flippedToNoindex.slice(0, 10).join(', ')}${flippedToNoindex.length > 10 ? ', ...' : ''}. Is a D1 table (hours, prices, events) empty? ${unblock}`)
+    throw new Error(
+      `content gate would flip ${flippedToNoindex.length} indexable pages to noindex, above the ${gate.maxNoindexFlips} valve (contentGate.maxNoindexFlips): ${flippedToNoindex.slice(0, 10).join(', ')}${flippedToNoindex.length > 10 ? ', ...' : ''}. Is a D1 table (hours, prices, events) empty? ${unblock}`,
+    )
   }
 
   // Admission. Fresh admissions come from rich bars only, so a thin bar takes no slot of the daily cap; a bar admitted
   // earlier keeps its admission while thin (rendered noindex) and is indexable again, without a slot, once it has data.
   const already = new Set(probed.filter((b) => prevOf(b)?.admitted).map((b) => b.place_id))
   const candidates = probed.filter((b) => already.has(b.place_id) || !thin.has(b.place_id))
-  const admitted = admit(candidates.map((b) => ({ place_id: b.place_id, indexTotal: b.index?.total ?? null })), already, maxNew)
+  const admitted = admit(
+    candidates.map((b) => ({ place_id: b.place_id, indexTotal: b.index?.total ?? null })),
+    already,
+    maxNew,
+  )
 
   // Pages: bars (indexable only when admitted and not thin) and hubs (one per state/city of every rendered bar; indexable only when they list an indexable bar; indexable ones go to sitemap-hubs.xml).
   // The indexable render can fail too: that bar is skipped like a probe failure and loses its admission.
@@ -258,7 +301,13 @@ export async function run(opts) {
     const live = admitted.has(b.place_id) && !thin.has(b.place_id)
     let html = noindexHtml.get(b.place_id)
     if (live) {
-      try { html = renderBarFn(b, { ...ctx, indexable: true }) } catch (err) { fail(b, err); admitted.delete(b.place_id); continue }
+      try {
+        html = renderBarFn(b, { ...ctx, indexable: true })
+      } catch (err) {
+        fail(b, err)
+        admitted.delete(b.place_id)
+        continue
+      }
     }
     ok.push(b)
     files.push({ path: fileOf(b.path), html })
@@ -277,7 +326,10 @@ export async function run(opts) {
   const retained = {}
   const prevForPlan = { ...prevFiles }
   for (const f of failed) {
-    if (prevFiles[f.file]) { retained[f.file] = prevFiles[f.file]; delete prevForPlan[f.file] }
+    if (prevFiles[f.file]) {
+      retained[f.file] = prevFiles[f.file]
+      delete prevForPlan[f.file]
+    }
   }
   const plan = planWrites(files, prevForPlan, today, (p) => readText(at(p)))
   const writes = rebuildAll ? [...files].sort((a, b) => cmp(a.path, b.path)) : plan.writes
@@ -305,17 +357,22 @@ export async function run(opts) {
     entries.push({ loc: CFG.SITE_URL + b.path, lastmod: entry.lastmod, state: b.path.split('/')[2] })
   }
   // Hub entries: the indexable hubs of this run (directory URL, as the canonical), lastmod from planWrites.
-  const hubEntries = hubFiles.filter((h) => h.indexable)
-    .map((h) => ({ loc: urlOf(h.path), lastmod: lastmodDoc.files[h.path]?.lastmod }))
+  const hubEntries = hubFiles.filter((h) => h.indexable).map((h) => ({ loc: urlOf(h.path), lastmod: lastmodDoc.files[h.path]?.lastmod }))
   const sitemaps = buildSitemaps(entries, pagesEntries, CFG.SITE_URL, hubEntries)
   const keep = new Set(sitemaps.map((s) => s.path))
   // Generated children no longer referenced by the index (sitemap-pages.xml is hand-maintained and always kept).
-  const staleSitemaps = readdirSync(root).filter((n) => /^sitemap-(bars-[a-z0-9-]+|hubs(-\d+)?)\.xml$/.test(n) && !keep.has(n)).sort(cmp)
+  const staleSitemaps = readdirSync(root)
+    .filter((n) => /^sitemap-(bars-[a-z0-9-]+|hubs(-\d+)?)\.xml$/.test(n) && !keep.has(n))
+    .sort(cmp)
 
   // Containment check for every path a write or delete will touch, before anything is written.
-  for (const p of [...writes.map((w) => w.path), ...plan.removals, ...plan.expiredStubs, ...staleSitemaps, ...sitemaps.map((x) => x.path)]) at(p)
+  for (const p of [...writes.map((w) => w.path), ...plan.removals, ...plan.expiredStubs, ...staleSitemaps, ...sitemaps.map((x) => x.path)])
+    at(p)
 
-  const changedUrls = writes.filter((w) => indexable.get(w.path)).map((w) => urlOf(w.path)).sort(cmp)
+  const changedUrls = writes
+    .filter((w) => indexable.get(w.path))
+    .map((w) => urlOf(w.path))
+    .sort(cmp)
 
   const skippedAll = [...skipped, ...failed].sort((a, b) => cmp(a.place_id, b.place_id))
   const skippedCounts = {}
@@ -323,7 +380,10 @@ export async function run(opts) {
 
   // Content gate summary (ok bars: a failed bar keeps its old page and is not a flip).
   const thinOk = ok.filter((b) => thin.has(b.place_id))
-  const flippedBack = ok.filter((b) => wasThinAdmitted(b) && indexable.get(fileOf(b.path))).map((b) => fileOf(b.path)).sort(cmp)
+  const flippedBack = ok
+    .filter((b) => wasThinAdmitted(b) && indexable.get(fileOf(b.path)))
+    .map((b) => fileOf(b.path))
+    .sort(cmp)
   const leads = {
     website: thinOk.filter((b) => b.website).length,
     phone: thinOk.filter((b) => b.phone?.e164).length,
@@ -331,10 +391,17 @@ export async function run(opts) {
     pastEventsOnly: thinOk.filter((b) => Array.isArray(b.events) && b.events.length > 0).length,
   }
   const gateInfo = {
-    indexable: indexableIds.size, probed: probed.length, thin: thin.size, flippedToNoindex, flippedBack,
+    indexable: indexableIds.size,
+    probed: probed.length,
+    thin: thin.size,
+    flippedToNoindex,
+    flippedBack,
     heldBackAdmitted: thinOk.filter((b) => admitted.has(b.place_id)).length,
     heldBackNew: thinOk.filter((b) => !admitted.has(b.place_id)).length,
-    leads, gatedBefore, maxNew, gate,
+    leads,
+    gatedBefore,
+    maxNew,
+    gate,
   }
   const gateLines = gateSummaryLines(gateInfo)
 
@@ -358,19 +425,42 @@ export async function run(opts) {
 
   log(`site build ${today}${dryRun ? ' (dry run: nothing written)' : ''}`)
   log(`eligible: ${summary.eligible} of ${curated.size} curated (${curatedInD1} in D1)`)
-  log(`skipped: ${skippedAll.length}${skippedAll.length ? ` (${Object.entries(summary.skipped).map(([r, n]) => `${r} ${n}`).join(', ')})` : ''}`)
+  log(
+    `skipped: ${skippedAll.length}${
+      skippedAll.length
+        ? ` (${Object.entries(summary.skipped)
+            .map(([r, n]) => `${r} ${n}`)
+            .join(', ')})`
+        : ''
+    }`,
+  )
   for (const s of skippedAll) log(`  ${s.place_id} (${s.reason}${s.detail ? `: ${s.detail}` : ''})`)
   log(`admitted: ${admitted.size} (${newlyAdmitted.length} new${newlyAdmitted.length ? `: ${newlyAdmitted.join(', ')}` : ''})`)
   for (const line of gateLines) log(line)
-  log(`pages: ${summary.written} written, ${summary.unchanged} unchanged, ${summary.removed} removed${plan.expiredStubs.length ? `, ${plan.expiredStubs.length} expired stubs deleted` : ''}`)
+  log(
+    `pages: ${summary.written} written, ${summary.unchanged} unchanged, ${summary.removed} removed${plan.expiredStubs.length ? `, ${plan.expiredStubs.length} expired stubs deleted` : ''}`,
+  )
   log(`rows read: ${rowsRead}`)
 
   // The same gate lines for the Actions run summary, when there is one. Plain text; never fails the run.
   const stepSummary = () => {
     const file = env?.GITHUB_STEP_SUMMARY
     if (typeof file !== 'string' || !file) return
-    const text = [`## Site build ${today}${dryRun ? ' (dry run)' : ''}`, '', '```', `eligible: ${summary.eligible}, admitted: ${admitted.size} (${newlyAdmitted.length} new)`, ...gateLines, `pages: ${summary.written} written, ${summary.unchanged} unchanged, ${summary.removed} removed`, '```', ''].join('\n')
-    try { appendFileSync(file, text) } catch (err) { log(`step summary not written (${err.message})`) }
+    const text = [
+      `## Site build ${today}${dryRun ? ' (dry run)' : ''}`,
+      '',
+      '```',
+      `eligible: ${summary.eligible}, admitted: ${admitted.size} (${newlyAdmitted.length} new)`,
+      ...gateLines,
+      `pages: ${summary.written} written, ${summary.unchanged} unchanged, ${summary.removed} removed`,
+      '```',
+      '',
+    ].join('\n')
+    try {
+      appendFileSync(file, text)
+    } catch (err) {
+      log(`step summary not written (${err.message})`)
+    }
   }
 
   if (dryRun) {
@@ -401,7 +491,13 @@ export async function run(opts) {
   writeIfChanged('sitemap.xml', sitemaps.find((s) => s.path === 'sitemap.xml').xml)
   for (const n of staleSitemaps) rmSync(at(n), { force: true })
   writeIfChanged(CHANGED_URLS, changedUrls.map((u) => u + '\n').join(''))
-  writeIfChanged(RETAINED_FILES, Object.keys(retained).sort(cmp).map((p) => p + '\n').join(''))
+  writeIfChanged(
+    RETAINED_FILES,
+    Object.keys(retained)
+      .sort(cmp)
+      .map((p) => p + '\n')
+      .join(''),
+  )
   stepSummary()
   return summary
 }
@@ -418,8 +514,14 @@ function findKey(root, env) {
 
 async function notify(file, { root, env, fetchFn, log }) {
   if (!file) throw new Error('notify needs the changed-urls file')
-  const urls = (readText(resolve(file)) ?? '').split('\n').map((s) => s.trim()).filter(Boolean)
-  if (!urls.length) { log('notify: no changed urls, nothing sent'); return 0 }
+  const urls = (readText(resolve(file)) ?? '')
+    .split('\n')
+    .map((s) => s.trim())
+    .filter(Boolean)
+  if (!urls.length) {
+    log('notify: no changed urls, nothing sent')
+    return 0
+  }
   const key = findKey(root, env)
   if (!key) throw new Error('no IndexNow key (INDEXNOW_KEY or a {key}.txt at the site root)')
   const r = await submitIndexNow(new URL(CFG.SITE_URL).host, key, urls, fetchFn)
@@ -458,5 +560,7 @@ export async function main(argv = process.argv.slice(2), deps = {}) {
 }
 
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
-  main().then((code) => { process.exitCode = code })
+  main().then((code) => {
+    process.exitCode = code
+  })
 }

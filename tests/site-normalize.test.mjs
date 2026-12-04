@@ -30,10 +30,24 @@ test('normalizePhone returns null for "555-0100", "", null', () => {
 })
 
 test('addressParts parses street, city, state, zip', () => {
-  assert.deepEqual(addressParts('123 Sample St, Tampa, FL 33602, USA'), { street: '123 Sample St', city: 'Tampa', state: 'FL', zip: '33602' })
-  assert.deepEqual(addressParts('500 Main St Suite 4, St. Petersburg, FL 33701-1234, United States'),
-    { street: '500 Main St Suite 4', city: 'St. Petersburg', state: 'FL', zip: '33701-1234' })
-  assert.deepEqual(addressParts('Unit 2, 9 Elm Ave, Portland, ME 04101'), { street: 'Unit 2, 9 Elm Ave', city: 'Portland', state: 'ME', zip: '04101' })
+  assert.deepEqual(addressParts('123 Sample St, Tampa, FL 33602, USA'), {
+    street: '123 Sample St',
+    city: 'Tampa',
+    state: 'FL',
+    zip: '33602',
+  })
+  assert.deepEqual(addressParts('500 Main St Suite 4, St. Petersburg, FL 33701-1234, United States'), {
+    street: '500 Main St Suite 4',
+    city: 'St. Petersburg',
+    state: 'FL',
+    zip: '33701-1234',
+  })
+  assert.deepEqual(addressParts('Unit 2, 9 Elm Ave, Portland, ME 04101'), {
+    street: 'Unit 2, 9 Elm Ave',
+    city: 'Portland',
+    state: 'ME',
+    zip: '04101',
+  })
 })
 
 test('addressParts returns null without a state', () => {
@@ -68,7 +82,10 @@ test('normalizeHours returns 24h for the always-open shape', () => {
   const json = JSON.stringify([{ open: { day: 0, time: '0000' } }])
   const out = normalizeHours(json)
   assert.equal(out.length, 7)
-  assert.deepEqual(out, [0, 1, 2, 3, 4, 5, 6].map((day) => ({ day, open: '00:00', close: '24:00' })))
+  assert.deepEqual(
+    out,
+    [0, 1, 2, 3, 4, 5, 6].map((day) => ({ day, open: '00:00', close: '24:00' })),
+  )
 })
 
 test('normalizeHours returns null for null and for []', () => {
@@ -79,7 +96,11 @@ test('normalizeHours returns null for null and for []', () => {
   assert.equal(normalizeHours('{}'), null)
   assert.equal(normalizeHours(JSON.stringify([{ open: { day: 9, time: '1100' }, close: { day: 9, time: '2200' } }])), null)
   assert.equal(normalizeHours(JSON.stringify([{ open: { day: 1, time: '2500' }, close: { day: 1, time: '2200' } }])), null)
-  assert.equal(normalizeHours(JSON.stringify([{ open: { day: 1, time: '1100' } }])), null, 'missing close is only valid for the always-open shape')
+  assert.equal(
+    normalizeHours(JSON.stringify([{ open: { day: 1, time: '1100' } }])),
+    null,
+    'missing close is only valid for the always-open shape',
+  )
 })
 
 test('zoneOf FL is America/New_York; TX El Paso lng -106.4 is America/Denver; unknown state is null', () => {
@@ -123,15 +144,21 @@ test('site-config.json holds the canonical values', () => {
 })
 
 const env = { CLOUDFLARE_API_TOKEN: 'tok', CLOUDFLARE_ACCOUNT_ID: 'acc', D1_DATABASE_ID: 'db' }
-const reply = (status, body, calls = []) => async (url, opts) => {
-  calls.push({ url, opts })
-  return { ok: status < 400, status, json: async () => body }
-}
+const reply =
+  (status, body, calls = []) =>
+  async (url, opts) => {
+    calls.push({ url, opts })
+    return { ok: status < 400, status, json: async () => body }
+  }
 
 test('queryD1 posts sql and params and returns rows and rowsRead', async () => {
   const calls = []
-  const out = await queryD1(env, 'SELECT * FROM places WHERE place_id = ?', ['x'],
-    reply(200, { success: true, result: [{ success: true, results: [{ a: 1 }], meta: { rows_read: 42 } }] }, calls))
+  const out = await queryD1(
+    env,
+    'SELECT * FROM places WHERE place_id = ?',
+    ['x'],
+    reply(200, { success: true, result: [{ success: true, results: [{ a: 1 }], meta: { rows_read: 42 } }] }, calls),
+  )
   assert.deepEqual(out, { rows: [{ a: 1 }], rowsRead: 42 })
   assert.equal(calls[0].url, 'https://api.cloudflare.com/client/v4/accounts/acc/d1/database/db/query')
   assert.equal(calls[0].opts.method, 'POST')

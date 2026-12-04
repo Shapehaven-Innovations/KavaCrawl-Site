@@ -35,14 +35,20 @@ function fakeD1(data) {
     const key = Object.keys(SQL).find((k) => SQL[k] === sql)
     if (!key) throw new Error(`unexpected sql ${sql}`)
     const rows = data[key] ?? []
-    return { ok: true, status: 200, json: async () => ({ success: true, result: [{ success: true, results: rows, meta: { rows_read: rows.length + 1 } }] }) }
+    return {
+      ok: true,
+      status: 200,
+      json: async () => ({ success: true, result: [{ success: true, results: rows, meta: { rows_read: rows.length + 1 } }] }),
+    }
   }
   fn.calls = calls
   return fn
 }
 
 const roots = []
-after(() => { for (const r of roots) rmSync(r, { recursive: true, force: true }) })
+after(() => {
+  for (const r of roots) rmSync(r, { recursive: true, force: true })
+})
 
 function makeRoot(venues = fixture('venues.json')) {
   const root = mkdtempSync(join(tmpdir(), 'site-pipeline-'))
@@ -85,16 +91,33 @@ function synthetic(n, cityOf = () => 'Tampa', thinOf = () => false) {
   for (let i = 0; i < n; i++) {
     const id = `ChIJSyn${String(i).padStart(4, '0')}`
     places.push({
-      place_id: id, name: `Bar ${i}`, formatted_address: `${100 + i} Main St, ${cityOf(i)}, FL 33602, USA`,
-      lat: 27.95 + i / 1000, lng: -82.45, phone: `(813) 555-${String(1000 + i)}`, website: null,
-      business_status: 'OPERATIONAL', hours_json: thinOf(i) ? null : HOURS_JSON, hidden: 0,
+      place_id: id,
+      name: `Bar ${i}`,
+      formatted_address: `${100 + i} Main St, ${cityOf(i)}, FL 33602, USA`,
+      lat: 27.95 + i / 1000,
+      lng: -82.45,
+      phone: `(813) 555-${String(1000 + i)}`,
+      website: null,
+      business_status: 'OPERATIONAL',
+      hours_json: thinOf(i) ? null : HOURS_JSON,
+      hidden: 0,
     })
     venues.push({ id })
   }
   return { data: { places, scores: [], latestPrices: [], shellHistory: [], events: [] }, venues: { venues } }
 }
 
-const opts = (root, fetchFn, extra = {}) => ({ root, env, now: NOW, dryRun: false, rebuildAll: false, maxNewPages: 25, fetchFn, log: logger(), ...extra })
+const opts = (root, fetchFn, extra = {}) => ({
+  root,
+  env,
+  now: NOW,
+  dryRun: false,
+  rebuildAll: false,
+  maxNewPages: 25,
+  fetchFn,
+  log: logger(),
+  ...extra,
+})
 
 test('dry run writes nothing and prints a plan', async () => {
   const root = makeRoot()
@@ -154,7 +177,10 @@ test('skips a curated id absent from D1 and lists it', async () => {
 test('a failing render skips that bar and the run continues', async () => {
   const { data, venues } = synthetic(25)
   const root = makeRoot(venues)
-  const renderBarFn = (bar, ctx) => { if (bar.place_id === 'ChIJSyn0003') throw new Error('boom'); return `<p>${bar.name} ${ctx.indexable}</p>` }
+  const renderBarFn = (bar, ctx) => {
+    if (bar.place_id === 'ChIJSyn0003') throw new Error('boom')
+    return `<p>${bar.name} ${ctx.indexable}</p>`
+  }
   const o = opts(root, fakeD1(data), { renderBarFn })
   const s = await run(o)
   assert.equal(s.skipped['render-error'], 1)
@@ -168,7 +194,10 @@ test('more than 5% render failures aborts', async () => {
   const { data, venues } = synthetic(25)
   const root = makeRoot(venues)
   const before = snapshot(root)
-  const renderBarFn = (bar) => { if (bar.place_id === 'ChIJSyn0003' || bar.place_id === 'ChIJSyn0004') throw new Error('boom'); return '<p></p>' }
+  const renderBarFn = (bar) => {
+    if (bar.place_id === 'ChIJSyn0003' || bar.place_id === 'ChIJSyn0004') throw new Error('boom')
+    return '<p></p>'
+  }
   await assert.rejects(run(opts(root, fakeD1(data), { renderBarFn })), /render/)
   assert.deepEqual(snapshot(root), before)
 })
@@ -254,7 +283,10 @@ test('sitemap-pages.xml keeps every url from the old sitemap and sitemap.xml bec
   assert.match(index, /<sitemapindex/)
   assert.ok(index.indexOf('sitemap-pages.xml') < index.indexOf('sitemap-bars-fl.xml'))
   // A hand edit to sitemap-pages.xml survives the next run.
-  writeFileSync(join(root, 'sitemap-pages.xml'), pages.replace('</urlset>', '  <url>\n    <loc>https://kavacrawl.app/guides/b/</loc>\n  </url>\n</urlset>'))
+  writeFileSync(
+    join(root, 'sitemap-pages.xml'),
+    pages.replace('</urlset>', '  <url>\n    <loc>https://kavacrawl.app/guides/b/</loc>\n  </url>\n</urlset>'),
+  )
   await run(opts(root, fakeD1(fixture('d1.json'))))
   assert.match(readFileSync(join(root, 'sitemap-pages.xml'), 'utf8'), /guides\/b\//)
   assert.match(readFileSync(join(root, 'sitemap-pages.xml'), 'utf8'), /guides\/a\//)
@@ -286,7 +318,10 @@ test('two removed bars get distinct stub titles within the limits, and the site 
   const { data, venues } = synthetic(10)
   const root = makeRoot(venues)
   await run(opts(root, fakeD1(data)))
-  writeFileSync(join(root, 'mapdata/venues.json'), JSON.stringify({ venues: venues.venues.filter((v) => v.id !== 'ChIJSyn0002' && v.id !== 'ChIJSyn0003') }))
+  writeFileSync(
+    join(root, 'mapdata/venues.json'),
+    JSON.stringify({ venues: venues.venues.filter((v) => v.id !== 'ChIJSyn0002' && v.id !== 'ChIJSyn0003') }),
+  )
   const s = await run(opts(root, fakeD1(data)))
   assert.equal(s.removed, 2)
   const titles = ['bar-2', 'bar-3'].map((slug) => {
@@ -312,18 +347,29 @@ test('a page retained after a render failure is listed in .site-retained.txt and
   const badTitle = 'K'.repeat(70)
   const renderBad = (b, c) => {
     const html = renderBar(b, c)
-    return b.place_id === 'ChIJSyn0002' ? html.replace(/<title>[^<]*<\/title>/, `<title>${badTitle}</title>`).replace(/content="[^"]*"(?=>\n<meta property="og:description")/, `content="${badTitle}"`) : html
+    return b.place_id === 'ChIJSyn0002'
+      ? html
+          .replace(/<title>[^<]*<\/title>/, `<title>${badTitle}</title>`)
+          .replace(/content="[^"]*"(?=>\n<meta property="og:description")/, `content="${badTitle}"`)
+      : html
   }
   await run(opts(root, fakeD1(data), { renderBarFn: renderBad }))
   assert.equal(readFileSync(join(root, '.site-retained.txt'), 'utf8'), '', 'nothing retained on a clean run')
   const before = validateSite(root)
   assert.equal(before.ok, false, 'the bad page is a hard error while it is a fresh render')
   // Run 2: bar 2 fails to render, so its stale page is kept; the gate must not block on it.
-  const renderFail = (b, c) => { if (b.place_id === 'ChIJSyn0002') throw new Error('boom'); return renderBar(b, c) }
+  const renderFail = (b, c) => {
+    if (b.place_id === 'ChIJSyn0002') throw new Error('boom')
+    return renderBar(b, c)
+  }
   const s = await run(opts(root, fakeD1(data), { renderBarFn: renderFail }))
   assert.deepEqual(s.skippedIds, ['ChIJSyn0002'])
   assert.equal(readFileSync(join(root, '.site-retained.txt'), 'utf8'), '/bars/fl/tampa/bar-2/index.html\n')
-  assert.match(readFileSync(join(root, 'bars/fl/tampa/bar-2/index.html'), 'utf8'), new RegExp(`<title>${badTitle}</title>`), 'old page kept')
+  assert.match(
+    readFileSync(join(root, 'bars/fl/tampa/bar-2/index.html'), 'utf8'),
+    new RegExp(`<title>${badTitle}</title>`),
+    'old page kept',
+  )
   const r = validateSite(root)
   assert.deepEqual(r.errors, [])
   assert.equal(r.ok, true)
@@ -357,7 +403,10 @@ test('sitemap.xml is written last, so a crash before it keeps the old urlset and
 })
 
 test('a lastmod.json key that escapes the site root aborts with no writes', async () => {
-  for (const entry of [{ hash: 'x', lastmod: '2026-10-01' }, { hash: 'x', lastmod: '2026-01-01', removedOn: '2026-01-02' }]) {
+  for (const entry of [
+    { hash: 'x', lastmod: '2026-10-01' },
+    { hash: 'x', lastmod: '2026-01-01', removedOn: '2026-01-02' },
+  ]) {
     const root = makeRoot()
     writeFileSync(join(root, 'lastmod.json'), JSON.stringify({ meta: {}, files: { '/bars/../../evil/index.html': entry } }))
     const before = snapshot(root)
@@ -385,7 +434,10 @@ test('a throw in the indexable render skips that bar like any render failure', a
   assert.match(o.log.text(), /ChIJSyn0005 \(render-error: late boom\)/)
   // Two late failures out of 25 is more than 5%: abort.
   const root2 = makeRoot(venues)
-  const two = (bar, ctx) => { if (ctx.indexable && (bar.place_id === 'ChIJSyn0005' || bar.place_id === 'ChIJSyn0006')) throw new Error('x'); return '<p></p>' }
+  const two = (bar, ctx) => {
+    if (ctx.indexable && (bar.place_id === 'ChIJSyn0005' || bar.place_id === 'ChIJSyn0006')) throw new Error('x')
+    return '<p></p>'
+  }
   const before = snapshot(root2)
   await assert.rejects(run(opts(root2, fakeD1(data), { renderBarFn: two })), /render/)
   assert.deepEqual(snapshot(root2), before)
@@ -401,8 +453,11 @@ test('indexable hubs are listed in sitemap-hubs.xml, second in the index', async
   assert.deepEqual(locsOf(hubs), [`${SITE}/bars/`, `${SITE}/bars/fl/`, `${SITE}/bars/fl/tampa/`])
   assert.equal([...hubs.matchAll(/<lastmod>2026-10-28<\/lastmod>/g)].length, 3)
   assert.match(readFileSync(join(root, 'bars/fl/orlando/index.html'), 'utf8'), /<meta name="robots" content="noindex">/)
-  assert.deepEqual(locsOf(readFileSync(join(root, 'sitemap.xml'), 'utf8')),
-    [`${SITE}/sitemap-pages.xml`, `${SITE}/sitemap-hubs.xml`, `${SITE}/sitemap-bars-fl.xml`])
+  assert.deepEqual(locsOf(readFileSync(join(root, 'sitemap.xml'), 'utf8')), [
+    `${SITE}/sitemap-pages.xml`,
+    `${SITE}/sitemap-hubs.xml`,
+    `${SITE}/sitemap-bars-fl.xml`,
+  ])
   assert.deepEqual(validateSite(root).errors, [])
   // Unchanged inputs: nothing rewritten, sitemap-hubs.xml included.
   const before = snapshot(root)
@@ -419,7 +474,11 @@ test('a hub that loses its admitted bars goes noindex and leaves sitemap-hubs.xm
   const { data, venues } = synthetic(10, (i) => (i === 0 || i === 9 ? 'Ocala' : 'Tampa'))
   const root = makeRoot(venues)
   await run(opts(root, fakeD1(data), { maxNewPages: 1 }))
-  assert.deepEqual(locsOf(readFileSync(join(root, 'sitemap-hubs.xml'), 'utf8')), [`${SITE}/bars/`, `${SITE}/bars/fl/`, `${SITE}/bars/fl/ocala/`])
+  assert.deepEqual(locsOf(readFileSync(join(root, 'sitemap-hubs.xml'), 'utf8')), [
+    `${SITE}/bars/`,
+    `${SITE}/bars/fl/`,
+    `${SITE}/bars/fl/ocala/`,
+  ])
   // Bar 0 leaves the curated list: Ocala still has bar 9 (not admitted), so its hub stays but goes noindex.
   writeFileSync(join(root, 'mapdata/venues.json'), JSON.stringify({ venues: venues.venues.filter((v) => v.id !== 'ChIJSyn0000') }))
   await run(opts(root, fakeD1(data), { maxNewPages: 0 }))
@@ -459,7 +518,11 @@ test('thin bars render noindex and stay out of the sitemaps, hub counts and the 
   const fl = readFileSync(join(root, 'sitemap-bars-fl.xml'), 'utf8')
   assert.match(fl, /rich-kava\//)
   assert.doesNotMatch(fl, /bare-kava|past-event-kava/)
-  assert.deepEqual(locsOf(readFileSync(join(root, 'sitemap-hubs.xml'), 'utf8')), [`${SITE}/bars/`, `${SITE}/bars/fl/`, `${SITE}/bars/fl/tampa/`])
+  assert.deepEqual(locsOf(readFileSync(join(root, 'sitemap-hubs.xml'), 'utf8')), [
+    `${SITE}/bars/`,
+    `${SITE}/bars/fl/`,
+    `${SITE}/bars/fl/tampa/`,
+  ])
   const ocala = readFileSync(join(root, 'bars/fl/ocala/index.html'), 'utf8')
   assert.match(ocala, noindexRe)
   assert.match(ocala, /No bars listed here yet\./)
@@ -488,7 +551,10 @@ test('the daily cap counts only indexable admissions: a thin bar takes no slot',
   const root = makeRoot(five.venues)
   const s = await run(opts(root, fakeD1(five.data), { maxNewPages: 25 }))
   assert.equal(s.newlyAdmitted.length, 25)
-  assert.ok(s.newlyAdmitted.every((id) => Number(id.slice(-4)) >= 5), 'the 25 slots go to rich bars')
+  assert.ok(
+    s.newlyAdmitted.every((id) => Number(id.slice(-4)) >= 5),
+    'the 25 slots go to rich bars',
+  )
   assert.equal(s.indexable, 25)
   assert.equal(s.heldBackNew, 5)
   // Fewer rich bars than the cap: every rich one is admitted and the thin ones still wait.
@@ -527,7 +593,11 @@ test('an admitted page that goes thin flips to noindex and leaves the sitemaps; 
   assert.match(readFileSync(join(root, 'sitemap-bars-fl.xml'), 'utf8'), /bar-4\//)
   assert.match(readFileSync(join(root, 'bars/fl/tampa/index.html'), 'utf8'), /<div class="stat"><b>9<\/b><span>bars listed<\/span><\/div>/)
   const urls2 = readFileSync(join(root, '.site-changed-urls.txt'), 'utf8').split('\n').filter(Boolean)
-  assert.deepEqual(urls2, [`${SITE}/bars/`, `${SITE}/bars/fl/`, `${SITE}/bars/fl/tampa/`], 'the hubs changed; the noindex page is not pinged')
+  assert.deepEqual(
+    urls2,
+    [`${SITE}/bars/`, `${SITE}/bars/fl/`, `${SITE}/bars/fl/tampa/`],
+    'the hubs changed; the noindex page is not pinged',
+  )
   const mid = lastmodOf(root)
   assert.deepEqual([mid.files[bar3].admitted, mid.files[bar3].thin], [true, true])
   assert.equal(mid.meta.thin, 1)
@@ -576,8 +646,10 @@ test('safety valve: more flips to noindex than the limit abort with nothing writ
   delete before['.site-changed-urls.txt']
   // 30 of 100 go thin: the share (30%) is fine, the flip count is not.
   const thirty = synthetic(100, undefined, (i) => i < 30)
-  await assert.rejects(run(opts(root, fakeD1(thirty.data), { maxNewPages: 0 })),
-    /would flip 30 indexable pages to noindex, above the 25 valve \(contentGate\.maxNoindexFlips\).*raise this value in scripts\/site-config\.json \(contentGate\) for one run via a commit, then restore it/)
+  await assert.rejects(
+    run(opts(root, fakeD1(thirty.data), { maxNewPages: 0 })),
+    /would flip 30 indexable pages to noindex, above the 25 valve \(contentGate\.maxNoindexFlips\).*raise this value in scripts\/site-config\.json \(contentGate\) for one run via a commit, then restore it/,
+  )
   const unchanged = snapshot(root)
   delete unchanged['.site-changed-urls.txt']
   assert.deepEqual(unchanged, before)
@@ -589,7 +661,10 @@ test('safety valve: more flips to noindex than the limit abort with nothing writ
   assert.equal(s.indexable, 75)
   // The share valve's message says the same.
   const half = synthetic(10, undefined, (i) => i < 5)
-  await assert.rejects(run(opts(makeRoot(half.venues), fakeD1(half.data))), /contentGate\.maxThinShare.*raise this value in scripts\/site-config\.json/)
+  await assert.rejects(
+    run(opts(makeRoot(half.venues), fakeD1(half.data))),
+    /contentGate\.maxThinShare.*raise this value in scripts\/site-config\.json/,
+  )
 })
 
 /** lastmod.json as the pipeline wrote it before the gate: no meta.thin, no thin flags, every bar entry admitted. */
@@ -642,7 +717,10 @@ test('first gated run (legacy lastmod.json): pages already thin on disk are not 
   legacyLastmod(root2)
   const before = snapshot(root2)
   delete before['.site-changed-urls.txt']
-  await assert.rejects(run(opts(root2, fakeD1(thirty.data), { maxNewPages: 0 })), /would flip 30 indexable pages to noindex, above the 25 valve/)
+  await assert.rejects(
+    run(opts(root2, fakeD1(thirty.data), { maxNewPages: 0 })),
+    /would flip 30 indexable pages to noindex, above the 25 valve/,
+  )
   const unchanged = snapshot(root2)
   delete unchanged['.site-changed-urls.txt']
   assert.deepEqual(unchanged, before)
@@ -659,9 +737,15 @@ test('first gated run with the events table empty: the events-only bar is a flip
   delete before['.site-changed-urls.txt']
   // 3 of the 6 fixture bars are thin without events (50%): the share valve is loosened here so the flip valve is the one under test.
   const noEvents = { ...GATE.d1, events: [] }
-  await assert.rejects(run(opts(root, fakeD1(noEvents), { maxNewPages: 0, contentGate: { maxThinShare: 1, maxNoindexFlips: 0 } })),
-    /would flip 1 indexable pages to noindex, above the 0 valve .*events-only-kava.*Is a D1 table \(hours, prices, events\) empty\?/)
-  await assert.rejects(run(opts(root, fakeD1(noEvents), { maxNewPages: 0 })), /would hold back 3 of 6 bars \(50%\)/, 'with the defaults the share valve trips first')
+  await assert.rejects(
+    run(opts(root, fakeD1(noEvents), { maxNewPages: 0, contentGate: { maxThinShare: 1, maxNoindexFlips: 0 } })),
+    /would flip 1 indexable pages to noindex, above the 0 valve .*events-only-kava.*Is a D1 table \(hours, prices, events\) empty\?/,
+  )
+  await assert.rejects(
+    run(opts(root, fakeD1(noEvents), { maxNewPages: 0 })),
+    /would hold back 3 of 6 bars \(50%\)/,
+    'with the defaults the share valve trips first',
+  )
   const unchanged = snapshot(root)
   delete unchanged['.site-changed-urls.txt']
   assert.deepEqual(unchanged, before)
@@ -721,12 +805,18 @@ test('the gate summary is appended to GITHUB_STEP_SUMMARY when that is set, and 
 
 test('submitIndexNow posts in batches and reports ok on 202', async () => {
   const calls = []
-  const fetchFn = async (url, init) => { calls.push({ url, init, body: JSON.parse(init.body) }); return { ok: true, status: 202 } }
+  const fetchFn = async (url, init) => {
+    calls.push({ url, init, body: JSON.parse(init.body) })
+    return { ok: true, status: 202 }
+  }
   const urls = Array.from({ length: 25001 }, (_, i) => `https://kavacrawl.app/bars/${i}/`)
   const r = await submitIndexNow('kavacrawl.app', 'k123', urls, fetchFn)
   assert.deepEqual(r, { ok: true, status: 202, submitted: 25001 })
   assert.equal(calls.length, 3)
-  assert.deepEqual(calls.map((c) => c.body.urlList.length), [10000, 10000, 5001])
+  assert.deepEqual(
+    calls.map((c) => c.body.urlList.length),
+    [10000, 10000, 5001],
+  )
   assert.equal(calls[0].url, 'https://api.indexnow.org/indexnow')
   assert.equal(calls[0].init.method, 'POST')
   assert.equal(calls[0].body.host, 'kavacrawl.app')
@@ -734,7 +824,12 @@ test('submitIndexNow posts in batches and reports ok on 202', async () => {
   assert.equal(calls[0].body.keyLocation, 'https://kavacrawl.app/k123.txt')
   const bad = await submitIndexNow('kavacrawl.app', 'k123', ['https://kavacrawl.app/'], async () => ({ ok: false, status: 403 }))
   assert.deepEqual(bad, { ok: false, status: 403, submitted: 0 })
-  assert.deepEqual(await submitIndexNow('kavacrawl.app', 'k', [], async () => { throw new Error('no call') }), { ok: true, status: 0, submitted: 0 })
+  assert.deepEqual(
+    await submitIndexNow('kavacrawl.app', 'k', [], async () => {
+      throw new Error('no call')
+    }),
+    { ok: true, status: 0, submitted: 0 },
+  )
 })
 
 test('notify submits the urls in the file with the key file at the site root', async () => {
@@ -742,7 +837,10 @@ test('notify submits the urls in the file with the key file at the site root', a
   writeFileSync(join(root, '0123456789abcdef0123456789abcdef.txt'), '0123456789abcdef0123456789abcdef\n')
   writeFileSync(join(root, 'changed.txt'), 'https://kavacrawl.app/bars/\n\nhttps://kavacrawl.app/bars/fl/\n')
   const bodies = []
-  const fetchFn = async (url, init) => { bodies.push(JSON.parse(init.body)); return { ok: true, status: 200 } }
+  const fetchFn = async (url, init) => {
+    bodies.push(JSON.parse(init.body))
+    return { ok: true, status: 200 }
+  }
   const log = logger()
   const code = await main(['notify', join(root, 'changed.txt')], { root, env: {}, fetchFn, log })
   assert.equal(code, 0)

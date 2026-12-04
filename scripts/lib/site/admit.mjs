@@ -11,8 +11,14 @@ const byAdmissionOrder = (a, b) => {
 
 /** Returns alreadyAdmitted ∩ candidates (place_id order) followed by up to `max` new ids in admission order. */
 export function admit(candidates, alreadyAdmitted, max) {
-  const kept = candidates.filter((c) => alreadyAdmitted.has(c.place_id)).map((c) => c.place_id).sort()
+  const kept = candidates
+    .filter((c) => alreadyAdmitted.has(c.place_id))
+    .map((c) => c.place_id)
+    .sort()
   const limit = Number.isFinite(max) && max > 0 ? Math.floor(max) : 0
-  const fresh = candidates.filter((c) => !alreadyAdmitted.has(c.place_id)).sort(byAdmissionOrder).slice(0, limit)
+  const fresh = candidates
+    .filter((c) => !alreadyAdmitted.has(c.place_id))
+    .sort(byAdmissionOrder)
+    .slice(0, limit)
   return new Set([...kept, ...fresh.map((c) => c.place_id)])
 }

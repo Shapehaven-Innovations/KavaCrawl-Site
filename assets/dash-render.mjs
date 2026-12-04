@@ -16,7 +16,21 @@ export const TYPE_COLORS = {
 }
 
 // Categorical colours for the "Where" share bar and chips, in order.
-export const SHARE_PALETTE = ['#6ece8d', '#e9d56b', '#e98a5b', '#3fb6b2', '#c58fe0', '#7fa6ee', '#d96a8a', '#b8d65a', '#9db8ac', '#f2ece0', '#d9a066', '#8fd0e8', '#a58bff']
+export const SHARE_PALETTE = [
+  '#6ece8d',
+  '#e9d56b',
+  '#e98a5b',
+  '#3fb6b2',
+  '#c58fe0',
+  '#7fa6ee',
+  '#d96a8a',
+  '#b8d65a',
+  '#9db8ac',
+  '#f2ece0',
+  '#d9a066',
+  '#8fd0e8',
+  '#a58bff',
+]
 
 const MINT = '#6ece8d'
 const GOLD = '#e9d56b'
@@ -24,20 +38,14 @@ const FALLBACK = '#4a6a60'
 
 export function esc(s) {
   if (s === null || s === undefined) return ''
-  return String(s)
-    .replace(/&/g, '&amp;')
-    .replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;')
-    .replace(/"/g, '&quot;')
-    .replace(/'/g, '&#39;')
+  return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;')
 }
 
 const num = (v) => (typeof v === 'number' && Number.isFinite(v) ? v : 0)
 const isNum = (v) => typeof v === 'number' && Number.isFinite(v)
 const list = (a) => (Array.isArray(a) ? a.filter((x) => x && typeof x === 'object') : [])
 const fx = (n, d = 1) => num(n).toFixed(d)
-const color = (c) =>
-  typeof c === 'string' && /^(#[0-9a-fA-F]{3,8}|(rgb|hsl)a?\([0-9.,%\s]+\))$/.test(c.trim()) ? c.trim() : FALLBACK
+const color = (c) => (typeof c === 'string' && /^(#[0-9a-fA-F]{3,8}|(rgb|hsl)a?\([0-9.,%\s]+\))$/.test(c.trim()) ? c.trim() : FALLBACK)
 const plural = (n, one, many) => (n === 1 ? one : many)
 
 export function fmt(n, decimals) {
@@ -57,7 +65,14 @@ export function stampText(generated) {
   if (!/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(:\d{2})?(\.\d+)?Z$/.test(generated)) return null
   const t = new Date(generated)
   if (Number.isNaN(t.getTime())) return null
-  return t.toLocaleString(undefined, { year: 'numeric', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit', timeZoneName: 'short' })
+  return t.toLocaleString(undefined, {
+    year: 'numeric',
+    month: 'short',
+    day: 'numeric',
+    hour: 'numeric',
+    minute: '2-digit',
+    timeZoneName: 'short',
+  })
 }
 
 export function pct(value, total, decimals = 1) {

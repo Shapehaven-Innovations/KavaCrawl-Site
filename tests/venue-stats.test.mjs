@@ -24,7 +24,10 @@ test('totals count venues, distinct (city, st) pairs and states', () => {
 
 test('byState sorted by venues desc with names and per100k', () => {
   const s = buildVenueStats(venues, population, '2026-10-27')
-  assert.deepEqual(s.byState.map((r) => r.st), ['FL', 'TX', 'CA'])
+  assert.deepEqual(
+    s.byState.map((r) => r.st),
+    ['FL', 'TX', 'CA'],
+  )
   assert.deepEqual(s.byState[0], { st: 'FL', name: 'Florida', venues: 3, cities: 2, per100k: 0.3 })
   assert.equal(s.byState[1].per100k, 0.1)
   assert.equal(s.byState[2].per100k, null)
@@ -44,11 +47,20 @@ test('topCities is capped at 10', () => {
 
 test('stateCities lists cities per state sorted desc', () => {
   const s = buildVenueStats(venues, population, '2026-10-27')
-  assert.deepEqual(s.stateCities.FL, [{ city: 'Miami', venues: 2 }, { city: 'Tampa', venues: 1 }])
+  assert.deepEqual(s.stateCities.FL, [
+    { city: 'Miami', venues: 2 },
+    { city: 'Tampa', venues: 1 },
+  ])
 })
 
 test('rows with missing city or state are skipped without bogus keys', () => {
-  const dirty = [...venues, { st: 'FL', city: null }, { st: '', city: 'Nowhere' }, { st: null, city: 'Void' }, { st: undefined, city: undefined }]
+  const dirty = [
+    ...venues,
+    { st: 'FL', city: null },
+    { st: '', city: 'Nowhere' },
+    { st: null, city: 'Void' },
+    { st: undefined, city: undefined },
+  ]
   const s = buildVenueStats(dirty, population, '2026-10-27')
   assert.equal(s.totals.venues, 6)
   assert.equal(s.totals.cities, 4)

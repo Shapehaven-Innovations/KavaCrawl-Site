@@ -14,7 +14,13 @@ const MIN_METRO_SHELLS = 3
 const cmp = (a, b) => (a < b ? -1 : a > b ? 1 : 0)
 const r1 = (n) => Math.round(n * 10) / 10
 const r2 = (n) => Math.round(n * 100) / 100
-const parse = (s) => { try { return JSON.parse(s) } catch { return null } }
+const parse = (s) => {
+  try {
+    return JSON.parse(s)
+  } catch {
+    return null
+  }
+}
 const num = (v) => (typeof v === 'number' && Number.isFinite(v) ? v : null)
 
 /** YYYY-MM-DD minus n days (UTC). */
@@ -90,7 +96,11 @@ function shellOf(latest) {
 function menuOf(latest) {
   if (!latest?.length) return null
   const items = latest.map((r) => ({
-    name: r.item_name, category: r.category, price: r.price_usd, size_oz: r.size_oz ?? null, shell_equiv: r.shell_equiv ?? null,
+    name: r.item_name,
+    category: r.category,
+    price: r.price_usd,
+    size_oz: r.size_oz ?? null,
+    shell_equiv: r.shell_equiv ?? null,
   }))
   items.sort((a, b) => cmp(a.category, b.category) || a.price - b.price || cmp(a.name, b.name))
   return { items }
@@ -118,12 +128,22 @@ function eventsOf(rows, dropBefore) {
     // series that ended. (The page's client only hides past one-offs, so ended series must be dropped here.)
     if (typeof r.end_date === 'string' && r.end_date < dropBefore) continue
     out.push({
-      title: r.title, day_of_week: r.day_of_week, start_time: r.start_time, end_time: r.end_time ?? null,
-      is_recurring: recurring, start_date: r.start_date ?? null, end_date: r.end_date ?? null,
+      title: r.title,
+      day_of_week: r.day_of_week,
+      start_time: r.start_time,
+      end_time: r.end_time ?? null,
+      is_recurring: recurring,
+      start_date: r.start_date ?? null,
+      end_date: r.end_date ?? null,
     })
   }
-  out.sort((a, b) => a.day_of_week - b.day_of_week || cmp(a.start_time, b.start_time) || cmp(a.title, b.title)
-    || cmp(a.start_date ?? '', b.start_date ?? ''))
+  out.sort(
+    (a, b) =>
+      a.day_of_week - b.day_of_week ||
+      cmp(a.start_time, b.start_time) ||
+      cmp(a.title, b.title) ||
+      cmp(a.start_date ?? '', b.start_date ?? ''),
+  )
   return out
 }
 
@@ -166,7 +186,10 @@ export function buildBars(input, curated, existingPaths, cfg, now) {
   const pools = new Map()
   for (const id of [...curated].sort()) {
     const place = places.get(id)
-    if (!place) { skipped.push({ place_id: id, reason: 'not-in-d1' }); continue }
+    if (!place) {
+      skipped.push({ place_id: id, reason: 'not-in-d1' })
+      continue
+    }
     const metro = scores.get(id)?.metro ?? null
     const shell = shellOf(latest.get(id))
     if (Number(place.hidden) === 0 && place.business_status === 'OPERATIONAL' && metro && shell != null) {
@@ -174,16 +197,30 @@ export function buildBars(input, curated, existingPaths, cfg, now) {
       pools.get(metro).push(shell)
     }
     const g = evaluate(place, curated)
-    if (!g.ok) { skipped.push({ place_id: id, reason: g.reason }); continue }
+    if (!g.ok) {
+      skipped.push({ place_id: id, reason: g.reason })
+      continue
+    }
     eligible.push({ place, parts: g.parts, phone: g.phone, metro, shell })
   }
 
-  const paths = assignPaths(eligible.map((e) => ({ place_id: e.place.place_id, name: e.place.name, state: e.parts.state, city: e.parts.city })), existingPaths ?? {})
+  const paths = assignPaths(
+    eligible.map((e) => ({ place_id: e.place.place_id, name: e.place.name, state: e.parts.state, city: e.parts.city })),
+    existingPaths ?? {},
+  )
   // Title qualifiers ("(street part)", "(ZIP)", "location n") and a shared shortened title name for same-name bars in
   // one city, from the whole eligible set so a page title never depends on build order or on unrelated bars (title.mjs).
-  const qualifiers = titleQualifiers(eligible.map((e) => ({
-    place_id: e.place.place_id, name: e.place.name.trim(), city: e.parts.city, state: e.parts.state, street: e.parts.street, zip: e.parts.zip, path: paths[e.place.place_id],
-  })))
+  const qualifiers = titleQualifiers(
+    eligible.map((e) => ({
+      place_id: e.place.place_id,
+      name: e.place.name.trim(),
+      city: e.parts.city,
+      state: e.parts.state,
+      street: e.parts.street,
+      zip: e.parts.zip,
+      path: paths[e.place.place_id],
+    })),
+  )
 
   const bars = eligible.map(({ place, parts, phone, metro, shell }) => {
     const id = place.place_id
@@ -221,7 +258,15 @@ export function buildBars(input, curated, existingPaths, cfg, now) {
     b.neighbors = nearest(b, bars, cfg).map(({ place_id, miles }) => {
       const n = byId.get(place_id)
       // events: the neighbour's own (already filtered and sorted) list, so a page can tally event nights nearby.
-      return { place_id, path: n.path, name: n.name, miles: r1(miles), shell: n.shell, indexTotal: n.index?.total ?? null, events: n.events }
+      return {
+        place_id,
+        path: n.path,
+        name: n.name,
+        miles: r1(miles),
+        shell: n.shell,
+        indexTotal: n.index?.total ?? null,
+        events: n.events,
+      }
     })
   }
 

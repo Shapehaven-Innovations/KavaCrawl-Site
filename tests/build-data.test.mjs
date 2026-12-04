@@ -11,7 +11,10 @@ const scripts = fileURLToPath(new URL('../scripts', import.meta.url))
 const ids = Array.from({ length: 20 }, (_, i) => `p${i}`)
 const street = (i) => `${i + 1} Main St, Tampa, FL 33602`
 const pipeline = ids.map((id, i) => ({ place_id: id, name: `Bar ${i}`, city: 'Tampa', formatted_address: `${street(i)}, USA` }))
-const committed = { generated: '2026-01-01', venues: ids.map((id, i) => ({ id, name: `Bar ${i}`, st: 'FL', addr: `${i + 1} Main St`, idx: null, price: 7, updated: '2026-01-01' })) }
+const committed = {
+  generated: '2026-01-01',
+  venues: ids.map((id, i) => ({ id, name: `Bar ${i}`, st: 'FL', addr: `${i + 1} Main St`, idx: null, price: 7, updated: '2026-01-01' })),
+}
 
 // STUB_RANKINGS / STUB_VENUES: HTTP status to answer with. STUB_BAD: comma list of ids that answer 500.
 // STUB_EXTRA: number of ranked bars the API knows that the venue list does not.
@@ -46,8 +49,11 @@ function run(env = {}, list = pipeline, before = committed) {
   put('mapdata/venues.json', before)
   put('list.json', list)
   put('stub.mjs', stub)
-  const r = spawnSync(process.execPath, ['--import', pathToFileURL(join(root, 'stub.mjs')).href, join(root, 'scripts/build-data.mjs'), join(root, 'list.json')],
-    { env: { ...process.env, ...env }, encoding: 'utf8', timeout: 60000 })
+  const r = spawnSync(
+    process.execPath,
+    ['--import', pathToFileURL(join(root, 'stub.mjs')).href, join(root, 'scripts/build-data.mjs'), join(root, 'list.json')],
+    { env: { ...process.env, ...env }, encoding: 'utf8', timeout: 60000 },
+  )
   const written = JSON.parse(readFileSync(join(root, 'mapdata/venues.json'), 'utf8'))
   return { status: r.status, out: r.stdout + r.stderr, written, row: (id) => written.venues.find((v) => v.id === id) }
 }

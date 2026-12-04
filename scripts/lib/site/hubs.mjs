@@ -19,10 +19,12 @@ const HUB_CLIENT = [barClient.replace(BAR_AUTORUN, ''), asset('hubs-client.mjs')
   .map((s) => s.replace(/^export /gm, '').trim())
   .join('\n\n')
 if (/^\s*(import|export)\b/m.test(HUB_CLIENT)) throw new Error('hub client must not keep import/export lines')
-if (/<\/?script|<!--/i.test(HUB_CLIENT) || /<\/style/i.test(HUB_CSS)) throw new Error('hubs.css / hub client must not contain <script, </script, <!-- or </style')
+if (/<\/?script|<!--/i.test(HUB_CLIENT) || /<\/style/i.test(HUB_CSS))
+  throw new Error('hubs.css / hub client must not contain <script, </script, <!-- or </style')
 
 const ICON = {
-  arrow: '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4"/></svg>',
+  arrow:
+    '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4"/></svg>',
   call: '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 2h2.3l1.2 3-1.6 1.1a8 8 0 0 0 4.5 4.5L11 9l3 1.2v2.3A1.5 1.5 0 0 1 12.5 14 11.5 11.5 0 0 1 2 3.5 1.5 1.5 0 0 1 3.5 2z"/></svg>',
 }
 
@@ -82,7 +84,15 @@ export function stateStats(bars) {
     .map(([key, list]) => {
       const cities = cityStats(list)
       const top = [...cities].sort((a, b) => b.count - a.count || cmp(a.name, b.name) || cmp(a.key, b.key))[0]
-      return { key, code: key.toUpperCase(), name: stateName(key), count: list.length, cities: cities.length, topCity: top.name, cheapestShell: minOrNull(shells(list)) }
+      return {
+        key,
+        code: key.toUpperCase(),
+        name: stateName(key),
+        count: list.length,
+        cities: cities.length,
+        topCity: top.name,
+        cheapestShell: minOrNull(shells(list)),
+      }
     })
     .sort((a, b) => cmp(a.name, b.name) || cmp(a.key, b.key))
 }
@@ -98,12 +108,18 @@ export function nationalStats(bars) {
 
 /** Up to n bars with a shell price, lowest first; ties by place_id. */
 export function cheapestBars(bars, n = 4) {
-  return bars.filter((b) => isNum(b.shell)).sort((a, b) => a.shell - b.shell || cmp(a.place_id, b.place_id)).slice(0, n)
+  return bars
+    .filter((b) => isNum(b.shell))
+    .sort((a, b) => a.shell - b.shell || cmp(a.place_id, b.place_id))
+    .slice(0, n)
 }
 
 /** Up to n bars with an Index total, highest first; ties by place_id. */
 export function topRated(bars, n = 3) {
-  return bars.filter((b) => indexOf(b) != null).sort((a, b) => indexOf(b) - indexOf(a) || cmp(a.place_id, b.place_id)).slice(0, n)
+  return bars
+    .filter((b) => indexOf(b) != null)
+    .sort((a, b) => indexOf(b) - indexOf(a) || cmp(a.place_id, b.place_id))
+    .slice(0, n)
 }
 
 /** Up to n largest cities by bar count across states: { key, stateKey, name, state, count }; ties by state, then name. */
@@ -116,7 +132,8 @@ export function popularCities(bars, n = 8) {
 
 // ---------- markup pieces (labels passed in are already escaped HTML) ----------
 
-const crumbHtml = (items) => `<p class="crumb">${items.map(([name, href]) => (href ? `<a href="${e(href)}">${e(name)}</a>` : e(name))).join(' &rsaquo; ')}</p>`
+const crumbHtml = (items) =>
+  `<p class="crumb">${items.map(([name, href]) => (href ? `<a href="${e(href)}">${e(name)}</a>` : e(name))).join(' &rsaquo; ')}</p>`
 const score = (b) => (indexOf(b) != null ? `<span class="score" title="KavaCrawl Index">${Math.round(indexOf(b))}</span>` : '')
 const countSmall = (n) => (n ? plural(n, 'bar') : 'No bars yet')
 const sech = (id, h, p) => `<div class="sech"><h2 id="${id}">${h}</h2><p>${p}</p></div>`
@@ -179,24 +196,60 @@ function page({ path, title, description, crumbs, selfName, items, body, listed,
 
 function landingPage({ live, stateKeys, liveByState, ctx }) {
   const nat = nationalStats(live)
-  const cards = stateStats(live).sort(byCount).map((s) => `        <a class="card" href="/bars/${e(s.key)}/"><span class="ab" aria-hidden="true">${e(s.code)}</span><span class="t">${e(s.name)}</span><span class="k">Most bars in <b>${e(s.topCity)}</b></span><span class="m">${isNum(s.cheapestShell) ? `<span class="from">shells from<b>${money(s.cheapestShell)}</b></span>` : ''}<span class="n"><b>${s.count}</b>${word(s.count, 'bar')}</span></span></a>`)
-  const cheap = cheapestBars(live, 4).map((b) => `        <a class="fcard" href="${e(b.path)}">${score(b)}<span class="tp">${money(b.shell)}<small>shell</small></span><span class="tn">${e(b.name)}</span><span class="ts">${e(b.city)}, ${e(b.state)}</span></a>`)
-  const popular = popularCities(live, 8).map((c, i) => ({ hot: i < 3, href: `/bars/${c.stateKey}/${c.key}/`, label: i < 3 ? `<b>${e(c.name)}</b>` : e(c.name), small: plural(c.count, 'bar') }))
+  const cards = stateStats(live)
+    .sort(byCount)
+    .map(
+      (s) =>
+        `        <a class="card" href="/bars/${e(s.key)}/"><span class="ab" aria-hidden="true">${e(s.code)}</span><span class="t">${e(s.name)}</span><span class="k">Most bars in <b>${e(s.topCity)}</b></span><span class="m">${isNum(s.cheapestShell) ? `<span class="from">shells from<b>${money(s.cheapestShell)}</b></span>` : ''}<span class="n"><b>${s.count}</b>${word(s.count, 'bar')}</span></span></a>`,
+    )
+  const cheap = cheapestBars(live, 4).map(
+    (b) =>
+      `        <a class="fcard" href="${e(b.path)}">${score(b)}<span class="tp">${money(b.shell)}<small>shell</small></span><span class="tn">${e(b.name)}</span><span class="ts">${e(b.city)}, ${e(b.state)}</span></a>`,
+  )
+  const popular = popularCities(live, 8).map((c, i) => ({
+    hot: i < 3,
+    href: `/bars/${c.stateKey}/${c.key}/`,
+    label: i < 3 ? `<b>${e(c.name)}</b>` : e(c.name),
+    small: plural(c.count, 'bar'),
+  }))
   const az = stateKeys.map((k) => ({ name: stateName(k), href: `/bars/${k}/`, small: countSmall(liveByState(k)) }))
   // JSON-LD ItemList: only states with an admitted bar (their hubs are the indexable ones); the A-Z list shows all.
   const listedStates = stateKeys.filter((k) => liveByState(k) > 0).map((k) => ({ name: stateName(k), href: `/bars/${k}/` }))
-  const crumbs = [['Home', '/'], ['Bars', null]]
+  const crumbs = [
+    ['Home', '/'],
+    ['Bars', null],
+  ]
 
   const body = [
     hero({
       crumbs,
       h1: 'Kava bars, <span class="hl">state by state.</span>',
       lead: 'Every bar we list, grouped by state and city, with shell prices and the KavaCrawl Index where we have them. Pick a state to drill down.',
-      tiles: nat.bars ? [[nat.bars, word(nat.bars, 'bar listed', 'bars listed')], [nat.states, word(nat.states, 'state')], [nat.cities, word(nat.cities, 'city', 'cities')]] : [],
+      tiles: nat.bars
+        ? [
+            [nat.bars, word(nat.bars, 'bar listed', 'bars listed')],
+            [nat.states, word(nat.states, 'state')],
+            [nat.cities, word(nat.cities, 'city', 'cities')],
+          ]
+        : [],
       empty: !nat.bars,
     }),
-    cards.length ? section('sec', 'h-states', sech('h-states', 'Browse by state', 'Bars, busiest city and the lowest shell we know'), grid('cards', cards)) : '',
-    cheap.length ? section('sec band', 'h-cheap', sech('h-cheap', 'Cheapest shell right now', 'Lowest listed shell price across every state'), grid('fcards', cheap)) : '',
+    cards.length
+      ? section(
+          'sec',
+          'h-states',
+          sech('h-states', 'Browse by state', 'Bars, busiest city and the lowest shell we know'),
+          grid('cards', cards),
+        )
+      : '',
+    cheap.length
+      ? section(
+          'sec band',
+          'h-cheap',
+          sech('h-cheap', 'Cheapest shell right now', 'Lowest listed shell price across every state'),
+          grid('fcards', cheap),
+        )
+      : '',
     popular.length ? section('sec', 'h-cities', sech('h-cities', 'Popular cities', 'By number of bars listed'), chipsHtml(popular)) : '',
     section('sec panel', 'h-az', `<header><h2 id="h-az">All states A&ndash;Z</h2><p>${plural(nat.bars, 'bar')}</p></header>`, azHtml(az)),
   ]
@@ -227,17 +280,34 @@ function statePage({ sk, cityGroups, live, total, stateKeys, liveByState, ctx })
   const cheapest = minOrNull(shells(live))
 
   const cards = cities.map((c) => {
-    const k = !c.count ? 'No bars listed yet' : isNum(c.medianShell) ? `Median shell <b>${money(c.medianShell)}</b>` : 'No listed prices yet'
+    const k = !c.count
+      ? 'No bars listed yet'
+      : isNum(c.medianShell)
+        ? `Median shell <b>${money(c.medianShell)}</b>`
+        : 'No listed prices yet'
     const from = isNum(c.cheapestShell) ? `<span class="from">shells from<b>${money(c.cheapestShell)}</b></span>` : ''
     const n = c.count ? `<span class="n"><b>${c.count}</b>${word(c.count, 'bar')}</span>` : ''
     const ab = c.count ? `<span class="ab" aria-hidden="true">${c.count}</span>` : ''
     return `        <a class="card" href="/bars/${e(sk)}/${e(c.key)}/">${ab}<span class="t">${e(c.name)}</span><span class="k">${k}</span>${from || n ? `<span class="m">${from}${n}</span>` : ''}</a>`
   })
-  const topCards = top.map((b) => `        <a class="fcard rk" href="${e(b.path)}">${score(b)}<span class="tp">${e(b.name)}</span><span class="ts">${e(b.city)}${isNum(b.shell) ? ` &middot; ${money(b.shell)} shell` : ''}</span></a>`)
-  const cheapChips = cheapestBars(live, 5).map((b, i) => ({ hot: i < 2, href: b.path, label: `<b>${money(b.shell)}</b>${e(b.name)}`, small: e(b.city) }))
-  const others = stateKeys.filter((k) => k !== sk).map((k) => ({ name: stateName(k), href: `/bars/${k}/`, small: countSmall(liveByState(k)) }))
+  const topCards = top.map(
+    (b) =>
+      `        <a class="fcard rk" href="${e(b.path)}">${score(b)}<span class="tp">${e(b.name)}</span><span class="ts">${e(b.city)}${isNum(b.shell) ? ` &middot; ${money(b.shell)} shell` : ''}</span></a>`,
+  )
+  const cheapChips = cheapestBars(live, 5).map((b, i) => ({
+    hot: i < 2,
+    href: b.path,
+    label: `<b>${money(b.shell)}</b>${e(b.name)}`,
+    small: e(b.city),
+  }))
+  const others = stateKeys
+    .filter((k) => k !== sk)
+    .map((k) => ({ name: stateName(k), href: `/bars/${k}/`, small: countSmall(liveByState(k)) }))
   const liveStates = stateKeys.filter((k) => liveByState(k) > 0).length
-  const crumbs = [['All states', '/bars/'], [sName, null]]
+  const crumbs = [
+    ['All states', '/bars/'],
+    [sName, null],
+  ]
 
   const body = [
     hero({
@@ -247,21 +317,46 @@ function statePage({ sk, cityGroups, live, total, stateKeys, liveByState, ctx })
         ? `${plural(live.length, 'kava bar')} across ${stats.length} ${e(sName)} ${word(stats.length, 'city', 'cities')}, with hours, events and shell prices. ${top.length ? 'Pick a city, or jump straight to the top-rated bars in the state.' : 'Pick a city to see every bar.'}`
         : `Every kava bar we list in ${e(sName)}, city by city.`,
       tiles: live.length
-        ? [[live.length, `${word(live.length, 'bar')} in ${e(sName)}`], [stats.length, word(stats.length, 'city', 'cities')], [isNum(cheapest) ? money(cheapest) : null, 'cheapest shell']]
+        ? [
+            [live.length, `${word(live.length, 'bar')} in ${e(sName)}`],
+            [stats.length, word(stats.length, 'city', 'cities')],
+            [isNum(cheapest) ? money(cheapest) : null, 'cheapest shell'],
+          ]
         : [],
       empty: !live.length,
     }),
-    section('sec', 'h-cities', sech('h-cities', `Cities in ${e(sName)}`, 'Bars and the lowest shell we know in each'), grid('cards', cards)),
-    topCards.length ? section('sec band', 'h-top', sech('h-top', `Top-rated in ${e(sName)}`, 'Highest KavaCrawl Index, statewide'), grid('fcards', topCards)) : '',
-    cheapChips.length ? section('sec', 'h-cheap', sech('h-cheap', `Cheapest shells in ${e(sName)}`, 'Lowest listed price first'), chipsHtml(cheapChips)) : '',
-    section('sec panel', 'h-more', `<header><h2 id="h-more">More states</h2><p>${plural(total, 'bar')} in ${plural(liveStates, 'state')}</p></header>`,
-      azHtml([...others, { name: 'All states', href: '/bars/', small: plural(total, 'bar') }])),
+    section(
+      'sec',
+      'h-cities',
+      sech('h-cities', `Cities in ${e(sName)}`, 'Bars and the lowest shell we know in each'),
+      grid('cards', cards),
+    ),
+    topCards.length
+      ? section(
+          'sec band',
+          'h-top',
+          sech('h-top', `Top-rated in ${e(sName)}`, 'Highest KavaCrawl Index, statewide'),
+          grid('fcards', topCards),
+        )
+      : '',
+    cheapChips.length
+      ? section('sec', 'h-cheap', sech('h-cheap', `Cheapest shells in ${e(sName)}`, 'Lowest listed price first'), chipsHtml(cheapChips))
+      : '',
+    section(
+      'sec panel',
+      'h-more',
+      `<header><h2 id="h-more">More states</h2><p>${plural(total, 'bar')} in ${plural(liveStates, 'state')}</p></header>`,
+      azHtml([...others, { name: 'All states', href: '/bars/', small: plural(total, 'bar') }]),
+    ),
   ]
   return page({
     path: `/bars/${sk}/`,
     title: `Kava bars in ${sName} | KavaCrawl`,
     description: live.length
-      ? fitMeta([`${plural(live.length, 'kava bar')} in ${plural(stats.length, 'city', 'cities')} across ${sName}, with hours, events and shell prices.`, `${plural(live.length, 'kava bar')} in ${sName}.`])
+      ? fitMeta([
+          `${plural(live.length, 'kava bar')} in ${plural(stats.length, 'city', 'cities')} across ${sName}, with hours, events and shell prices.`,
+          `${plural(live.length, 'kava bar')} in ${sName}.`,
+        ])
       : `Kava bars in ${sName}. No bars are listed here yet.`,
     crumbs,
     selfName: `Kava bars in ${sName}`,
@@ -276,7 +371,9 @@ function statePage({ sk, cityGroups, live, total, stateKeys, liveByState, ctx })
 function barCard(b, i) {
   const phone = b.phone?.e164 ? b.phone : null
   const k = b.street ? `<span class="k">${e(b.street)}</span>` : ''
-  const pr = isNum(b.shell) ? `<span class="pr"><b>${money(b.shell)}</b><small>shell</small></span>` : '<span class="pr na"><b>No listed price</b></span>'
+  const pr = isNum(b.shell)
+    ? `<span class="pr"><b>${money(b.shell)}</b><small>shell</small></span>`
+    : '<span class="pr na"><b>No listed price</b></span>'
   const badge = hasHours(b) ? `<span class="badge" data-badge="${e(b.place_id)}" hidden></span>` : ''
   const foot = badge || score(b) || phone ? `<span class="foot">${badge}${score(b)}</span>` : ''
   const call = phone ? `\n          <a class="call" href="tel:${e(phone.e164)}" aria-label="Call ${e(b.name)}">${ICON.call}Call</a>` : ''
@@ -291,7 +388,9 @@ function cityPage({ sk, ck, list, cName, stateLiveStats, stateLive, ctx }) {
   const med = median(shells(list))
   const cheapest = minOrNull(shells(list))
   const chips = [
-    ...stateLiveStats.filter((c) => c.key !== ck).sort(byCount)
+    ...stateLiveStats
+      .filter((c) => c.key !== ck)
+      .sort(byCount)
       .map((c) => ({ hot: false, href: `/bars/${sk}/${c.key}/`, label: e(c.name), small: plural(c.count, 'bar') })),
     { hot: false, href: `/bars/${sk}/`, label: `All of ${e(sName)}`, small: countSmall(stateLive) },
   ]
@@ -306,7 +405,11 @@ ${HUB_CLIENT}
 </script>
 `
     : ''
-  const crumbs = [['All states', '/bars/'], [sName, `/bars/${sk}/`], [cName, null]]
+  const crumbs = [
+    ['All states', '/bars/'],
+    [sName, `/bars/${sk}/`],
+    [cName, null],
+  ]
 
   const body = [
     hero({
@@ -316,12 +419,21 @@ ${HUB_CLIENT}
         ? `${plural(list.length, 'kava bar')} in ${e(cName)}, ${e(sName)}, cheapest shell first, with hours, events and the KavaCrawl Index.`
         : `Every kava bar we list in ${e(cName)}, ${e(sName)}.`,
       tiles: list.length
-        ? [[isNum(med) ? money(med) : null, `${e(cName)} median shell`], [isNum(cheapest) ? money(cheapest) : null, 'cheapest shell'], [list.length, word(list.length, 'bar listed', 'bars listed')]]
+        ? [
+            [isNum(med) ? money(med) : null, `${e(cName)} median shell`],
+            [isNum(cheapest) ? money(cheapest) : null, 'cheapest shell'],
+            [list.length, word(list.length, 'bar listed', 'bars listed')],
+          ]
         : [],
       empty: !list.length,
     }),
     list.length
-      ? section('sec', 'h-bars', sech('h-bars', `Every bar in ${e(cName)}`, 'Cheapest shell first; bars without a listed price last'), `<ul class="bars">\n${list.map(barCard).join('\n')}\n      </ul>`)
+      ? section(
+          'sec',
+          'h-bars',
+          sech('h-bars', `Every bar in ${e(cName)}`, 'Cheapest shell first; bars without a listed price last'),
+          `<ul class="bars">\n${list.map(barCard).join('\n')}\n      </ul>`,
+        )
       : '',
     section('sec', 'h-other', sech('h-other', `Other cities in ${e(sName)}`, `${e(sName)} cities with bars listed`), chipsHtml(chips)),
     `<section class="cta-card" aria-label="Get the app">
@@ -340,9 +452,15 @@ ${HUB_CLIENT}
     path: `/bars/${sk}/${ck}/`,
     // Title and description keep to the lint limits (title.mjs): a long city name drops the state, then is cut.
     title: hubTitle(cName, ST),
-    description: fitMeta(list.length
-      ? [`${plural(list.length, 'kava bar')} in ${cName}, ${sName}, cheapest shell first, with hours, events and the KavaCrawl Index.`, `${plural(list.length, 'kava bar')} in ${cName}, ${sName}, cheapest shell first.`, `${plural(list.length, 'kava bar')} in ${cName}, ${ST}.`]
-      : [`Kava bars in ${cName}, ${sName}. No bars are listed here yet.`, `Kava bars in ${cName}, ${ST}. None listed yet.`]),
+    description: fitMeta(
+      list.length
+        ? [
+            `${plural(list.length, 'kava bar')} in ${cName}, ${sName}, cheapest shell first, with hours, events and the KavaCrawl Index.`,
+            `${plural(list.length, 'kava bar')} in ${cName}, ${sName}, cheapest shell first.`,
+            `${plural(list.length, 'kava bar')} in ${cName}, ${ST}.`,
+          ]
+        : [`Kava bars in ${cName}, ${sName}. No bars are listed here yet.`, `Kava bars in ${cName}, ${ST}. None listed yet.`],
+    ),
     crumbs,
     selfName: `Kava bars in ${cName}, ${ST}`,
     items: list.map((b) => ({ name: b.name, href: b.path })),
@@ -378,9 +496,16 @@ export function buildHubs(bars, indexable, ctx) {
     const stateLiveStats = cityStats(stateLiveBars)
     const cityKeys = [...cityGroups.keys()].sort((a, b) => cmp(cityName(cityGroups.get(a)), cityName(cityGroups.get(b))) || cmp(a, b))
     for (const ck of cityKeys) {
-      const list = cityGroups.get(ck).filter(isLive).sort((a, b) =>
-        (isNum(a.shell) ? 0 : 1) - (isNum(b.shell) ? 0 : 1) || (isNum(a.shell) && isNum(b.shell) ? a.shell - b.shell : 0)
-        || cmp(a.name, b.name) || cmp(a.place_id, b.place_id))
+      const list = cityGroups
+        .get(ck)
+        .filter(isLive)
+        .sort(
+          (a, b) =>
+            (isNum(a.shell) ? 0 : 1) - (isNum(b.shell) ? 0 : 1) ||
+            (isNum(a.shell) && isNum(b.shell) ? a.shell - b.shell : 0) ||
+            cmp(a.name, b.name) ||
+            cmp(a.place_id, b.place_id),
+        )
       out.push(cityPage({ sk, ck, list, cName: cityName(cityGroups.get(ck)), stateLiveStats, stateLive: stateLiveBars.length, ctx }))
     }
   }

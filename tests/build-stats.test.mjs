@@ -90,7 +90,10 @@ test('an event total rise of more than 2x is refused and leaves the files alone'
   const spike = [0, 1, 2, 3, 4, 5, 6].map((d) => ({ place_id: venues[0].id, title: 'Trivia Night', day_of_week: d }))
   const r = run(['--root', root, '--events-file', eventsFile(root, spike, 'spike.json')])
   assert.notEqual(r.status, 0)
-  assert.ok(lines(r).every((l) => l.startsWith('refused: ') && l.includes('event total rise')), r.stdout)
+  assert.ok(
+    lines(r).every((l) => l.startsWith('refused: ') && l.includes('event total rise')),
+    r.stdout,
+  )
   assert.equal(readFileSync(join(root, 'mapdata/events-stats.json'), 'utf8'), before)
 })
 
@@ -104,7 +107,10 @@ test('a venue total rise of more than 2x is refused', () => {
   const before = readFileSync(vp, 'utf8')
   const r = run(['--root', root, '--events-file', eventsFile(root, rows)])
   assert.notEqual(r.status, 0)
-  assert.ok(lines(r).every((l) => l.startsWith('refused: ') && l.includes('venue total rise')), r.stdout)
+  assert.ok(
+    lines(r).every((l) => l.startsWith('refused: ') && l.includes('venue total rise')),
+    r.stdout,
+  )
   assert.equal(readFileSync(vp, 'utf8'), before)
 })
 
@@ -135,7 +141,10 @@ test('fetchEventRows posts the SQL and returns result[0].results', async () => {
   assert.equal(call.opts.method, 'POST')
   assert.equal(call.opts.headers.Authorization, 'Bearer tok')
   assert.deepEqual(JSON.parse(call.opts.body), { sql: SQL })
-  assert.equal(SQL, 'SELECT place_id, title, day_of_week FROM venue_events WHERE place_id IN (SELECT place_id FROM places WHERE IFNULL(hidden, 0) = 0)')
+  assert.equal(
+    SQL,
+    'SELECT place_id, title, day_of_week FROM venue_events WHERE place_id IN (SELECT place_id FROM places WHERE IFNULL(hidden, 0) = 0)',
+  )
 })
 
 test('fetchEventRows throws on HTTP errors, API errors, bad shapes and missing env', async () => {

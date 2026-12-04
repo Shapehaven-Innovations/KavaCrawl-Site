@@ -18,7 +18,12 @@ export function collisionSuffix(placeId) {
   return String(placeId).toLowerCase().replace(/^chij/, '').slice(0, 6)
 }
 
-const sortedObject = (o) => Object.fromEntries(Object.keys(o).sort().map((k) => [k, o[k]]))
+const sortedObject = (o) =>
+  Object.fromEntries(
+    Object.keys(o)
+      .sort()
+      .map((k) => [k, o[k]]),
+  )
 
 /**
  * bars: [{place_id, name, state, city}]. existing: slugs.json contents. Returns the merged map, keys sorted.
@@ -28,7 +33,9 @@ const sortedObject = (o) => Object.fromEntries(Object.keys(o).sort().map((k) => 
 export function assignPaths(bars, existing) {
   const out = { ...existing }
   const taken = new Set(Object.values(out))
-  const fresh = bars.filter((b) => !Object.hasOwn(out, b.place_id)).sort((a, b) => (a.place_id < b.place_id ? -1 : a.place_id > b.place_id ? 1 : 0))
+  const fresh = bars
+    .filter((b) => !Object.hasOwn(out, b.place_id))
+    .sort((a, b) => (a.place_id < b.place_id ? -1 : a.place_id > b.place_id ? 1 : 0))
   for (const b of fresh) {
     if (Object.hasOwn(out, b.place_id)) continue // duplicate in input
     const base = `/bars/${String(b.state).toLowerCase()}/${slugify(b.city)}/`

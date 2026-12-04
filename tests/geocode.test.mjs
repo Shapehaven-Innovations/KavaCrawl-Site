@@ -17,7 +17,9 @@ async function geocode(t, censusReply, nominatimReply) {
 const noMatch = () => new Response('"0","x","No_Match"\n')
 const empty = () => new Response('[]')
 const down = () => new Response('down', { status: 503 })
-const reset = () => { throw new TypeError('fetch failed') }
+const reset = () => {
+  throw new TypeError('fetch failed')
+}
 
 test('a ZIP centroid is cached when both geocoders answered with no match', async (t) => {
   const r = await geocode(t, noMatch, empty)
@@ -25,7 +27,11 @@ test('a ZIP centroid is cached when both geocoders answered with no match', asyn
   assert.equal(r.saved.src, 'zip')
 })
 
-for (const [name, census, nominatim] of [['Census', reset, empty], ['Nominatim', noMatch, down], ['both', down, reset]]) {
+for (const [name, census, nominatim] of [
+  ['Census', reset, empty],
+  ['Nominatim', noMatch, down],
+  ['both', down, reset],
+]) {
   test(`an outage (${name}) gives a ZIP centroid for this run only, so it is retried`, async (t) => {
     const r = await geocode(t, census, nominatim)
     assert.equal(r.hit.src, 'zip')

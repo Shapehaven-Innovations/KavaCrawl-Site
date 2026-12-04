@@ -11,9 +11,27 @@ export const MAX_META = 155
 export const utf16Length = (s) => String(s ?? '').length
 
 const NAMED = {
-  amp: '&', lt: '<', gt: '>', quot: '"', apos: "'", nbsp: ' ', ndash: '–', mdash: '—', hellip: '…',
-  lsquo: '‘', rsquo: '’', ldquo: '“', rdquo: '”', middot: '·', rsaquo: '›', lsaquo: '‹',
-  laquo: '«', raquo: '»', copy: '©', reg: '®', trade: '™',
+  amp: '&',
+  lt: '<',
+  gt: '>',
+  quot: '"',
+  apos: "'",
+  nbsp: ' ',
+  ndash: '–',
+  mdash: '—',
+  hellip: '…',
+  lsquo: '‘',
+  rsquo: '’',
+  ldquo: '“',
+  rdquo: '”',
+  middot: '·',
+  rsaquo: '›',
+  lsaquo: '‹',
+  laquo: '«',
+  raquo: '»',
+  copy: '©',
+  reg: '®',
+  trade: '™',
 }
 
 /**
@@ -80,7 +98,8 @@ export function lintHtml(html) {
   if (!title) out.push({ rule: 'title-missing', detail: 'no <title>' })
   else if (utf16Length(title) > MAX_TITLE) out.push({ rule: 'title-too-long', detail: `${utf16Length(title)} > ${MAX_TITLE}: ${title}` })
   if (!description) out.push({ rule: 'meta-missing', detail: 'no meta description' })
-  else if (utf16Length(description) > MAX_META) out.push({ rule: 'meta-too-long', detail: `${utf16Length(description)} > ${MAX_META}: ${description.slice(0, 80)}...` })
+  else if (utf16Length(description) > MAX_META)
+    out.push({ rule: 'meta-too-long', detail: `${utf16Length(description)} > ${MAX_META}: ${description.slice(0, 80)}...` })
   if (!canonical) out.push({ rule: 'canonical-missing', detail: 'no canonical link' })
   return out
 }

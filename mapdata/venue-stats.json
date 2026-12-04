@@ -1,21 +1,21 @@
 {
-  "generated": "2026-12-04T23:23:33Z",
+  "generated": "2026-12-04T23:33:13Z",
   "totals": {
-    "venues": 460,
+    "venues": 462,
     "cities": 200,
     "states": 22,
     "lead": {
       "st": "FL",
-      "share": 0.667
+      "share": 0.669
     }
   },
   "byState": [
     {
       "st": "FL",
       "name": "Florida",
-      "venues": 307,
+      "venues": 309,
       "cities": 100,
-      "per100k": 1.31
+      "per100k": 1.32
     },
     {
       "st": "CA",
@@ -199,7 +199,7 @@
     {
       "city": "Largo",
       "st": "FL",
-      "venues": 8
+      "venues": 9
     },
     {
       "city": "Orlando",
@@ -423,7 +423,7 @@
       },
       {
         "city": "Largo",
-        "venues": 8
+        "venues": 9
       },
       {
         "city": "Orlando",
@@ -530,6 +530,10 @@
         "venues": 3
       },
       {
+        "city": "Merritt Island",
+        "venues": 3
+      },
+      {
         "city": "Palm Bay",
         "venues": 3
       },
@@ -571,10 +575,6 @@
       },
       {
         "city": "Lantana",
-        "venues": 2
-      },
-      {
-        "city": "Merritt Island",
         "venues": 2
       },
       {

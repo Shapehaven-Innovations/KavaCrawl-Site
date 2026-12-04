@@ -136,6 +136,11 @@ nav .btn.go svg{width:12px;height:12px}
 .actions{display:flex;gap:8px;margin:14px 0 16px}
 .actions .btn{flex:1;min-width:0;padding:10px 8px;font-size:14.5px;gap:5px}
 .actions .btn svg{width:15px;height:15px}
+.bar-head .crumb{border:0;background:none;box-shadow:none;padding:0;font-size:12.5px;letter-spacing:.24em;gap:10px}
+.bar-head h1{margin:22px 0 18px}
+.bar-head .status{margin-bottom:22px}
+.bar-head .addr{font-family:var(--mono);font-size:14px;line-height:2;color:var(--muted);padding-left:16px;border-left:1px solid rgba(110,206,141,.45)}
+.bar-head .addr b{font-weight:600}
 .stack{display:grid;gap:10px}
 .today-chip{font-size:11px;letter-spacing:1.2px;text-transform:uppercase;color:var(--mint);font-weight:700;border:1px solid rgba(110,206,141,.35);border-radius:6px;padding:1px 6px;margin-left:8px;vertical-align:1px}
 .hours{list-style:none;padding:0;margin:0;display:grid;gap:1px}
@@ -171,18 +176,104 @@ nav .btn.go svg{width:12px;height:12px}
 .spark svg{width:150px;max-width:100%;height:44px;flex:none;overflow:visible}
 .near-panel{margin-top:10px}
 .near{list-style:none;padding:0;margin:0;display:grid;gap:8px}
-.near a{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:4px 12px;padding:11px 14px;border:1px solid var(--line);border-radius:14px;background:rgba(5,14,12,.35);transition:border-color .15s,transform .15s}
-.near a:hover{border-color:#3d7566;transform:translateY(-1px)}
+.near>li{border:1px solid var(--line);border-radius:14px;background:rgba(5,14,12,.35);transition:border-color .15s,transform .15s}
+.near>li:hover{border-color:#3d7566;transform:translateY(-1px)}
+.near a{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:4px 12px;padding:11px 14px;border-radius:14px}
 .near .nm{font-size:15px;color:var(--mint);overflow-wrap:anywhere}
 .near .meta{display:flex;align-items:center;gap:8px;justify-content:flex-end}
 .near .price{font-size:15px}
 .near .score{min-width:40px;padding:1px 8px;font-size:13px}
 .near .sub{grid-column:1/-1}
-.thin .unavail{text-align:left;padding:14px 14px 12px;display:grid;gap:8px}
-.thin .unavail b{color:var(--ink);font-size:.95rem;font-weight:700}
-.thin .unavail p{margin:0;color:var(--muted);font-size:.9rem;line-height:1.5}
-.thin .unavail .chips{margin-top:2px}
-.thin .unavail .chips li{font-size:13px;padding:4px 11px;color:var(--muted)}
+.panel .note{margin:10px 0 0;color:var(--faint);font-size:.88rem;line-height:1.5}
+.panel .lead{margin:0 0 12px;color:var(--ink);font-size:15px;line-height:1.45}
+/* Thin pages: what is not listed yet, one row per detail. The ring is hollow because every row is missing. */
+.check{list-style:none;padding:0;margin:0;display:grid;gap:1px}
+.check li{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:10px;padding:7px 8px;margin:0 -8px;border-radius:9px;font-size:14.5px;border-top:1px solid var(--line-soft)}
+.check li:first-child{border-top:0}
+.check .mark{width:12px;height:12px;border-radius:50%;border:2px solid var(--line);box-shadow:inset 0 0 0 1px rgba(5,14,12,.6)}
+.check .st{color:var(--faint);font-size:13px;font-variant-numeric:tabular-nums}
+/* Event nights: one column per weekday (count on top, bar, day). The count text is the data; the bar is
+   scaled to the busiest night and aria-hidden. DOM order inside a column is day, count, bar (reads "Thu 2 events"). */
+.days{list-style:none;padding:0;margin:4px 0 0;display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}
+.days li{display:grid;grid-template-rows:auto minmax(96px,1fr) auto;align-items:end;justify-items:center;gap:6px;padding:6px 2px 4px;border-radius:10px;font-size:13px;color:var(--muted);min-width:0}
+.days li b{grid-row:3;font-size:11px;letter-spacing:1.2px;text-transform:uppercase;font-weight:700;color:var(--muted)}
+.days .n{grid-row:1;font-variant-numeric:tabular-nums;color:var(--ink);font-weight:700;font-size:14px;line-height:1.2;text-align:center}
+.days .n small{display:block;color:var(--faint);font-weight:500;font-size:10.5px;letter-spacing:.2px}
+.days .track{grid-row:2;display:flex;align-items:flex-end;width:100%;max-width:34px;height:100%;border-radius:8px;background:rgba(157,184,172,.08);box-shadow:inset 0 0 0 1px var(--line-soft);overflow:hidden}
+.days .fill{display:block;width:100%;border-radius:8px 8px 0 0;background:linear-gradient(180deg,var(--mint),rgba(110,206,141,.45))}
+.days li.top{background:rgba(110,206,141,.11);box-shadow:inset 0 0 0 1px rgba(110,206,141,.35)}
+.days li.top b,.days li.top .n{color:var(--mint)}
+.days li.none .n{color:var(--faint);font-weight:500}
+.days li.none .fill{display:none}
+.panel .note a{color:var(--mint);text-decoration:underline;text-underline-offset:3px;text-decoration-color:rgba(110,206,141,.35)}
+.panel .note a:hover{text-decoration-color:var(--mint)}
+/* Weekly events under a nearby bar: after the link, inside the same card. */
+.near .near-ev{list-style:none;padding:6px 0 10px;margin:-4px 14px 0;border-top:1px solid var(--line-soft);display:grid;gap:2px;font-size:13px;color:var(--muted)}
+.near .near-ev b{color:var(--mint);font-weight:700;font-size:11px;letter-spacing:1.2px;text-transform:uppercase;margin-right:4px}
+.near .near-ev small{color:var(--faint);font-size:12px}
+.near .near-ev .more-ev{color:var(--faint);font-size:12px}
+/* Thin pages: a distance bar under each nearby bar, scaled to the farthest one listed. */
+.near.with-dist a{row-gap:6px}
+.near .dist{grid-column:1/-1;display:block;height:4px;border-radius:999px;background:rgba(157,184,172,.1);overflow:hidden}
+.near .dist span{display:block;height:100%;border-radius:999px;background:linear-gradient(90deg,var(--teal),var(--mint))}
+.more{list-style:none;padding:0;margin:0;display:grid;gap:8px}
+.more a{display:grid;gap:2px;padding:11px 14px;border:1px solid var(--line);border-radius:14px;background:rgba(5,14,12,.35);transition:border-color .15s,transform .15s}
+.more a:hover{border-color:#3d7566;transform:translateY(-1px)}
+.more .nm{font-size:15px;color:var(--mint);overflow-wrap:anywhere}
+/* Desktop: header spans the top, panels in the main column, compare / nearby / CTA in a side column.
+   Phones keep the single column (the DOM order is header, main, side). The renderer adds one-col when the
+   main column would end far above the side column; that page keeps the old centred single column. */
+@media(min-width:760px){
+  .bar{max-width:none;display:grid;grid-template-columns:minmax(0,1fr) 300px;column-gap:24px;align-items:stretch}
+  /* Header spans the top; the space to the right of the title stays open. Both columns start on the same line and end
+     on the same line: whichever column is shorter, its last panel takes the spare height. */
+  /* Header like the lab hero: eyebrow, big title on the left, the address in mono behind a thin rule on the right,
+     sitting a fixed gap after the title (the title column is as wide as the name, wrapping only if it must). */
+  .bar-head{grid-column:1/-1;padding-bottom:28px;display:grid;grid-template-columns:minmax(0,max-content) minmax(240px,1fr);column-gap:40px;align-items:start}
+  .bar-head>*{grid-column:1}
+  .bar-head .addr{grid-column:2;grid-row:2/span 2;align-self:center;margin:0}
+  .bar-head .actions{grid-column:1/-1}
+  .bar-head h1{font-size:52px}
+  .actions{display:flex;flex-wrap:wrap;gap:16px;margin:30px 0 0}
+  .actions .btn{flex:0 0 auto;padding:14px 28px;font-size:15.5px;border-radius:14px}
+  .bar-main{min-width:0;display:flex;flex-direction:column}
+  .bar-main>.stack{flex:1 1 auto;grid-auto-rows:auto;display:flex;flex-direction:column}
+  .bar-main>.stack>:last-child{flex:1 1 auto}
+  .bar-side{min-width:0;display:flex;flex-direction:column;gap:10px}
+  .bar-side>:last-child{flex:1 1 auto}
+  .bar-side>.cta-card{max-height:520px;align-content:center;justify-content:center}
+  .bar-side .near-panel{margin-top:0}
+  /* The "how it compares" tag is visually hidden on desktop (still the section's accessible heading) so the first
+     stat box starts on the same line as the first panel in the main column. Phones keep the visible tag. */
+  .bar-side .divider{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
+  .bar-side .divider::before,.bar-side .divider::after{display:none}
+  .bar.one-col .bar-side .divider{position:static;width:auto;height:auto;margin:22px 0 12px;overflow:visible;clip:auto;white-space:normal}
+  .bar.one-col .bar-side .divider::before,.bar.one-col .bar-side .divider::after{display:block}
+  .bar-side .cta-card{margin-top:0;padding:20px 18px}
+  .bar-side .cmp{grid-template-columns:1fr}
+  .bar-side .cmp .stat.span2{grid-column:auto}
+  .cta-card.band{grid-column:1/-1;margin-top:24px;padding:26px 28px;flex-wrap:nowrap;gap:28px}
+  .cta-card.band .cta-copy{flex:1 1 auto;min-width:0}
+  .cta-card.band b{font-size:26px}
+  .cta-card.band .cta-act{flex:0 0 auto;width:auto;min-width:240px}
+  /* Thin pages: the main column stretches to the side column and the event-nights chart takes the extra
+     height (its bars grow; nothing else moves), so both columns end together. */
+  .bar.thin{align-items:stretch}
+  .thin .bar-main,.thin .stack{display:flex;flex-direction:column}
+  .thin .stack{flex:1 1 auto;gap:10px}
+  .thin #event-days{flex:1 1 auto;display:flex;flex-direction:column}
+  .thin #event-days .days{flex:1 1 auto;max-height:320px}
+  .bar.one-col{max-width:720px;display:block}
+  .bar.one-col .bar-side{margin-top:10px}
+  .bar.one-col .cmp{grid-template-columns:1fr 1fr}
+  .bar.one-col .cmp .stat.span2{grid-column:1/-1}
+  .bar.one-col .bar-side .cta-card{padding:22px 20px}
+  .bar.one-col .cta-card.band{margin-top:18px}
+}
+@media(min-width:1024px){
+  .bar{grid-template-columns:minmax(0,1fr) 360px;column-gap:32px}
+  .bar.one-col{max-width:760px}
+}
 
 @media(max-width:480px){
   .wrap{padding:0 16px}
@@ -339,73 +430,64 @@ nav .btn.go svg{width:12px;height:12px}
     <section class="sec" aria-labelledby="h-other">
       <div class="sech"><h2 id="h-other">Other cities in Florida</h2><p>Florida cities with bars listed</p></div>
       <ul class="chips">
-        <li><a href="/bars/fl/tampa/">Tampa<small>16 bars</small></a></li>
-        <li><a href="/bars/fl/fort-myers/">Fort Myers<small>14 bars</small></a></li>
-        <li><a href="/bars/fl/st-petersburg/">St. Petersburg<small>14 bars</small></a></li>
-        <li><a href="/bars/fl/fort-lauderdale/">Fort Lauderdale<small>13 bars</small></a></li>
+        <li><a href="/bars/fl/tampa/">Tampa<small>15 bars</small></a></li>
+        <li><a href="/bars/fl/st-petersburg/">St. Petersburg<small>13 bars</small></a></li>
         <li><a href="/bars/fl/melbourne/">Melbourne<small>12 bars</small></a></li>
+        <li><a href="/bars/fl/fort-lauderdale/">Fort Lauderdale<small>11 bars</small></a></li>
         <li><a href="/bars/fl/jacksonville/">Jacksonville<small>11 bars</small></a></li>
-        <li><a href="/bars/fl/largo/">Largo<small>9 bars</small></a></li>
-        <li><a href="/bars/fl/orlando/">Orlando<small>8 bars</small></a></li>
-        <li><a href="/bars/fl/pompano-beach/">Pompano Beach<small>8 bars</small></a></li>
-        <li><a href="/bars/fl/port-st-lucie/">Port St. Lucie<small>8 bars</small></a></li>
-        <li><a href="/bars/fl/clearwater/">Clearwater<small>7 bars</small></a></li>
-        <li><a href="/bars/fl/lakeland/">Lakeland<small>7 bars</small></a></li>
-        <li><a href="/bars/fl/stuart/">Stuart<small>7 bars</small></a></li>
+        <li><a href="/bars/fl/fort-myers/">Fort Myers<small>9 bars</small></a></li>
+        <li><a href="/bars/fl/pompano-beach/">Pompano Beach<small>7 bars</small></a></li>
         <li><a href="/bars/fl/boynton-beach/">Boynton Beach<small>6 bars</small></a></li>
         <li><a href="/bars/fl/davie/">Davie<small>6 bars</small></a></li>
-        <li><a href="/bars/fl/miami/">Miami<small>6 bars</small></a></li>
-        <li><a href="/bars/fl/naples/">Naples<small>6 bars</small></a></li>
+        <li><a href="/bars/fl/stuart/">Stuart<small>6 bars</small></a></li>
+        <li><a href="/bars/fl/clearwater/">Clearwater<small>5 bars</small></a></li>
         <li><a href="/bars/fl/delray-beach/">Delray Beach<small>5 bars</small></a></li>
-        <li><a href="/bars/fl/hollywood/">Hollywood<small>5 bars</small></a></li>
-        <li><a href="/bars/fl/miami-beach/">Miami Beach<small>5 bars</small></a></li>
-        <li><a href="/bars/fl/rockledge/">Rockledge<small>5 bars</small></a></li>
+        <li><a href="/bars/fl/lakeland/">Lakeland<small>5 bars</small></a></li>
+        <li><a href="/bars/fl/largo/">Largo<small>5 bars</small></a></li>
+        <li><a href="/bars/fl/naples/">Naples<small>5 bars</small></a></li>
+        <li><a href="/bars/fl/orlando/">Orlando<small>5 bars</small></a></li>
+        <li><a href="/bars/fl/port-st-lucie/">Port St. Lucie<small>5 bars</small></a></li>
         <li><a href="/bars/fl/st-augustine/">St. Augustine<small>5 bars</small></a></li>
         <li><a href="/bars/fl/west-palm-beach/">West Palm Beach<small>5 bars</small></a></li>
-        <li><a href="/bars/fl/dania-beach/">Dania Beach<small>4 bars</small></a></li>
         <li><a href="/bars/fl/gainesville/">Gainesville<small>4 bars</small></a></li>
-        <li><a href="/bars/fl/sebastian/">Sebastian<small>4 bars</small></a></li>
+        <li><a href="/bars/fl/rockledge/">Rockledge<small>4 bars</small></a></li>
         <li><a href="/bars/fl/bradenton/">Bradenton<small>3 bars</small></a></li>
-        <li><a href="/bars/fl/cape-coral/">Cape Coral<small>3 bars</small></a></li>
         <li><a href="/bars/fl/cocoa/">Cocoa<small>3 bars</small></a></li>
         <li><a href="/bars/fl/coral-springs/">Coral Springs<small>3 bars</small></a></li>
         <li><a href="/bars/fl/daytona-beach/">Daytona Beach<small>3 bars</small></a></li>
+        <li><a href="/bars/fl/hollywood/">Hollywood<small>3 bars</small></a></li>
         <li><a href="/bars/fl/jensen-beach/">Jensen Beach<small>3 bars</small></a></li>
         <li><a href="/bars/fl/jupiter/">Jupiter<small>3 bars</small></a></li>
         <li><a href="/bars/fl/margate/">Margate<small>3 bars</small></a></li>
-        <li><a href="/bars/fl/merritt-island/">Merritt Island<small>3 bars</small></a></li>
+        <li><a href="/bars/fl/miami/">Miami<small>3 bars</small></a></li>
         <li><a href="/bars/fl/palm-bay/">Palm Bay<small>3 bars</small></a></li>
-        <li><a href="/bars/fl/vero-beach/">Vero Beach<small>3 bars</small></a></li>
         <li><a href="/bars/fl/brandon/">Brandon<small>2 bars</small></a></li>
-        <li><a href="/bars/fl/cocoa-beach/">Cocoa Beach<small>2 bars</small></a></li>
-        <li><a href="/bars/fl/davenport/">Davenport<small>2 bars</small></a></li>
+        <li><a href="/bars/fl/cape-coral/">Cape Coral<small>2 bars</small></a></li>
+        <li><a href="/bars/fl/dania-beach/">Dania Beach<small>2 bars</small></a></li>
         <li><a href="/bars/fl/deerfield-beach/">Deerfield Beach<small>2 bars</small></a></li>
-        <li><a href="/bars/fl/dunedin/">Dunedin<small>2 bars</small></a></li>
-        <li><a href="/bars/fl/fort-pierce/">Fort Pierce<small>2 bars</small></a></li>
         <li><a href="/bars/fl/jacksonville-beach/">Jacksonville Beach<small>2 bars</small></a></li>
         <li><a href="/bars/fl/lake-worth-beach/">Lake Worth Beach<small>2 bars</small></a></li>
         <li><a href="/bars/fl/lantana/">Lantana<small>2 bars</small></a></li>
-        <li><a href="/bars/fl/north-fort-myers/">North Fort Myers<small>2 bars</small></a></li>
-        <li><a href="/bars/fl/north-miami/">North Miami<small>2 bars</small></a></li>
+        <li><a href="/bars/fl/merritt-island/">Merritt Island<small>2 bars</small></a></li>
+        <li><a href="/bars/fl/miami-beach/">Miami Beach<small>2 bars</small></a></li>
         <li><a href="/bars/fl/north-palm-beach/">North Palm Beach<small>2 bars</small></a></li>
         <li><a href="/bars/fl/ormond-beach/">Ormond Beach<small>2 bars</small></a></li>
-        <li><a href="/bars/fl/oviedo/">Oviedo<small>2 bars</small></a></li>
         <li><a href="/bars/fl/punta-gorda/">Punta Gorda<small>2 bars</small></a></li>
-        <li><a href="/bars/fl/sanford/">Sanford<small>2 bars</small></a></li>
         <li><a href="/bars/fl/sarasota/">Sarasota<small>2 bars</small></a></li>
-        <li><a href="/bars/fl/winter-park/">Winter Park<small>2 bars</small></a></li>
+        <li><a href="/bars/fl/sebastian/">Sebastian<small>2 bars</small></a></li>
+        <li><a href="/bars/fl/vero-beach/">Vero Beach<small>2 bars</small></a></li>
         <li><a href="/bars/fl/boca-raton/">Boca Raton<small>1 bar</small></a></li>
         <li><a href="/bars/fl/casselberry/">Casselberry<small>1 bar</small></a></li>
-        <li><a href="/bars/fl/coral-gables/">Coral Gables<small>1 bar</small></a></li>
+        <li><a href="/bars/fl/cocoa-beach/">Cocoa Beach<small>1 bar</small></a></li>
         <li><a href="/bars/fl/cutler-bay/">Cutler Bay<small>1 bar</small></a></li>
-        <li><a href="/bars/fl/deland/">DeLand<small>1 bar</small></a></li>
+        <li><a href="/bars/fl/davenport/">Davenport<small>1 bar</small></a></li>
         <li><a href="/bars/fl/doral/">Doral<small>1 bar</small></a></li>
+        <li><a href="/bars/fl/dunedin/">Dunedin<small>1 bar</small></a></li>
         <li><a href="/bars/fl/edgewater/">Edgewater<small>1 bar</small></a></li>
-        <li><a href="/bars/fl/estero/">Estero<small>1 bar</small></a></li>
         <li><a href="/bars/fl/fort-myers-beach/">Fort Myers Beach<small>1 bar</small></a></li>
+        <li><a href="/bars/fl/fort-pierce/">Fort Pierce<small>1 bar</small></a></li>
         <li><a href="/bars/fl/greenacres/">Greenacres<small>1 bar</small></a></li>
         <li><a href="/bars/fl/gulfport/">Gulfport<small>1 bar</small></a></li>
-        <li><a href="/bars/fl/hallandale-beach/">Hallandale Beach<small>1 bar</small></a></li>
         <li><a href="/bars/fl/kenneth-city/">Kenneth City<small>1 bar</small></a></li>
         <li><a href="/bars/fl/key-west/">Key West<small>1 bar</small></a></li>
         <li><a href="/bars/fl/lakewood-ranch/">Lakewood Ranch<small>1 bar</small></a></li>
@@ -413,32 +495,31 @@ nav .btn.go svg{width:12px;height:12px}
         <li><a href="/bars/fl/lithia/">Lithia<small>1 bar</small></a></li>
         <li><a href="/bars/fl/maitland/">Maitland<small>1 bar</small></a></li>
         <li><a href="/bars/fl/marco-island/">Marco Island<small>1 bar</small></a></li>
-        <li><a href="/bars/fl/miramar/">Miramar<small>1 bar</small></a></li>
         <li><a href="/bars/fl/neptune-beach/">Neptune Beach<small>1 bar</small></a></li>
-        <li><a href="/bars/fl/north-miami-beach/">North Miami Beach<small>1 bar</small></a></li>
+        <li><a href="/bars/fl/north-miami/">North Miami<small>1 bar</small></a></li>
         <li><a href="/bars/fl/ocala/">Ocala<small>1 bar</small></a></li>
         <li><a href="/bars/fl/orange-city/">Orange City<small>1 bar</small></a></li>
         <li><a href="/bars/fl/orange-park/">Orange Park<small>1 bar</small></a></li>
+        <li><a href="/bars/fl/oviedo/">Oviedo<small>1 bar</small></a></li>
         <li><a href="/bars/fl/palm-beach-gardens/">Palm Beach Gardens<small>1 bar</small></a></li>
         <li><a href="/bars/fl/palm-city/">Palm City<small>1 bar</small></a></li>
         <li><a href="/bars/fl/palm-harbor/">Palm Harbor<small>1 bar</small></a></li>
         <li><a href="/bars/fl/pinellas-park/">Pinellas Park<small>1 bar</small></a></li>
         <li><a href="/bars/fl/plant-city/">Plant City<small>1 bar</small></a></li>
         <li><a href="/bars/fl/port-charlotte/">Port Charlotte<small>1 bar</small></a></li>
-        <li><a href="/bars/fl/riverview/">Riverview<small>1 bar</small></a></li>
         <li><a href="/bars/fl/royal-palm-beach/">Royal Palm Beach<small>1 bar</small></a></li>
+        <li><a href="/bars/fl/sanford/">Sanford<small>1 bar</small></a></li>
         <li><a href="/bars/fl/satellite-beach/">Satellite Beach<small>1 bar</small></a></li>
         <li><a href="/bars/fl/seminole/">Seminole<small>1 bar</small></a></li>
         <li><a href="/bars/fl/tallahassee/">Tallahassee<small>1 bar</small></a></li>
         <li><a href="/bars/fl/temple-terrace/">Temple Terrace<small>1 bar</small></a></li>
         <li><a href="/bars/fl/titusville/">Titusville<small>1 bar</small></a></li>
         <li><a href="/bars/fl/wellington/">Wellington<small>1 bar</small></a></li>
-        <li><a href="/bars/fl/wesley-chapel/">Wesley Chapel<small>1 bar</small></a></li>
         <li><a href="/bars/fl/west-melbourne/">West Melbourne<small>1 bar</small></a></li>
         <li><a href="/bars/fl/wilton-manors/">Wilton Manors<small>1 bar</small></a></li>
         <li><a href="/bars/fl/winter-haven/">Winter Haven<small>1 bar</small></a></li>
         <li><a href="/bars/fl/winter-springs/">Winter Springs<small>1 bar</small></a></li>
-        <li><a href="/bars/fl/">All of Florida<small>314 bars</small></a></li>
+        <li><a href="/bars/fl/">All of Florida<small>253 bars</small></a></li>
       </ul>
     </section>
 

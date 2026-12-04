@@ -33,4 +33,12 @@ Decisions needed before any collector is worth building:
    dropped. They are listed in `mapdata/excluded-venues.json`, which `scripts/build-data.mjs` honours, so the daily
    refresh does not bring them back. 15 venues removed, 80 held-back pages left. Still on the site: 17 hybrids that
    call themselves a kava bar and also sell vape, hookah or kratom.
-3. Open: menus for the remaining chains are manual (`manual_menus/`), by a reviewer, with the source named.
+   Correction, same day: The Berm Botanicals (Merritt Island) and Southeast Botanicals (Largo) are real kava sellers
+   (confirmed by the owner) and were put back, so 13 venues are excluded and 82 pages are held back.
+3. Next week: the owner's rule is that smoke shops and hookah bars are usually good to dump. Of the hybrids still on
+   the site, these eight fit it and are the candidates to add to `mapdata/excluded-venues.json`: Vaperior Smoke Shop &
+   Kava Bar (Davenport FL), Xpress Smoke Shop & Kava Bar (Wesley Chapel FL), Sun Flare Smoke and Kava Bar (Largo FL),
+   Johnny's Kava Bar & Hookah Lounge (St. Petersburg FL), Kayf Kava Bar and Hookah Lounge (North Miami Beach FL),
+   Aladdin Cafe Hookah & Kava Bar (Roseville CA), Exotic Smoke Shop Hookah Lounge and Kava Bar (Clearwater FL),
+   umKAVA X VAPERIOR SMOKESHOP (Lakeland FL). Vape-only and kratom hybrids stay unless told otherwise.
+4. Open: menus for the remaining chains are manual (`manual_menus/`), by a reviewer, with the source named.

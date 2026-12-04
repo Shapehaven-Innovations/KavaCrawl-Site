@@ -6,13 +6,18 @@ import assert from 'node:assert/strict'
 import { readFileSync, readdirSync } from 'node:fs'
 
 const dir = new URL('../.github/workflows/', import.meta.url)
-const workflows = readdirSync(dir).filter((f) => /\.ya?ml$/.test(f)).map((name) => {
-  const text = readFileSync(new URL(name, dir), 'utf8')
-  // Comment lines are documentation, not configuration.
-  const code = text.split('\n').filter((l) => !/^\s*#/.test(l)).join('\n')
-  const steps = code.split(/\n(?= {6}- )/).slice(1)
-  return { name, code, steps }
-})
+const workflows = readdirSync(dir)
+  .filter((f) => /\.ya?ml$/.test(f))
+  .map((name) => {
+    const text = readFileSync(new URL(name, dir), 'utf8')
+    // Comment lines are documentation, not configuration.
+    const code = text
+      .split('\n')
+      .filter((l) => !/^\s*#/.test(l))
+      .join('\n')
+    const steps = code.split(/\n(?= {6}- )/).slice(1)
+    return { name, code, steps }
+  })
 
 // Every secret a workflow may use. A secret that expires will one day break its job: before adding
 // one here, make sure it has no expiry (or something warns before it expires). Prefer no secret.
@@ -73,15 +78,22 @@ test('refresh-stats: failures cannot be swallowed and hangs end as step failures
   assert.match(commit, /--autostash/)
   assert.match(commit, /done\n\s+exit 1\s*$/)
   // A job timeout cancels the run and skips "if: failure()"; a step timeout does not.
-  const limits = [venues, step(/node scripts\/build-stats\.mjs/), step(/node --test/), commit]
-    .map((s) => Number(/timeout-minutes: (\d+)/.exec(s)?.[1]))
-  assert.ok(limits.every((n) => n > 0), `step timeouts: ${limits}`)
+  const limits = [venues, step(/node scripts\/build-stats\.mjs/), step(/node --test/), commit].map((s) =>
+    Number(/timeout-minutes: (\d+)/.exec(s)?.[1]),
+  )
+  assert.ok(
+    limits.every((n) => n > 0),
+    `step timeouts: ${limits}`,
+  )
   const job = Number(/^ {4}timeout-minutes: (\d+)/m.exec(code)[1])
   assert.ok(job >= limits.reduce((a, b) => a + b) + 5, `job timeout ${job} leaves no room after ${limits}`)
 })
 
 // A workflow that stops being scheduled raises no failure of its own, so the other one watches it.
-for (const [watcher, watched] of [['site-pipeline.yml', 'refresh-stats.yml'], ['refresh-stats.yml', 'site-pipeline.yml']]) {
+for (const [watcher, watched] of [
+  ['site-pipeline.yml', 'refresh-stats.yml'],
+  ['refresh-stats.yml', 'site-pipeline.yml'],
+]) {
   test(`${watcher} fails when ${watched} has stopped running on schedule`, () => {
     const { code, steps } = workflows.find((w) => w.name === watcher)
     assert.match(code, /^  actions: read$/m)

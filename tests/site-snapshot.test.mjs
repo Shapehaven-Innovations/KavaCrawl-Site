@@ -124,14 +124,20 @@ test('nearest returns 3 within 25 miles ordered by distance then place_id', () =
     pt('e', 28.3, -82), // ~20.7 mi
   ]
   const out = nearest(me, all, cfg)
-  assert.deepEqual(out.map((n) => n.place_id), ['b', 'c', 'd'])
+  assert.deepEqual(
+    out.map((n) => n.place_id),
+    ['b', 'c', 'd'],
+  )
   assert.ok(out.every((n) => typeof n.miles === 'number' && n.miles <= 25))
   assert.ok(out[0].miles <= out[2].miles)
 })
 
 test('nearest returns fewer when fewer exist and [] when none', () => {
   const me = pt('me', 28, -82)
-  assert.deepEqual(nearest(me, [me, pt('x', 28.1, -82), pt('far', 30, -82)], cfg).map((n) => n.place_id), ['x'])
+  assert.deepEqual(
+    nearest(me, [me, pt('x', 28.1, -82), pt('far', 30, -82)], cfg).map((n) => n.place_id),
+    ['x'],
+  )
   assert.deepEqual(nearest(me, [me, pt('far', 30, -82)], cfg), [])
   assert.deepEqual(nearest(me, [me], cfg), [])
 })
@@ -160,7 +166,13 @@ test('buildBars skips a curated id missing from D1 and reports it', () => {
     { place_id: 'ChIJGggggg777', reason: 'no-state-city' },
     { place_id: 'ChIJMissing999', reason: 'not-in-d1' },
   ])
-  assert.deepEqual(out.bars.map((b) => b.place_id).sort(), ['ChIJAaaaaa111', 'ChIJBbbbbb222', 'ChIJCccccc333', 'ChIJEeeeee555', 'ChIJHhhhhh888'])
+  assert.deepEqual(out.bars.map((b) => b.place_id).sort(), [
+    'ChIJAaaaaa111',
+    'ChIJBbbbbb222',
+    'ChIJCccccc333',
+    'ChIJEeeeee555',
+    'ChIJHhhhhh888',
+  ])
   assert.equal(barOf(out, 'ChIJFfffff666'), undefined, 'non-curated bars never appear')
 })
 
@@ -168,8 +180,30 @@ test('buildBars fills the Bar shape', () => {
   const out = build({ ChIJAaaaaa111: '/bars/fl/tampa/old-name/' })
   const a = barOf(out, 'ChIJAaaaaa111')
   assert.deepEqual(Object.keys(a).sort(), [
-    'city', 'compare', 'events', 'history', 'hours', 'index', 'lat', 'lng', 'menu', 'metro', 'name', 'neighbors',
-    'path', 'phone', 'place_id', 'qualifier', 'shell', 'slug', 'state', 'street', 'titleName', 'tz', 'website', 'zip',
+    'city',
+    'compare',
+    'events',
+    'history',
+    'hours',
+    'index',
+    'lat',
+    'lng',
+    'menu',
+    'metro',
+    'name',
+    'neighbors',
+    'path',
+    'phone',
+    'place_id',
+    'qualifier',
+    'shell',
+    'slug',
+    'state',
+    'street',
+    'titleName',
+    'tz',
+    'website',
+    'zip',
   ])
   assert.equal(a.path, '/bars/fl/tampa/old-name/')
   assert.equal(a.slug, 'old-name')
@@ -179,7 +213,10 @@ test('buildBars fills the Bar shape', () => {
   assert.equal(a.website, 'https://kavahaven.example')
   assert.equal(a.menu.items.length, 4)
   assert.deepEqual(a.menu.items[0], { name: 'Chips', category: 'food', price: 2, size_oz: null, shell_equiv: null })
-  assert.deepEqual(a.neighbors.map((n) => n.place_id), ['ChIJBbbbbb222', 'ChIJCccccc333', 'ChIJEeeeee555'])
+  assert.deepEqual(
+    a.neighbors.map((n) => n.place_id),
+    ['ChIJBbbbbb222', 'ChIJCccccc333', 'ChIJEeeeee555'],
+  )
   assert.deepEqual(Object.keys(a.neighbors[0]).sort(), ['events', 'indexTotal', 'miles', 'name', 'path', 'place_id', 'shell'])
   assert.equal(a.neighbors[0].path, '/bars/fl/tampa/kava-haven/', 'A kept its old path, so B takes the free base slug')
   assert.equal(a.neighbors[0].indexTotal, 70)
@@ -187,9 +224,18 @@ test('buildBars fills the Bar shape', () => {
   // A neighbour carries its own filtered, sorted event list (the same array the neighbour's page renders).
   assert.deepEqual(a.neighbors[0].events, [])
   assert.deepEqual(a.neighbors[1].events, barOf(out, 'ChIJCccccc333').events)
-  assert.deepEqual(a.neighbors[1].events.map((ev) => [ev.title, ev.day_of_week, ev.is_recurring]), [['Open Mic', 4, true], ['Karaoke Night', 5, true]])
+  assert.deepEqual(
+    a.neighbors[1].events.map((ev) => [ev.title, ev.day_of_week, ev.is_recurring]),
+    [
+      ['Open Mic', 4, true],
+      ['Karaoke Night', 5, true],
+    ],
+  )
   assert.ok(!a.neighbors[1].events.some((ev) => ev.title === 'Expired Pop-up'), 'long-expired one-offs are dropped for neighbours too')
-  assert.deepEqual(a.neighbors[2].events.map((ev) => ev.title), ['Trivia Night', 'Live Music'])
+  assert.deepEqual(
+    a.neighbors[2].events.map((ev) => ev.title),
+    ['Trivia Night', 'Live Music'],
+  )
 
   const b = barOf(out, 'ChIJBbbbbb222')
   assert.equal(b.website, null, 'non-http website dropped')
@@ -217,10 +263,19 @@ test('buildBars keeps a phoneless bar and sets phone null', () => {
   assert.equal(e.path, '/bars/fl/clearwater/no-phone-kava/')
   assert.equal(e.shell, null)
   assert.equal(e.compare, null)
-  assert.deepEqual(e.neighbors.map((n) => n.place_id), ['ChIJCccccc333', 'ChIJAaaaaa111', 'ChIJBbbbbb222'])
+  assert.deepEqual(
+    e.neighbors.map((n) => n.place_id),
+    ['ChIJCccccc333', 'ChIJAaaaaa111', 'ChIJBbbbbb222'],
+  )
   assert.deepEqual(barOf(out, 'ChIJAaaaaa111').phone, { e164: '+18135550100', display: '(813) 555-0100' })
   assert.ok(!out.skipped.some((s) => s.reason === 'no-phone'))
-  const unparsable = buildBars({ ...input, places: input.places.map((p) => (p.place_id === 'ChIJBbbbbb222' ? { ...p, phone: '555-01' } : p)) }, curated, {}, cfg, NOW)
+  const unparsable = buildBars(
+    { ...input, places: input.places.map((p) => (p.place_id === 'ChIJBbbbbb222' ? { ...p, phone: '555-01' } : p)) },
+    curated,
+    {},
+    cfg,
+    NOW,
+  )
   assert.equal(barOf(unparsable, 'ChIJBbbbbb222').phone, null)
 })
 
@@ -242,7 +297,13 @@ test('buildBars leaves compare null when the metro has fewer than 3 shells', () 
   const h = barOf(out, 'ChIJHhhhhh888')
   assert.equal(h.shell, 7)
   assert.equal(h.compare, null)
-  const fewer = buildBars({ ...input, latestPrices: input.latestPrices.filter((r) => r.place_id !== 'ChIJCccccc333') }, curated, {}, cfg, NOW)
+  const fewer = buildBars(
+    { ...input, latestPrices: input.latestPrices.filter((r) => r.place_id !== 'ChIJCccccc333') },
+    curated,
+    {},
+    cfg,
+    NOW,
+  )
   assert.equal(barOf(fewer, 'ChIJAaaaaa111').compare, null)
   assert.equal(barOf(fewer, 'ChIJCccccc333').shell, null)
   assert.equal(barOf(fewer, 'ChIJCccccc333').menu, null)
@@ -268,25 +329,65 @@ test('buildBars keeps running recurring events and drops long-expired one-offs a
   assert.deepEqual(titles, ['Trivia Night', 'Edge One-off', 'Undated One-off', 'Recent One-off'])
   const trivia = barOf(out, 'ChIJAaaaaa111').events[0]
   assert.deepEqual(trivia, {
-    title: 'Trivia Night', day_of_week: 1, start_time: '19:00', end_time: '21:00', is_recurring: true, start_date: null, end_date: null,
+    title: 'Trivia Night',
+    day_of_week: 1,
+    start_time: '19:00',
+    end_time: '21:00',
+    is_recurring: true,
+    start_date: null,
+    end_date: null,
   })
   assert.equal(barOf(out, 'ChIJAaaaaa111').events[1].is_recurring, false)
   assert.deepEqual(barOf(out, 'ChIJBbbbbb222').events, [])
   // The same rule applies to the lists neighbours carry: No Phone Kava's "Ended Series" (end_date 2026-01-31) is dropped.
-  assert.deepEqual(barOf(out, 'ChIJEeeeee555').events.map((e) => e.title), ['Trivia Night', 'Live Music'])
-  assert.deepEqual(barOf(out, 'ChIJAaaaaa111').neighbors[2].events.map((e) => e.title), ['Trivia Night', 'Live Music'])
+  assert.deepEqual(
+    barOf(out, 'ChIJEeeeee555').events.map((e) => e.title),
+    ['Trivia Night', 'Live Music'],
+  )
+  assert.deepEqual(
+    barOf(out, 'ChIJAaaaaa111').neighbors[2].events.map((e) => e.title),
+    ['Trivia Night', 'Live Music'],
+  )
   // A series that ends within the grace window is still listed, and one with a future end_date of course.
-  const soon = buildBars({ ...input, events: [...input.events, { place_id: 'ChIJBbbbbb222', title: 'Ending Soon', day_of_week: 3, start_time: '19:00', end_time: null, is_recurring: 1, start_date: '2026-01-01', end_date: '2026-10-25' }] }, curated, {}, cfg, NOW)
-  assert.deepEqual(barOf(soon, 'ChIJBbbbbb222').events.map((e) => e.title), ['Ending Soon'])
+  const soon = buildBars(
+    {
+      ...input,
+      events: [
+        ...input.events,
+        {
+          place_id: 'ChIJBbbbbb222',
+          title: 'Ending Soon',
+          day_of_week: 3,
+          start_time: '19:00',
+          end_time: null,
+          is_recurring: 1,
+          start_date: '2026-01-01',
+          end_date: '2026-10-25',
+        },
+      ],
+    },
+    curated,
+    {},
+    cfg,
+    NOW,
+  )
+  assert.deepEqual(
+    barOf(soon, 'ChIJBbbbbb222').events.map((e) => e.title),
+    ['Ending Soon'],
+  )
 })
 
 test('compare-venue prints api vs snapshot Index total and menu count without network', async () => {
   const { main, compareRows } = await import('../scripts/dev/compare-venue.mjs')
   const bar = { index: { total: 80.5 }, menu: { items: [1, 2, 3, 4] } }
   assert.deepEqual(compareRows({ score: { total: 80.5 }, prices: { items: [1, 2, 3, 4] } }, bar), [
-    ['Index total', 80.5, 80.5, true], ['Menu items', 4, 4, true],
+    ['Index total', 80.5, 80.5, true],
+    ['Menu items', 4, 4, true],
   ])
-  assert.deepEqual(compareRows(null, null), [['Index total', null, null, true], ['Menu items', 0, 0, true]])
+  assert.deepEqual(compareRows(null, null), [
+    ['Index total', null, null, true],
+    ['Menu items', 0, 0, true],
+  ])
   const seen = []
   const fetchFn = async (url) => {
     seen.push(url)
@@ -297,9 +398,20 @@ test('compare-venue prints api vs snapshot Index total and menu count without ne
   console.log = (s) => lines.push(String(s))
   let code
   try {
-    code = await main(['ChIJAaaaaa111', '--input', fileURLToPath(new URL('./fixtures/site/d1.json', import.meta.url)),
-      '--venues', fileURLToPath(new URL('./fixtures/site/venues.json', import.meta.url))], {}, fetchFn)
-  } finally { console.log = log }
+    code = await main(
+      [
+        'ChIJAaaaaa111',
+        '--input',
+        fileURLToPath(new URL('./fixtures/site/d1.json', import.meta.url)),
+        '--venues',
+        fileURLToPath(new URL('./fixtures/site/venues.json', import.meta.url)),
+      ],
+      {},
+      fetchFn,
+    )
+  } finally {
+    console.log = log
+  }
   assert.deepEqual(seen, ['https://api.kavacrawl.shapehaveninnovations.com/venues/ChIJAaaaaa111'])
   assert.equal(code, 1, 'menu count differs (3 vs 4)')
   assert.ok(lines.some((l) => /^Index total\s+80\.5\s+80\.5\s+yes$/.test(l)))

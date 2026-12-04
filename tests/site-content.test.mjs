@@ -13,7 +13,15 @@ const NOW = '2026-10-28'
 const { bars } = buildBars(fixture('gate-d1.json'), curatedIds(fixture('gate-venues.json')), {}, cfg, NOW)
 const by = (id) => bars.find((b) => b.place_id === id)
 const hours = [{ day: 1, open: '10:00', close: '22:00' }]
-const weekly = { title: 'Trivia', day_of_week: 1, start_time: '19:00', end_time: null, is_recurring: true, start_date: null, end_date: null }
+const weekly = {
+  title: 'Trivia',
+  day_of_week: 1,
+  start_time: '19:00',
+  end_time: null,
+  is_recurring: true,
+  start_date: null,
+  end_date: null,
+}
 
 test('gate fixture: one bar per way of passing, one with only a past one-off, one with nothing', () => {
   assert.equal(bars.length, 6)
@@ -25,9 +33,16 @@ test('gate fixture: one bar per way of passing, one with only a past one-off, on
   // The one-off on 2026-10-24 is still in bar.events (snapshot keeps a week of grace) but is over: no current content.
   const past = by('ChIJGatePast005')
   assert.equal(past.events.length, 1)
-  assert.deepEqual(contentOf(past, NOW), { ok: false, has: { hours: false, menu: false, events: false, shell: false }, missing: ['hours', 'menu', 'events', 'shell'] })
+  assert.deepEqual(contentOf(past, NOW), {
+    ok: false,
+    has: { hours: false, menu: false, events: false, shell: false },
+    missing: ['hours', 'menu', 'events', 'shell'],
+  })
   assert.equal(isThin(by('ChIJGateBare006'), NOW), true)
-  assert.deepEqual(bars.filter((b) => isThin(b, NOW)).map((b) => b.place_id), ['ChIJGateBare006', 'ChIJGatePast005'])
+  assert.deepEqual(
+    bars.filter((b) => isThin(b, NOW)).map((b) => b.place_id),
+    ['ChIJGateBare006', 'ChIJGatePast005'],
+  )
 })
 
 test('any one field alone passes the gate', () => {
@@ -39,8 +54,14 @@ test('any one field alone passes the gate', () => {
 })
 
 test('nothing, empty lists and malformed values fail the gate', () => {
-  for (const bar of [{}, null, undefined, { hours: [], menu: { items: [] }, events: [], shell: null },
-    { hours: null, menu: null, events: null, shell: NaN }, { hours: 'Mon 10-22', menu: { items: 'x' }, events: {}, shell: '5' }]) {
+  for (const bar of [
+    {},
+    null,
+    undefined,
+    { hours: [], menu: { items: [] }, events: [], shell: null },
+    { hours: null, menu: null, events: null, shell: NaN },
+    { hours: 'Mon 10-22', menu: { items: 'x' }, events: {}, shell: '5' },
+  ]) {
     const r = contentOf(bar, NOW)
     assert.equal(r.ok, false, JSON.stringify(bar))
     assert.deepEqual(r.missing, ['hours', 'menu', 'events', 'shell'])

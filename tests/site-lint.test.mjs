@@ -19,7 +19,10 @@ const lone = /[\uD800-\uDBFF](?![\uDC00-\uDFFF])|(?<![\uD800-\uDBFF])[\uDC00-\uD
 /** Renders bars (indexable unless their id is in noindexIds) and their hubs into [{ path, html }]. */
 function renderAll(bars, noindexIds = new Set()) {
   const admitted = new Set(bars.filter((b) => !noindexIds.has(b.place_id)).map((b) => b.place_id))
-  const pages = bars.map((b) => ({ path: b.path.slice(1) + 'index.html', html: renderBar(b, { ...ctx, indexable: admitted.has(b.place_id) }) }))
+  const pages = bars.map((b) => ({
+    path: b.path.slice(1) + 'index.html',
+    html: renderBar(b, { ...ctx, indexable: admitted.has(b.place_id) }),
+  }))
   for (const h of buildHubs(bars, admitted, ctx)) pages.push({ path: h.path.slice(1), html: h.html })
   return pages
 }
@@ -60,9 +63,16 @@ function stressPlaces() {
     ['Kavasutra Kava Bar', '1070 N Wickham Rd, Palm Bay, FL 32940, USA'],
   ]
   return rows.map(([name, formatted_address], i) => ({
-    place_id: `ChIJStress${String(i).padStart(3, '0')}`, name, formatted_address, lat: 27.9 + i / 100, lng: -82.4 - i / 100,
-    phone: i % 2 ? '(813) 555-0100' : null, website: null, business_status: 'OPERATIONAL',
-    hours_json: i % 3 ? '[{"open":{"day":1,"time":"1700"},"close":{"day":2,"time":"0200"}}]' : null, hidden: 0,
+    place_id: `ChIJStress${String(i).padStart(3, '0')}`,
+    name,
+    formatted_address,
+    lat: 27.9 + i / 100,
+    lng: -82.4 - i / 100,
+    phone: i % 2 ? '(813) 555-0100' : null,
+    website: null,
+    business_status: 'OPERATIONAL',
+    hours_json: i % 3 ? '[{"open":{"day":1,"time":"1700"},"close":{"day":2,"time":"0200"}}]' : null,
+    hidden: 0,
   }))
 }
 
@@ -70,10 +80,32 @@ test('stress set: long, emoji, quoted and chain names render within the limits w
   const places = stressPlaces()
   const input = {
     places,
-    scores: places.map((p) => ({ place_id: p.place_id, metro: 'West Palm Beach Metropolitan Area', state: 'FL', total: 70, components_json: '{}' })),
-    latestPrices: places.map((p) => ({ place_id: p.place_id, category: 'kava_shell', item_name: 'Shell', price_usd: 5 + (p.lat % 1), size_oz: null, shell_equiv: null })),
+    scores: places.map((p) => ({
+      place_id: p.place_id,
+      metro: 'West Palm Beach Metropolitan Area',
+      state: 'FL',
+      total: 70,
+      components_json: '{}',
+    })),
+    latestPrices: places.map((p) => ({
+      place_id: p.place_id,
+      category: 'kava_shell',
+      item_name: 'Shell',
+      price_usd: 5 + (p.lat % 1),
+      size_oz: null,
+      shell_equiv: null,
+    })),
     shellHistory: [],
-    events: places.map((p) => ({ place_id: p.place_id, title: 'Trivia', day_of_week: 1, start_time: '19:00', end_time: null, is_recurring: 1, start_date: null, end_date: null })),
+    events: places.map((p) => ({
+      place_id: p.place_id,
+      title: 'Trivia',
+      day_of_week: 1,
+      start_time: '19:00',
+      end_time: null,
+      is_recurring: 1,
+      start_date: null,
+      end_date: null,
+    })),
   }
   const { bars, skipped } = buildBars(input, new Set(places.map((p) => p.place_id)), {}, cfg, '2026-10-28')
   assert.equal(skipped.length, 0, JSON.stringify(skipped))
@@ -93,7 +125,11 @@ test('stress set: long, emoji, quoted and chain names render within the limits w
   // Melbourne: two bars share a street name, so those two get their ZIPs and the third its street; Nashville: streets;
   // Colorado Springs: the street that would leave too little name gives way to the ZIP for that member only;
   // Palm Bay: same street and ZIP, so house number + street.
-  const byCity = (n, c) => bars.filter((b) => b.name === n && b.city === c).map((b) => b.qualifier).sort()
+  const byCity = (n, c) =>
+    bars
+      .filter((b) => b.name === n && b.city === c)
+      .map((b) => b.qualifier)
+      .sort()
   assert.deepEqual(byCity('Kavasutra Kava Bar', 'Melbourne'), ['(32935)', '(32940)', '(Palm Bay Rd NE)'])
   assert.deepEqual(byCity('Kratom Kava Bar', 'Nashville'), ['(18th Ave S)', '(Russell St)'])
   assert.deepEqual(byCity('Kava Works', 'Colorado Springs'), ['(80903)', '(N Academy Blvd)'])

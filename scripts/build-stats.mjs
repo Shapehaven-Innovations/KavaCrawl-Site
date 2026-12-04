@@ -18,7 +18,8 @@ import { loadRules } from './lib/event-types.mjs'
 import { checkTotals, sameNumbers } from './lib/guard.mjs'
 import { queryD1 } from './lib/site/d1.mjs'
 
-export const SQL = 'SELECT place_id, title, day_of_week FROM venue_events WHERE place_id IN (SELECT place_id FROM places WHERE IFNULL(hidden, 0) = 0)'
+export const SQL =
+  'SELECT place_id, title, day_of_week FROM venue_events WHERE place_id IN (SELECT place_id FROM places WHERE IFNULL(hidden, 0) = 0)'
 
 const VENUE_OUT = 'mapdata/venue-stats.json'
 const EVENTS_OUT = 'mapdata/events-stats.json'
@@ -75,7 +76,10 @@ async function main() {
   for (const v of venues) {
     const st = typeof v?.st === 'string' ? v.st.trim() : ''
     const city = typeof v?.city === 'string' ? v.city.trim() : ''
-    if (!st || !city) { noLocation++; continue }
+    if (!st || !city) {
+      noLocation++
+      continue
+    }
     venueIndex.set(v.id, { st, city })
   }
 
@@ -113,7 +117,9 @@ async function main() {
 
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   main().then(
-    (code) => { process.exitCode = code },
+    (code) => {
+      process.exitCode = code
+    },
     (e) => {
       console.log(`refused: ${e.message}`)
       process.exitCode = 1

@@ -59,7 +59,10 @@ test('section order is hours, events, menu, compare, nearby', () => {
   const html = render()
   const at = ['id="hours"', 'id="events"', 'id="menu"', 'id="compare"', 'id="nearby"', 'class="cta-card"'].map((s) => html.indexOf(s))
   for (const i of at) assert.ok(i > 0)
-  assert.deepEqual([...at].sort((a, b) => a - b), at)
+  assert.deepEqual(
+    [...at].sort((a, b) => a - b),
+    at,
+  )
   assert.ok(html.indexOf('class="bar-head"') < at[0])
   assert.ok(!html.includes('id="known"'), 'no What we know panel on a full bar')
 })
@@ -132,7 +135,12 @@ test('barJsonLd parses as JSON, has telephone and BreadcrumbList, and no Event f
   assert.equal(bar.address.addressRegion, 'FL')
   assert.deepEqual(bar.geo, { '@type': 'GeoCoordinates', latitude: full.lat, longitude: full.lng })
   assert.ok(Array.isArray(bar.openingHoursSpecification) && bar.openingHoursSpecification.length)
-  assert.deepEqual(bar.openingHoursSpecification[0], { '@type': 'OpeningHoursSpecification', dayOfWeek: ['Monday'], opens: '17:00', closes: '02:00' })
+  assert.deepEqual(bar.openingHoursSpecification[0], {
+    '@type': 'OpeningHoursSpecification',
+    dayOfWeek: ['Monday'],
+    opens: '17:00',
+    closes: '02:00',
+  })
   assert.equal(bar.hasMenu['@type'], 'Menu')
   const item = bar.hasMenu.hasMenuItem[0]
   assert.equal(item['@type'], 'MenuItem')
@@ -140,13 +148,19 @@ test('barJsonLd parses as JSON, has telephone and BreadcrumbList, and no Event f
   assert.equal(item.offers.priceCurrency, 'USD')
 
   const crumbs = graph.find((n) => n['@type'] === 'BreadcrumbList')
-  assert.deepEqual(crumbs.itemListElement.map((i) => [i.position, i.name, i.item]), [
-    [1, 'Florida', `${cfg.SITE_URL}/bars/fl/`],
-    [2, 'Tampa', `${cfg.SITE_URL}/bars/fl/tampa/`],
-    [3, 'Kava Haven', cfg.SITE_URL + full.path],
-  ])
+  assert.deepEqual(
+    crumbs.itemListElement.map((i) => [i.position, i.name, i.item]),
+    [
+      [1, 'Florida', `${cfg.SITE_URL}/bars/fl/`],
+      [2, 'Tampa', `${cfg.SITE_URL}/bars/fl/tampa/`],
+      [3, 'Kava Haven', cfg.SITE_URL + full.path],
+    ],
+  )
 
-  const events = graph.filter((n) => n['@type'] === 'Event').map((e) => e.name).sort()
+  const events = graph
+    .filter((n) => n['@type'] === 'Event')
+    .map((e) => e.name)
+    .sort()
   assert.deepEqual(events, ['Edge One-off', 'Recent One-off'])
   const recent = graph.find((n) => n.name === 'Recent One-off')
   assert.equal(recent.startDate, '2026-10-24T20:00')
@@ -168,8 +182,17 @@ test('open-now pill is omitted when tz is null', () => {
 test('the page has no external script src and no tracking markers', () => {
   for (const html of [render(), render(thin, { indexable: false })]) {
     assert.doesNotMatch(html, /<script[^>]*\ssrc=/i)
-    for (const bad of [/cloudflareinsights/i, /gtag|googletagmanager|google-analytics/i, /document\.cookie/, /localStorage|sessionStorage|indexedDB/,
-      /\bfetch\(/, /XMLHttpRequest/, /sendBeacon/, /WebSocket/]) assert.doesNotMatch(html, bad)
+    for (const bad of [
+      /cloudflareinsights/i,
+      /gtag|googletagmanager|google-analytics/i,
+      /document\.cookie/,
+      /localStorage|sessionStorage|indexedDB/,
+      /\bfetch\(/,
+      /XMLHttpRequest/,
+      /sendBeacon/,
+      /WebSocket/,
+    ])
+      assert.doesNotMatch(html, bad)
     const scripts = [...html.matchAll(/<script\b([^>]*)>/g)].map((m) => m[1].trim())
     assert.deepEqual(scripts, ['type="application/ld+json"', 'type="application/json" id="bar-data"', 'type="module"'])
   }
@@ -217,7 +240,10 @@ test('openState handles overnight, week wrap, closed-today and 24 hours', () => 
   const always = [0, 1, 2, 3, 4, 5, 6].map((day) => ({ day, open: '00:00', close: '24:00' }))
   assert.deepEqual(C.openState(always, NY, ny('2026-10-28T03:00')), { open: true, allDay: true })
   // back-to-back periods chain: Mon 16-24 then Tue 00-02 closes at 2
-  const chained = [{ day: 1, open: '16:00', close: '24:00' }, { day: 2, open: '00:00', close: '02:00' }]
+  const chained = [
+    { day: 1, open: '16:00', close: '24:00' },
+    { day: 2, open: '00:00', close: '02:00' },
+  ]
   assert.deepEqual(C.openState(chained, NY, ny('2026-10-26T23:00')), { open: true, closes: '02:00' })
   assert.equal(C.openState(null, NY, ny('2026-10-26T22:00')), null)
   assert.equal(C.openState([], NY, ny('2026-10-26T22:00')), null)
@@ -227,7 +253,11 @@ test('pillText words the open and closed states', () => {
   assert.deepEqual(C.pillText({ open: true, closes: '23:00' }), { open: true, text: 'Open now', sep: 'closes 11 PM' })
   assert.deepEqual(C.pillText({ open: true, allDay: true }), { open: true, text: 'Open now', sep: 'open 24 hours' })
   assert.deepEqual(C.pillText({ open: false, opens: '17:00', opensDay: 1, today: 1 }), { open: false, text: 'Closed', sep: 'opens 5 PM' })
-  assert.deepEqual(C.pillText({ open: false, opens: '17:00', opensDay: 1, today: 2 }), { open: false, text: 'Closed', sep: 'opens Mon 5 PM' })
+  assert.deepEqual(C.pillText({ open: false, opens: '17:00', opensDay: 1, today: 2 }), {
+    open: false,
+    text: 'Closed',
+    sep: 'opens Mon 5 PM',
+  })
 })
 
 test('isPastOneOff hides one-offs after their end date only', () => {
@@ -239,7 +269,7 @@ test('isPastOneOff hides one-offs after their end date only', () => {
   assert.equal(C.isPastOneOff({ is_recurring: true, start_date: '2025-01-01', end_date: '2025-02-01' }, NY, ny('2026-10-28T12:00')), false)
 })
 
-test('tonightEvents picks today\'s recurring events and dated one-offs for today', () => {
+test("tonightEvents picks today's recurring events and dated one-offs for today", () => {
   const events = [
     { day: 1, start: '19:00', end: '21:00', is_recurring: true, start_date: null, end_date: null },
     { day: 1, start: '20:00', end: null, is_recurring: false, start_date: null, end_date: null },
@@ -255,18 +285,53 @@ test('tonightEvents picks today\'s recurring events and dated one-offs for today
 function fakeDom(html) {
   const make = (tag, attrs = {}) => {
     const el = {
-      tagName: tag, attrs: { ...attrs }, children: [], textContent: '', hidden: 'hidden' in attrs,
-      classList: { set: new Set((attrs.class ?? '').split(' ').filter(Boolean)), add(c) { this.set.add(c) }, contains(c) { return this.set.has(c) } },
-      get className() { return [...this.classList.set].join(' ') },
-      set className(v) { this.classList.set = new Set(v.split(' ').filter(Boolean)) },
-      getAttribute(k) { return this.attrs[k] ?? null },
-      append(...kids) { for (const k of kids) this.children.push(typeof k === 'string' ? { text: k } : k) },
-      replaceChildren(...kids) { this.children = []; this.append(...kids) },
-      querySelector(sel) { return this._q(sel)[0] ?? null },
-      querySelectorAll(sel) { return this._q(sel) },
-      _q(sel) { return all.filter((e) => e !== this && e._match(sel) && e._in(this)) },
-      _match(sel) { const m = /^(\w+)?(?:\.([\w-]+))?(?:\[([\w-]+)\])?$/.exec(sel); return (!m[1] || m[1] === this.tagName) && (!m[2] || this.classList.contains(m[2])) && (!m[3] || m[3] in this.attrs) },
-      _in(root) { for (let p = this.parent; p; p = p.parent) if (p === root) return true; return root === doc },
+      tagName: tag,
+      attrs: { ...attrs },
+      children: [],
+      textContent: '',
+      hidden: 'hidden' in attrs,
+      classList: {
+        set: new Set((attrs.class ?? '').split(' ').filter(Boolean)),
+        add(c) {
+          this.set.add(c)
+        },
+        contains(c) {
+          return this.set.has(c)
+        },
+      },
+      get className() {
+        return [...this.classList.set].join(' ')
+      },
+      set className(v) {
+        this.classList.set = new Set(v.split(' ').filter(Boolean))
+      },
+      getAttribute(k) {
+        return this.attrs[k] ?? null
+      },
+      append(...kids) {
+        for (const k of kids) this.children.push(typeof k === 'string' ? { text: k } : k)
+      },
+      replaceChildren(...kids) {
+        this.children = []
+        this.append(...kids)
+      },
+      querySelector(sel) {
+        return this._q(sel)[0] ?? null
+      },
+      querySelectorAll(sel) {
+        return this._q(sel)
+      },
+      _q(sel) {
+        return all.filter((e) => e !== this && e._match(sel) && e._in(this))
+      },
+      _match(sel) {
+        const m = /^(\w+)?(?:\.([\w-]+))?(?:\[([\w-]+)\])?$/.exec(sel)
+        return (!m[1] || m[1] === this.tagName) && (!m[2] || this.classList.contains(m[2])) && (!m[3] || m[3] in this.attrs)
+      },
+      _in(root) {
+        for (let p = this.parent; p; p = p.parent) if (p === root) return true
+        return root === doc
+      },
     }
     return el
   }
@@ -274,8 +339,14 @@ function fakeDom(html) {
   const doc = make('#doc')
   const stack = [doc]
   for (const m of html.matchAll(/<(\/?)(\w+)([^>]*)>|([^<]+)/g)) {
-    if (m[4] != null) { stack.at(-1).textContent += m[4]; continue }
-    if (m[1]) { stack.pop(); continue }
+    if (m[4] != null) {
+      stack.at(-1).textContent += m[4]
+      continue
+    }
+    if (m[1]) {
+      stack.pop()
+      continue
+    }
     const attrs = Object.fromEntries([...m[3].matchAll(/([\w-]+)(?:="([^"]*)")?/g)].map((a) => [a[1], a[2] ?? '']))
     const el = make(m[2], attrs)
     el.parent = stack.at(-1)
@@ -284,7 +355,10 @@ function fakeDom(html) {
     if (!/^(br|img|meta|link)$/.test(m[2]) && !m[3].endsWith('/')) stack.push(el)
   }
   doc.getElementById = (id) => all.find((e) => e.attrs.id === id) ?? null
-  doc.createElement = (tag) => { const e = make(tag); return e }
+  doc.createElement = (tag) => {
+    const e = make(tag)
+    return e
+  }
   return doc
 }
 
@@ -300,11 +374,17 @@ test('init sets the pill, marks today and the tonight chips, and hides past one-
   const texts = pill.children.map((c) => c.text ?? c.textContent)
   assert.ok(texts.includes('Open now') && texts.includes('closes 2 AM'), texts.join('|'))
   const rows = doc.getElementById('hours').querySelectorAll('li')
-  assert.deepEqual(rows.filter((r) => r.classList.contains('today')).map((r) => r.attrs['data-day']), ['1'])
+  assert.deepEqual(
+    rows.filter((r) => r.classList.contains('today')).map((r) => r.attrs['data-day']),
+    ['1'],
+  )
   const tonight = doc.getElementById('tonight')
   assert.equal(tonight.hidden, false)
   assert.equal(tonight.children.length, 1) // Trivia Night (recurring Monday)
-  const evRows = doc.getElementById('events').querySelectorAll('li').filter((li) => 'data-i' in li.attrs)
+  const evRows = doc
+    .getElementById('events')
+    .querySelectorAll('li')
+    .filter((li) => 'data-i' in li.attrs)
   const hidden = evRows.filter((li) => li.hidden).map((li) => li.querySelector('span.nm').textContent)
   assert.deepEqual(hidden.sort(), ['Edge One-off', 'Recent One-off'])
 })
@@ -372,7 +452,13 @@ test('barJsonLd omits telephone when phone is null', () => {
 // ---------- title and meta description rules (title.mjs; limits in lint.mjs) ----------
 
 const titleOf = (html) => /<title>([^<]*)<\/title>/.exec(html)[1]
-const unesc = (s) => s.replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&')
+const unesc = (s) =>
+  s
+    .replace(/&quot;/g, '"')
+    .replace(/&#39;/g, "'")
+    .replace(/&lt;/g, '<')
+    .replace(/&gt;/g, '>')
+    .replace(/&amp;/g, '&')
 const h1Of = (html) => unesc(/<h1>([^<]*)<\/h1>/.exec(html)[1])
 const kavaHavens = bars.filter((b) => b.name === 'Kava Haven')
 const loneSurrogate = /[\uD800-\uDBFF](?![\uDC00-\uDFFF])|(?<![\uD800-\uDBFF])[\uDC00-\uDFFF]/
@@ -428,11 +514,15 @@ test('a title of exactly 60 units is kept whole and 61 is shortened, measured on
 })
 
 test('a description of exactly 155 is kept and 156 loses the compare clause first, on the rendered page', () => {
-  const tail = ' is a kava bar at 100 Franklin St, Tampa, FL. See hours, events, menu prices and how its shell price compares in Tampa, plus nearby kava bars.'
+  const tail =
+    ' is a kava bar at 100 Franklin St, Tampa, FL. See hours, events, menu prices and how its shell price compares in Tampa, plus nearby kava bars.'
   const n155 = 'K'.repeat(155 - tail.length)
   assert.equal(unesc(descOf(render({ ...full, name: n155, qualifier: null }))), n155 + tail)
   const n156 = 'K'.repeat(156 - tail.length)
-  assert.equal(unesc(descOf(render({ ...full, name: n156, qualifier: null }))), `${n156} is a kava bar at 100 Franklin St, Tampa, FL. See hours, events and menu prices, plus nearby kava bars.`)
+  assert.equal(
+    unesc(descOf(render({ ...full, name: n156, qualifier: null }))),
+    `${n156} is a kava bar at 100 Franklin St, Tampa, FL. See hours, events and menu prices, plus nearby kava bars.`,
+  )
 })
 
 test('names with emoji, ampersands and quotes are entity-safe in the title and never cut inside a surrogate pair', () => {
@@ -465,7 +555,8 @@ test('a counter qualifier renders as "location n" after the name in the title on
   assert.match(unesc(descOf(shared)), /^Kava Haven Botanical Lounge is a kava bar/)
 })
 
-const primaries = (html) => [...withoutFooter(html).matchAll(/<a class="btn" href="([^"]+)"[^>]*>[\s\S]*?(\w+)<\/a>/g)].map((m) => [m[2], m[1]])
+const primaries = (html) =>
+  [...withoutFooter(html).matchAll(/<a class="btn" href="([^"]+)"[^>]*>[\s\S]*?(\w+)<\/a>/g)].map((m) => [m[2], m[1]])
 
 test('phoneless bar renders Directions as the primary button', () => {
   for (const bar of [phoneless, thinPhoneless, clearwater]) {
@@ -486,9 +577,14 @@ test('bar with phone still renders Call as the only primary button', () => {
 
 test('main column and side column wrappers keep the single-column DOM order', () => {
   for (const html of [render(), render(thin)]) {
-    const at = ['class="bar-head"', 'class="bar-main"', 'class="stack"', 'class="bar-side"', 'id="nearby"', 'class="cta-card'].map((s) => html.indexOf(s))
+    const at = ['class="bar-head"', 'class="bar-main"', 'class="stack"', 'class="bar-side"', 'id="nearby"', 'class="cta-card'].map((s) =>
+      html.indexOf(s),
+    )
     for (const i of at) assert.ok(i > 0)
-    assert.deepEqual([...at].sort((a, b) => a - b), at)
+    assert.deepEqual(
+      [...at].sort((a, b) => a - b),
+      at,
+    )
     assert.equal(html.split('<aside class="bar-side"').length, 2)
     assert.equal((html.match(/<aside\b/g) ?? []).length, (html.match(/<\/aside>/g) ?? []).length)
   }
@@ -510,9 +606,19 @@ import { MIN_EVENT_NIGHTS, GUIDES } from '../scripts/lib/site/render.mjs'
 
 const nightsOf = (html) => /<section class="panel" id="event-days"[\s\S]*?<\/section>/.exec(html)?.[0] ?? ''
 // Each day column reads "Thu 2 events" as text (a literal space after the day).
-const dayCounts = (html) => [...nightsOf(html).matchAll(/<li( class="(top|none)")?><b>(\w+)<\/b> <span class="n">(\d+)<small> (events?)<\/small><\/span>/g)]
-  .map((m) => [m[3], Number(m[4]), m[2] ?? '', m[5]])
-const weekly = (title, day, start = '19:00') => ({ title, day_of_week: day, start_time: start, end_time: null, is_recurring: true, start_date: null, end_date: null })
+const dayCounts = (html) =>
+  [...nightsOf(html).matchAll(/<li( class="(top|none)")?><b>(\w+)<\/b> <span class="n">(\d+)<small> (events?)<\/small><\/span>/g)].map(
+    (m) => [m[3], Number(m[4]), m[2] ?? '', m[5]],
+  )
+const weekly = (title, day, start = '19:00') => ({
+  title,
+  day_of_week: day,
+  start_time: start,
+  end_time: null,
+  is_recurring: true,
+  start_date: null,
+  end_date: null,
+})
 
 test('event nights panel tallies weekly events per weekday across this bar and its nearby bars', () => {
   const html = render()
@@ -522,32 +628,61 @@ test('event nights panel tallies weekly events per weekday across this bar and i
   // Mon first. Own recurring: Trivia (Mon); "Old Recurring" ended and is not in the snapshot. Nearby: Open Mic (Thu),
   // Karaoke (Fri), Trivia (Thu), Live Music (Sat); No Phone Kava's "Ended Series" (Tue) ended and is not there either.
   assert.deepEqual(dayCounts(html), [
-    ['Mon', 1, '', 'event'], ['Tue', 0, 'none', 'events'], ['Wed', 0, 'none', 'events'], ['Thu', 2, 'top', 'events'],
-    ['Fri', 1, '', 'event'], ['Sat', 1, '', 'event'], ['Sun', 0, 'none', 'events'],
+    ['Mon', 1, '', 'event'],
+    ['Tue', 0, 'none', 'events'],
+    ['Wed', 0, 'none', 'events'],
+    ['Thu', 2, 'top', 'events'],
+    ['Fri', 1, '', 'event'],
+    ['Sat', 1, '', 'event'],
+    ['Sun', 0, 'none', 'events'],
   ])
   assert.match(panel, /5 weekly events at this bar and 2 nearby bars/)
   assert.match(panel, /Thursday is the busiest night, with 2 weekly events\./)
-  assert.match(panel, /Counting 1 weekly event here and the ones at <a href="\/bars\/fl\/st-petersburg\/root-down-kava\/">Root Down Kava<\/a> and <a href="\/bars\/fl\/clearwater\/no-phone-kava\/">No Phone Kava<\/a>\./)
+  assert.match(
+    panel,
+    /Counting 1 weekly event here and the ones at <a href="\/bars\/fl\/st-petersburg\/root-down-kava\/">Root Down Kava<\/a> and <a href="\/bars\/fl\/clearwater\/no-phone-kava\/">No Phone Kava<\/a>\./,
+  )
   // Bars are scaled to the busiest night and hidden from assistive tech; the count text carries the data.
   assert.match(panel, /class="top"><b>Thu<\/b> [\s\S]*?<span class="track" aria-hidden="true"><span class="fill" style="height:100%">/)
   assert.match(panel, /<b>Mon<\/b> [\s\S]*?style="height:50%"/)
   assert.match(panel, /<ol class="days" aria-label="[^"]+">/)
   assert.doesNotMatch(panel, /One-off|Undated|Expired/, 'one-offs never count')
   assert.ok(!html.includes('Old Recurring') && !html.includes('Ended Series'), 'ended series are neither counted nor listed anywhere')
-  assert.ok(!render(clearwater).includes('Ended Series'), 'nor on the bar\'s own page')
+  assert.ok(!render(clearwater).includes('Ended Series'), "nor on the bar's own page")
   // The panel sits in the main column after the menu on a full page.
-  assert.ok(html.indexOf('id="menu"') < html.indexOf('id="event-days"') && html.indexOf('id="event-days"') < html.indexOf('class="bar-side"'))
+  assert.ok(
+    html.indexOf('id="menu"') < html.indexOf('id="event-days"') && html.indexOf('id="event-days"') < html.indexOf('class="bar-side"'),
+  )
 })
 
 test('nearby bars list their weekly events (weekday, title, start) with at most two per bar', () => {
   const html = render()
   const near = /<section class="panel near-panel" id="nearby"[\s\S]*?<\/section>/.exec(html)[0]
   // The list follows the link inside the same li, so the link's accessible name is just the bar name.
-  assert.match(near, /Root Down Kava<\/span>[\s\S]*?<\/a><ul class="near-ev" aria-label="Weekly events at Root Down Kava"><li><b>Thu<\/b> Open Mic<small> 8 PM<\/small><\/li><li><b>Fri<\/b> Karaoke Night<small> 9 PM<\/small><\/li><\/ul><\/li>/)
+  assert.match(
+    near,
+    /Root Down Kava<\/span>[\s\S]*?<\/a><ul class="near-ev" aria-label="Weekly events at Root Down Kava"><li><b>Thu<\/b> Open Mic<small> 8 PM<\/small><\/li><li><b>Fri<\/b> Karaoke Night<small> 9 PM<\/small><\/li><\/ul><\/li>/,
+  )
   assert.doesNotMatch(near, /<a [^>]*>[^<]*(<(?!\/a>)[^>]*>[^<]*)*<ul/, 'no list inside a link')
   assert.doesNotMatch(near, /Expired Pop-up|Ended Series/)
   assert.equal((near.match(/class="near-ev"/g) ?? []).length, 2, 'the Kava Haven neighbour has no events, so no list')
-  const busy = { ...full, neighbors: [{ ...full.neighbors[1], events: [1, 2, 3, 4].map((i) => ({ title: `Night ${i}`, day_of_week: i, start_time: '19:00', end_time: null, is_recurring: true, start_date: null, end_date: null })) }] }
+  const busy = {
+    ...full,
+    neighbors: [
+      {
+        ...full.neighbors[1],
+        events: [1, 2, 3, 4].map((i) => ({
+          title: `Night ${i}`,
+          day_of_week: i,
+          start_time: '19:00',
+          end_time: null,
+          is_recurring: true,
+          start_date: null,
+          end_date: null,
+        })),
+      },
+    ],
+  }
   const more = /<ul class="near-ev"[\s\S]*?<\/ul>/.exec(render(busy))[0]
   assert.equal((more.match(/<li><b>/g) ?? []).length, 2)
   assert.match(more, /<li class="more-ev">and 2 more weekly events<\/li>/)
@@ -561,9 +696,17 @@ test('event nights panel is omitted with too little data (no neighbours, fewer t
   assert.ok(!quietNeighbors.includes('id="event-days"'), 'own events only never make a panel')
   const twoTotal = render({ ...full, events: [], neighbors: [{ ...full.neighbors[1] }, { ...full.neighbors[2], events: [] }] })
   assert.ok(!twoTotal.includes('id="event-days"'), '2 weekly events in total is below the minimum')
-  const threeTotal = render({ ...full, events: [full.events.find((ev) => ev.title === 'Trivia Night')], neighbors: [{ ...full.neighbors[1] }, { ...full.neighbors[2], events: [] }] })
+  const threeTotal = render({
+    ...full,
+    events: [full.events.find((ev) => ev.title === 'Trivia Night')],
+    neighbors: [{ ...full.neighbors[1] }, { ...full.neighbors[2], events: [] }],
+  })
   assert.ok(threeTotal.includes('id="event-days"'), '3 weekly events with at least one nearby renders')
-  const oneOffsOnly = render({ ...full, events: [], neighbors: full.neighbors.map((n) => ({ ...n, events: n.events.map((ev) => ({ ...ev, is_recurring: false })) })) })
+  const oneOffsOnly = render({
+    ...full,
+    events: [],
+    neighbors: full.neighbors.map((n) => ({ ...n, events: n.events.map((ev) => ({ ...ev, is_recurring: false })) })),
+  })
   assert.ok(!oneOffsOnly.includes('id="event-days"'), 'one-offs do not count')
   // Thin page without nearby event data: no panel, the Read more panel takes its place in the main column.
   const thinQuiet = render({ ...thin, neighbors: thin.neighbors.map((n) => ({ ...n, events: [] })) })
@@ -575,56 +718,129 @@ test('event nights ties and a thin page with nearby events only are worded corre
   const tied = render({ ...full, events: [] })
   assert.match(nightsOf(tied), /4 weekly events at 2 nearby bars/)
   assert.match(nightsOf(tied), /Counting the weekly events at <a/)
-  const t = render({ ...full, events: [], neighbors: [{ ...full.neighbors[1], events: full.neighbors[1].events.filter((ev) => ev.title === 'Open Mic') }, full.neighbors[2]] })
+  const t = render({
+    ...full,
+    events: [],
+    neighbors: [{ ...full.neighbors[1], events: full.neighbors[1].events.filter((ev) => ev.title === 'Open Mic') }, full.neighbors[2]],
+  })
   assert.match(nightsOf(t), /Thursday is the busiest night, with 2 weekly events\./)
   // One event on each of three nights is not a "busiest night": a plain line, those three still highlighted.
-  const t2 = render({ ...full, events: [], neighbors: [full.neighbors[1], { ...full.neighbors[2], events: full.neighbors[2].events.filter((ev) => ev.title === 'Live Music') }] })
+  const t2 = render({
+    ...full,
+    events: [],
+    neighbors: [full.neighbors[1], { ...full.neighbors[2], events: full.neighbors[2].events.filter((ev) => ev.title === 'Live Music') }],
+  })
   assert.match(nightsOf(t2), /<p class="lead">Weekly events fall on Thursday, Friday and Saturday\.<\/p>/)
   assert.doesNotMatch(nightsOf(t2), /busiest|tie/)
-  assert.deepEqual(dayCounts(t2).filter((d) => d[2] === 'top').map((d) => d[0]), ['Thu', 'Fri', 'Sat'])
+  assert.deepEqual(
+    dayCounts(t2)
+      .filter((d) => d[2] === 'top')
+      .map((d) => d[0]),
+    ['Thu', 'Fri', 'Sat'],
+  )
   // A real tie between two nights with two events each keeps the tie wording.
-  const t3 = render({ ...full, events: [weekly('Trivia Night', 1), weekly('Open Mic', 1, '21:00')], neighbors: [{ ...full.neighbors[1], events: [weekly('Karaoke', 5), weekly('Bingo', 5, '21:00')] }] })
+  const t3 = render({
+    ...full,
+    events: [weekly('Trivia Night', 1), weekly('Open Mic', 1, '21:00')],
+    neighbors: [{ ...full.neighbors[1], events: [weekly('Karaoke', 5), weekly('Bingo', 5, '21:00')] }],
+  })
   assert.match(nightsOf(t3), /Monday and Friday tie for the busiest night, with 2 weekly events each\./)
 })
 
 test('event nights with four or more top nights, or events every night, use a plain line and no highlight', () => {
   // Max 1, five nights: no "busiest", no top class.
-  const five = render({ ...full, events: [weekly('Trivia Night', 1)], neighbors: [{ ...full.neighbors[1], events: [2, 3, 4, 5].map((d) => weekly(`Night ${d}`, d)) }] })
+  const five = render({
+    ...full,
+    events: [weekly('Trivia Night', 1)],
+    neighbors: [{ ...full.neighbors[1], events: [2, 3, 4, 5].map((d) => weekly(`Night ${d}`, d)) }],
+  })
   assert.match(nightsOf(five), /<p class="lead">Weekly events fall on Monday, Tuesday, Wednesday, Thursday and Friday\.<\/p>/)
   assert.ok(!nightsOf(five).includes('class="top"'))
   // Every night of the week, one each.
-  const seven = render({ ...full, events: [weekly('Trivia Night', 1)], neighbors: [{ ...full.neighbors[1], events: [0, 2, 3, 4, 5, 6].map((d) => weekly(`Night ${d}`, d)) }] })
+  const seven = render({
+    ...full,
+    events: [weekly('Trivia Night', 1)],
+    neighbors: [{ ...full.neighbors[1], events: [0, 2, 3, 4, 5, 6].map((d) => weekly(`Night ${d}`, d)) }],
+  })
   assert.match(nightsOf(seven), /<p class="lead">Weekly events fall on every night of the week\.<\/p>/)
   assert.ok(!nightsOf(seven).includes('class="top"'))
-  assert.deepEqual(dayCounts(seven).map((d) => [d[1], d[2]]), Array(7).fill([1, '']))
+  assert.deepEqual(
+    dayCounts(seven).map((d) => [d[1], d[2]]),
+    Array(7).fill([1, '']),
+  )
   // Every night with two each: still plain, and nothing highlighted since all seven share the top.
-  const sevenTwice = render({ ...full, events: [weekly('Trivia Night', 1), weekly('Open Mic', 1, '21:00')], neighbors: [{ ...full.neighbors[1], events: [0, 2, 3, 4, 5, 6].flatMap((d) => [weekly(`Night ${d}`, d), weekly(`Late ${d}`, d, '22:00')]) }] })
+  const sevenTwice = render({
+    ...full,
+    events: [weekly('Trivia Night', 1), weekly('Open Mic', 1, '21:00')],
+    neighbors: [
+      { ...full.neighbors[1], events: [0, 2, 3, 4, 5, 6].flatMap((d) => [weekly(`Night ${d}`, d), weekly(`Late ${d}`, d, '22:00')]) },
+    ],
+  })
   assert.match(nightsOf(sevenTwice), /every night of the week\./)
   assert.ok(!nightsOf(sevenTwice).includes('class="top"'))
   // Four nights with two each (and one with one): plain line naming the four, which are highlighted.
-  const fourTwice = render({ ...full, events: [weekly('Trivia Night', 1), weekly('Open Mic', 1, '21:00')], neighbors: [{ ...full.neighbors[1], events: [...[2, 3, 4].flatMap((d) => [weekly(`Night ${d}`, d), weekly(`Late ${d}`, d, '22:00')]), weekly('Solo', 6)] }] })
+  const fourTwice = render({
+    ...full,
+    events: [weekly('Trivia Night', 1), weekly('Open Mic', 1, '21:00')],
+    neighbors: [
+      {
+        ...full.neighbors[1],
+        events: [...[2, 3, 4].flatMap((d) => [weekly(`Night ${d}`, d), weekly(`Late ${d}`, d, '22:00')]), weekly('Solo', 6)],
+      },
+    ],
+  })
   assert.match(nightsOf(fourTwice), /<p class="lead">Weekly events fall on Monday, Tuesday, Wednesday and Thursday\.<\/p>/)
-  assert.deepEqual(dayCounts(fourTwice).filter((d) => d[2] === 'top').map((d) => d[0]), ['Mon', 'Tue', 'Wed', 'Thu'])
+  assert.deepEqual(
+    dayCounts(fourTwice)
+      .filter((d) => d[2] === 'top')
+      .map((d) => d[0]),
+    ['Mon', 'Tue', 'Wed', 'Thu'],
+  )
 })
 
 test('weekly events are deduped per place, title, weekday and start time, so the tally matches the nearby list', () => {
-  const twoSets = [weekly('Open Mic', 4, '18:00'), weekly('Open Mic', 4, '21:00'), weekly('Open Mic', 4, '21:00'), weekly('open mic ', 4, '18:00')]
+  const twoSets = [
+    weekly('Open Mic', 4, '18:00'),
+    weekly('Open Mic', 4, '21:00'),
+    weekly('Open Mic', 4, '21:00'),
+    weekly('open mic ', 4, '18:00'),
+  ]
   const html = render({ ...full, events: [weekly('Trivia Night', 1)], neighbors: [{ ...full.neighbors[1], events: twoSets }] })
-  assert.deepEqual(dayCounts(html).find((d) => d[0] === 'Thu'), ['Thu', 2, 'top', 'events'])
+  assert.deepEqual(
+    dayCounts(html).find((d) => d[0] === 'Thu'),
+    ['Thu', 2, 'top', 'events'],
+  )
   assert.match(nightsOf(html), /3 weekly events at this bar and 1 nearby bar/)
   const list = /<ul class="near-ev"[\s\S]*?<\/ul>/.exec(html)[0]
   assert.equal((list.match(/<li><b>/g) ?? []).length, 2)
   assert.doesNotMatch(list, /more-ev/)
   // The same title and time at two different places are two events.
-  const twoPlaces = render({ ...full, events: [weekly('Trivia Night', 1)], neighbors: [{ ...full.neighbors[1], events: [weekly('Open Mic', 4)] }, { ...full.neighbors[2], events: [weekly('Open Mic', 4)] }] })
-  assert.deepEqual(dayCounts(twoPlaces).find((d) => d[0] === 'Thu'), ['Thu', 2, 'top', 'events'])
+  const twoPlaces = render({
+    ...full,
+    events: [weekly('Trivia Night', 1)],
+    neighbors: [
+      { ...full.neighbors[1], events: [weekly('Open Mic', 4)] },
+      { ...full.neighbors[2], events: [weekly('Open Mic', 4)] },
+    ],
+  })
+  assert.deepEqual(
+    dayCounts(twoPlaces).find((d) => d[0] === 'Thu'),
+    ['Thu', 2, 'top', 'events'],
+  )
 })
 
 test('distance bars treat unknown miles as 0 and never show 0 as a full bar', () => {
   const widths = (html) => [...html.matchAll(/<span class="dist" aria-hidden="true"><span style="width:(\d+)%">/g)].map((m) => Number(m[1]))
   const zeros = render({ ...thin, neighbors: thin.neighbors.map((n) => ({ ...n, miles: 0 })) })
   assert.deepEqual(widths(zeros), [2, 2, 2])
-  const odd = render({ ...thin, neighbors: [{ ...thin.neighbors[0], miles: 'n/a' }, { ...thin.neighbors[1], miles: 0 }, { ...thin.neighbors[2], miles: 4 }] })
+  const odd = render({
+    ...thin,
+    neighbors: [
+      { ...thin.neighbors[0], miles: 'n/a' },
+      { ...thin.neighbors[1], miles: 0 },
+      { ...thin.neighbors[2], miles: 4 },
+    ],
+  })
   assert.deepEqual(widths(odd), [2, 2, 100])
   assert.deepEqual(widths(render(thin)), [6, 80, 100])
 })
@@ -633,13 +849,23 @@ test('hostile neighbour names and event titles are escaped in the nearby list, t
   const name = 'A&B <b>"x"</b> \'y\''
   const title = '<script>alert(1)</script> & "night"'
   const hostile = { ...full.neighbors[1], name, events: [weekly(title, 4), weekly(`${title} 2`, 5)] }
-  for (const bar of [{ ...full, neighbors: [hostile, full.neighbors[2]] }, { ...thin, neighbors: [hostile, full.neighbors[2]] }]) {
+  for (const bar of [
+    { ...full, neighbors: [hostile, full.neighbors[2]] },
+    { ...thin, neighbors: [hostile, full.neighbors[2]] },
+  ]) {
     const html = withoutFooter(render(bar))
     assert.ok(!html.includes('<script>alert'), 'raw script never appears')
     assert.ok(!html.includes('<b>"x"'), 'raw markup never appears')
     assert.ok(html.includes('aria-label="Weekly events at A&amp;B &lt;b&gt;&quot;x&quot;&lt;/b&gt; &#39;y&#39;"'))
     assert.ok(html.includes('<li><b>Thu</b> &lt;script&gt;alert(1)&lt;/script&gt; &amp; &quot;night&quot;<small> 7 PM</small></li>'))
-    assert.ok(html.includes('and the ones at <a href="/bars/fl/st-petersburg/root-down-kava/">A&amp;B &lt;b&gt;&quot;x&quot;&lt;/b&gt; &#39;y&#39;</a>') || html.includes('the weekly events at <a href="/bars/fl/st-petersburg/root-down-kava/">A&amp;B &lt;b&gt;&quot;x&quot;&lt;/b&gt; &#39;y&#39;</a>'))
+    assert.ok(
+      html.includes(
+        'and the ones at <a href="/bars/fl/st-petersburg/root-down-kava/">A&amp;B &lt;b&gt;&quot;x&quot;&lt;/b&gt; &#39;y&#39;</a>',
+      ) ||
+        html.includes(
+          'the weekly events at <a href="/bars/fl/st-petersburg/root-down-kava/">A&amp;B &lt;b&gt;&quot;x&quot;&lt;/b&gt; &#39;y&#39;</a>',
+        ),
+    )
     assert.ok(html.includes('<span class="nm">A&amp;B &lt;b&gt;&quot;x&quot;&lt;/b&gt; &#39;y&#39;</span>'))
     const scripts = [...html.matchAll(/<script\b([^>]*)>/g)].map((m) => m[1].trim())
     assert.deepEqual(scripts, ['type="application/ld+json"', 'type="application/json" id="bar-data"', 'type="module"'])
@@ -650,7 +876,11 @@ test('event nights output is byte-deterministic, prints no dates and keeps ids u
   for (const bar of [full, thin, clearwater]) {
     const a = render(bar)
     assert.equal(a, render(bar))
-    assert.equal(a, render({ ...bar, neighbors: [...bar.neighbors].map((n) => ({ ...n, events: [...n.events] })) }), 'copies of the data give the same bytes')
+    assert.equal(
+      a,
+      render({ ...bar, neighbors: [...bar.neighbors].map((n) => ({ ...n, events: [...n.events] })) }),
+      'copies of the data give the same bytes',
+    )
     const visible = stripScripts(a)
     assert.doesNotMatch(visible, /\d{4}-\d{2}-\d{2}/)
     assert.doesNotMatch(visible, /verified|last updated/i)
@@ -660,7 +890,13 @@ test('event nights output is byte-deterministic, prints no dates and keeps ids u
   }
   // Neighbour events never reach JSON-LD (only this bar's dated one-offs do) or the client data blob.
   const ld = ldOf(render())
-  assert.deepEqual(ld['@graph'].filter((n) => n['@type'] === 'Event').map((n) => n.name).sort(), ['Edge One-off', 'Recent One-off'])
+  assert.deepEqual(
+    ld['@graph']
+      .filter((n) => n['@type'] === 'Event')
+      .map((n) => n.name)
+      .sort(),
+    ['Edge One-off', 'Recent One-off'],
+  )
   const blob = JSON.parse(/<script type="application\/json" id="bar-data">([\s\S]*?)<\/script>/.exec(render())[1])
   assert.equal(blob.events.length, full.events.length)
 })
@@ -670,16 +906,33 @@ test('event nights output is byte-deterministic, prints no dates and keeps ids u
 test('thin page renders the checklist, distance bars, a full-width CTA band and the Read more panel', () => {
   const html = render(thin)
   const known = /<section class="panel" id="known"[\s\S]*?<\/section>/.exec(html)[0]
-  assert.deepEqual([...known.matchAll(/<span class="nm">([^<]+)<\/span><span class="st">([^<]+)<\/span>/g)].map((m) => [m[1], m[2]]), [
-    ['Hours', 'Not listed yet'], ['Events', 'Not listed yet'], ['Shell price', 'Not listed yet'], ['Menu', 'Not listed yet'], ['KavaCrawl Index', 'Not yet scored'],
-  ])
+  assert.deepEqual(
+    [...known.matchAll(/<span class="nm">([^<]+)<\/span><span class="st">([^<]+)<\/span>/g)].map((m) => [m[1], m[2]]),
+    [
+      ['Hours', 'Not listed yet'],
+      ['Events', 'Not listed yet'],
+      ['Shell price', 'Not listed yet'],
+      ['Menu', 'Not listed yet'],
+      ['KavaCrawl Index', 'Not yet scored'],
+    ],
+  )
   assert.match(known, /<ul class="check" aria-label="Details not listed yet">/)
   assert.match(known, /Call ahead, or check the bar/)
   // Distance bars scaled to the farthest neighbour (21 mi); the miles text stays.
   const near = /<section class="panel near-panel" id="nearby"[\s\S]*?<\/section>/.exec(html)[0]
   assert.match(near, /<ul class="near with-dist">/)
-  assert.deepEqual([...near.matchAll(/<span class="sub">([\d.]+) mi<\/span><span class="dist" aria-hidden="true"><span style="width:(\d+)%"><\/span><\/span>/g)].map((m) => [m[1], m[2]]),
-    [['1.3', '6'], ['16.7', '80'], ['21', '100']])
+  assert.deepEqual(
+    [
+      ...near.matchAll(
+        /<span class="sub">([\d.]+) mi<\/span><span class="dist" aria-hidden="true"><span style="width:(\d+)%"><\/span><\/span>/g,
+      ),
+    ].map((m) => [m[1], m[2]]),
+    [
+      ['1.3', '6'],
+      ['16.7', '80'],
+      ['21', '100'],
+    ],
+  )
   assert.ok(!render().includes('class="dist"'), 'full pages have no distance bars')
   // The CTA band comes after the side column and is the only CTA card.
   assert.equal((html.match(/class="cta-card/g) ?? []).length, 1)
@@ -690,11 +943,18 @@ test('thin page renders the checklist, distance bars, a full-width CTA band and 
   assert.ok(html.indexOf('id="event-days"') < html.indexOf('class="bar-side"'))
   assert.ok(html.indexOf('id="nearby"') < html.indexOf('id="read-more"'))
   const more = /<section class="panel" id="read-more"[\s\S]*?<\/section>/.exec(html)[0]
-  assert.deepEqual([...more.matchAll(/<a href="([^"]+)"><span class="nm">([^<]+)<\/span><span class="sub">([^<]+)<\/span>/g)].map((m) => [m[1], m[2], m[3]]), [
-    ['/guides/kava-bar-events-what-to-expect/', 'Kava bar events, by the numbers', 'Guide'],
-    ['/guides/kava-bars-by-state-and-city/', 'Kava bars by state and city', 'Guide'],
-    ['/bars/fl/tampa/', 'Kava bars in Tampa, FL', 'Florida'],
-  ])
+  assert.deepEqual(
+    [...more.matchAll(/<a href="([^"]+)"><span class="nm">([^<]+)<\/span><span class="sub">([^<]+)<\/span>/g)].map((m) => [
+      m[1],
+      m[2],
+      m[3],
+    ]),
+    [
+      ['/guides/kava-bar-events-what-to-expect/', 'Kava bar events, by the numbers', 'Guide'],
+      ['/guides/kava-bars-by-state-and-city/', 'Kava bars by state and city', 'Guide'],
+      ['/bars/fl/tampa/', 'Kava bars in Tampa, FL', 'Florida'],
+    ],
+  )
   assert.ok(!render().includes('id="read-more"'), 'full pages have no Read more panel')
   assert.ok(!html.includes('class="unavail"'))
 })

@@ -19,7 +19,10 @@ const STATE_ZIP = /^([A-Z]{2})(?:\s+(\d{5}(?:-\d{4})?))?$/
 /** "123 Sample St, Tampa, FL 33602, USA" -> parts. Null when the state or the city cannot be read. */
 export function addressParts(formatted) {
   if (typeof formatted !== 'string') return null
-  const parts = formatted.split(',').map((s) => s.trim()).filter(Boolean)
+  const parts = formatted
+    .split(',')
+    .map((s) => s.trim())
+    .filter(Boolean)
   if (parts.length && COUNTRY.test(parts[parts.length - 1])) parts.pop()
   if (parts.length < 2) return null
   const m = STATE_ZIP.exec(parts[parts.length - 1])
@@ -48,7 +51,11 @@ const isDay = (d) => Number.isInteger(d) && d >= 0 && d <= 6
 export function normalizeHours(hoursJson) {
   if (typeof hoursJson !== 'string' || !hoursJson.trim()) return null
   let data
-  try { data = JSON.parse(hoursJson) } catch { return null }
+  try {
+    data = JSON.parse(hoursJson)
+  } catch {
+    return null
+  }
   const periods = Array.isArray(data) ? data : data?.periods
   if (!Array.isArray(periods) || periods.length === 0) return null
 
@@ -76,25 +83,68 @@ const PACIFIC = 'America/Los_Angeles'
 
 // Dominant zone per state. Split states are refined by longitude below.
 const STATE_ZONE = {
-  CT: EASTERN, DE: EASTERN, DC: EASTERN, FL: EASTERN, GA: EASTERN, ME: EASTERN, MD: EASTERN, MA: EASTERN,
-  MI: EASTERN, NH: EASTERN, NJ: EASTERN, NY: EASTERN, NC: EASTERN, OH: EASTERN, PA: EASTERN, RI: EASTERN,
-  SC: EASTERN, VT: EASTERN, VA: EASTERN, WV: EASTERN, IN: EASTERN, KY: EASTERN, TN: EASTERN,
-  AL: CENTRAL, AR: CENTRAL, IL: CENTRAL, IA: CENTRAL, LA: CENTRAL, MN: CENTRAL, MS: CENTRAL, MO: CENTRAL,
-  OK: CENTRAL, WI: CENTRAL, TX: CENTRAL, KS: CENTRAL, NE: CENTRAL, ND: CENTRAL, SD: CENTRAL,
-  CO: MOUNTAIN, MT: MOUNTAIN, NM: MOUNTAIN, UT: MOUNTAIN, WY: MOUNTAIN, ID: MOUNTAIN,
+  CT: EASTERN,
+  DE: EASTERN,
+  DC: EASTERN,
+  FL: EASTERN,
+  GA: EASTERN,
+  ME: EASTERN,
+  MD: EASTERN,
+  MA: EASTERN,
+  MI: EASTERN,
+  NH: EASTERN,
+  NJ: EASTERN,
+  NY: EASTERN,
+  NC: EASTERN,
+  OH: EASTERN,
+  PA: EASTERN,
+  RI: EASTERN,
+  SC: EASTERN,
+  VT: EASTERN,
+  VA: EASTERN,
+  WV: EASTERN,
+  IN: EASTERN,
+  KY: EASTERN,
+  TN: EASTERN,
+  AL: CENTRAL,
+  AR: CENTRAL,
+  IL: CENTRAL,
+  IA: CENTRAL,
+  LA: CENTRAL,
+  MN: CENTRAL,
+  MS: CENTRAL,
+  MO: CENTRAL,
+  OK: CENTRAL,
+  WI: CENTRAL,
+  TX: CENTRAL,
+  KS: CENTRAL,
+  NE: CENTRAL,
+  ND: CENTRAL,
+  SD: CENTRAL,
+  CO: MOUNTAIN,
+  MT: MOUNTAIN,
+  NM: MOUNTAIN,
+  UT: MOUNTAIN,
+  WY: MOUNTAIN,
+  ID: MOUNTAIN,
   AZ: 'America/Phoenix',
-  CA: PACIFIC, NV: PACIFIC, OR: PACIFIC, WA: PACIFIC,
-  AK: 'America/Anchorage', HI: 'Pacific/Honolulu',
+  CA: PACIFIC,
+  NV: PACIFIC,
+  OR: PACIFIC,
+  WA: PACIFIC,
+  AK: 'America/Anchorage',
+  HI: 'Pacific/Honolulu',
 }
 
 // state -> [longitude west of which the zone is the other one, that zone]
 const LNG_SPLIT = {
-  FL: [-85.0, CENTRAL],   // Pensacola -87.2 Central, Tallahassee -84.3 Eastern
-  TN: [-85.45, CENTRAL],  // Cookeville -85.5 Central, Chattanooga -85.3 Eastern
-  KY: [-86.0, CENTRAL],   // Bowling Green -86.44 Central, Louisville -85.76 Eastern
+  FL: [-85.0, CENTRAL], // Pensacola -87.2 Central, Tallahassee -84.3 Eastern
+  TN: [-85.45, CENTRAL], // Cookeville -85.5 Central, Chattanooga -85.3 Eastern
+  KY: [-86.0, CENTRAL], // Bowling Green -86.44 Central, Louisville -85.76 Eastern
   MI: [-87.6, CENTRAL],
   TX: [-104.0, MOUNTAIN], // El Paso -106.4 Mountain
-  KS: [-101.6, MOUNTAIN], NE: [-101.0, MOUNTAIN],
+  KS: [-101.6, MOUNTAIN],
+  NE: [-101.0, MOUNTAIN],
   ND: [-101.0, MOUNTAIN], // Mandan -100.9 Central, Dickinson -102.8 Mountain
   SD: [-100.4, MOUNTAIN],
 }

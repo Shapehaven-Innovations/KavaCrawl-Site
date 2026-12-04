@@ -34,7 +34,10 @@ test('byWeekday starts on Sunday', () => {
 })
 
 test('byType follows rules.types order and keeps zero counts', () => {
-  assert.deepEqual(s.byType.map((t) => t.type), rules.types)
+  assert.deepEqual(
+    s.byType.map((t) => t.type),
+    rules.types,
+  )
   const by = Object.fromEntries(s.byType.map((t) => [t.type, t.events]))
   assert.deepEqual(by, {
     Games: 1,
@@ -77,7 +80,10 @@ test('byState ties break on state code', () => {
     rules,
     '2026-10-27',
   )
-  assert.deepEqual(r.byState.map((x) => x.st), ['FL', 'TX'])
+  assert.deepEqual(
+    r.byState.map((x) => x.st),
+    ['FL', 'TX'],
+  )
 })
 
 test('excluded counts listings, off-map and invalid weekdays separately', () => {

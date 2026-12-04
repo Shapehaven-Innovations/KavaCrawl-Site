@@ -27,9 +27,18 @@ function walk(dir, out = []) {
   }
   return out
 }
-const unesc = (s) => s.replace(/&quot;/g, '"').replace(/&#39;|&apos;/g, "'").replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&')
+const unesc = (s) =>
+  s
+    .replace(/&quot;/g, '"')
+    .replace(/&#39;|&apos;/g, "'")
+    .replace(/&lt;/g, '<')
+    .replace(/&gt;/g, '>')
+    .replace(/&amp;/g, '&')
 const locs = (xml) => [...xml.matchAll(/<loc>([\s\S]*?)<\/loc>/g)].map((m) => unesc(m[1].trim()))
-const attr = (tag, name) => { const m = new RegExp(`\\b${name}\\s*=\\s*("([^"]*)"|'([^']*)')`, 'i').exec(tag); return m ? unesc(m[2] ?? m[3]) : null }
+const attr = (tag, name) => {
+  const m = new RegExp(`\\b${name}\\s*=\\s*("([^"]*)"|'([^']*)')`, 'i').exec(tag)
+  return m ? unesc(m[2] ?? m[3]) : null
+}
 
 /** Returns { ok, errors, warnings }: ok is errors.length === 0; warnings are lint findings on retained (stale) pages. */
 export function validateSite(root) {
@@ -42,12 +51,18 @@ export function validateSite(root) {
   const pathToFile = (p) => p.replace(/^\//, '') + (p.endsWith('/') ? 'index.html' : '')
 
   // Pages kept from a previous run (their bar failed to render this run): findings on them are warnings.
-  const retained = new Set((isFile(RETAINED_FILES) ? readFileSync(join(root, RETAINED_FILES), 'utf8') : '')
-    .split('\n').map((s) => s.trim().replace(/^\//, '')).filter(Boolean))
+  const retained = new Set(
+    (isFile(RETAINED_FILES) ? readFileSync(join(root, RETAINED_FILES), 'utf8') : '')
+      .split('\n')
+      .map((s) => s.trim().replace(/^\//, ''))
+      .filter(Boolean),
+  )
 
   const noindex = new Set() // url paths ('/bars/.../') of pages with noindex
   const indexablePages = new Map() // url path -> file, for pages without noindex (must each be in a sitemap)
-  const files = walk(join(root, 'bars')).filter((f) => f.endsWith('.html')).sort()
+  const files = walk(join(root, 'bars'))
+    .filter((f) => f.endsWith('.html'))
+    .sort()
   const pages = []
   for (const f of files) {
     const r = rel(f)
@@ -58,12 +73,15 @@ export function validateSite(root) {
     const body = html.replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi, '').replace(/<style\b[^>]*>[\s\S]*?<\/style>/gi, '')
     const h1s = (body.match(/<h1[\s>]/gi) || []).length
     if (h1s !== 1) err(`expected exactly one h1, found ${h1s}`)
-    const isNoindex = [...html.matchAll(/<meta\b[^>]*>/gi)].some((m) => attr(m[0], 'name') === 'robots' && /noindex/i.test(attr(m[0], 'content') || ''))
+    const isNoindex = [...html.matchAll(/<meta\b[^>]*>/gi)].some(
+      (m) => attr(m[0], 'name') === 'robots' && /noindex/i.test(attr(m[0], 'content') || ''),
+    )
     const urlPath = '/' + r.replace(/index\.html$/, '')
     if (isNoindex) noindex.add(urlPath)
     else indexablePages.set(urlPath, r)
     // Content gate: a bar page (bars/{st}/{city}/{slug}/index.html) laid out as thin has no hours, events or menu.
-    if (!isNoindex && r.split('/').length === 5 && /<main class="bar thin[" ]/.test(body)) soft('indexable page is thin: no hours, events or menu (content gate)')
+    if (!isNoindex && r.split('/').length === 5 && /<main class="bar thin[" ]/.test(body))
+      soft('indexable page is thin: no hours, events or menu (content gate)')
     // Presence of the canonical is a lint rule (below); here it must also be this page's own URL.
     const canon = [...html.matchAll(/<link\b[^>]*>/gi)].map((m) => m[0]).find((t) => attr(t, 'rel') === 'canonical')
     if (canon && attr(canon, 'href') !== site + urlPath) err(`canonical ${attr(canon, 'href')} should be ${site + urlPath}`)
@@ -71,7 +89,11 @@ export function validateSite(root) {
       const src = attr(m[1], 'src')
       if (src && /^(https?:)?\/\//i.test(src)) err(`external script ${src}`)
       if (attr(m[1], 'type') === 'application/ld+json') {
-        try { JSON.parse(m[2]) } catch (x) { err(`invalid JSON-LD (${x.message})`) }
+        try {
+          JSON.parse(m[2])
+        } catch (x) {
+          err(`invalid JSON-LD (${x.message})`)
+        }
       }
     }
     for (const m of html.matchAll(/<a\b[^>]*>/gi)) {
@@ -98,13 +120,22 @@ export function validateSite(root) {
     const idx = readFileSync(join(root, 'sitemap.xml'), 'utf8')
     if (!/<sitemapindex\b/.test(idx)) errors.push('sitemap.xml: not a sitemapindex')
     for (const loc of locs(idx)) {
-      if (!loc.startsWith(site + '/')) { errors.push(`sitemap.xml: child ${loc} is not under ${site}/`); continue }
+      if (!loc.startsWith(site + '/')) {
+        errors.push(`sitemap.xml: child ${loc} is not under ${site}/`)
+        continue
+      }
       const child = loc.slice(site.length + 1)
-      if (!isFile(child)) { errors.push(`sitemap.xml: child sitemap ${child} does not exist`); continue }
+      if (!isFile(child)) {
+        errors.push(`sitemap.xml: child sitemap ${child} does not exist`)
+        continue
+      }
       const xml = readFileSync(join(root, child), 'utf8')
       if (!/<urlset\b/.test(xml)) errors.push(`${child}: not a urlset`)
       for (const u of locs(xml)) {
-        if (!u.startsWith(site + '/')) { errors.push(`${child}: url ${u} is not under ${site}/`); continue }
+        if (!u.startsWith(site + '/')) {
+          errors.push(`${child}: url ${u} is not under ${site}/`)
+          continue
+        }
         const p = u.slice(site.length)
         if (!p.startsWith('/bars/')) continue // home, guides: live outside bars/
         listed.add(p)
@@ -128,6 +159,9 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
   if (warnings.length > MAX_PRINT) console.log(`... ${warnings.length - MAX_PRINT} more warnings`)
   for (const m of errors.slice(0, MAX_PRINT)) console.log(m)
   if (errors.length > MAX_PRINT) console.log(`... ${errors.length - MAX_PRINT} more`)
-  if (!ok) { console.log(`site invalid: ${errors.length} error(s)`); process.exit(1) }
+  if (!ok) {
+    console.log(`site invalid: ${errors.length} error(s)`)
+    process.exit(1)
+  }
   console.log('site ok')
 }

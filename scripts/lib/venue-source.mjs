@@ -38,7 +38,9 @@ export function checkVenueList(doc, { now = new Date(), prevCount = 0 } = {}) {
   if (!Number.isFinite(made)) throw new Error('venue list: missing or unreadable generated_at')
   const age = (now - made) / DAY
   if (age > MAX_AGE_DAYS) {
-    throw new Error(`venue list is ${age.toFixed(1)} days old (limit ${MAX_AGE_DAYS}); check the "Publish venue list" workflow in the KavaCrawl repository`)
+    throw new Error(
+      `venue list is ${age.toFixed(1)} days old (limit ${MAX_AGE_DAYS}); check the "Publish venue list" workflow in the KavaCrawl repository`,
+    )
   }
   if (age < -1) throw new Error('venue list: generated_at is in the future')
   return checkRows(doc.venues, prevCount)
@@ -47,8 +49,11 @@ export function checkVenueList(doc, { now = new Date(), prevCount = 0 } = {}) {
 // source: an https URL of the published list, or a local menu_pipeline/venues.json (a bare array).
 export async function loadVenueList(source, { prevCount = 0, now, fetchFn, sleep } = {}) {
   if (!/^https:\/\//.test(source)) return checkRows(JSON.parse(await readFile(source, 'utf8')), prevCount)
-  const { res, body } = await fetchRetry(source, { headers: { 'User-Agent': 'KavaCrawl-build/1.0' } },
-    { fetchFn, sleep, read: (r) => (r.ok ? r.json() : null) })
+  const { res, body } = await fetchRetry(
+    source,
+    { headers: { 'User-Agent': 'KavaCrawl-build/1.0' } },
+    { fetchFn, sleep, read: (r) => (r.ok ? r.json() : null) },
+  )
   if (!res.ok) throw new Error(`venue list fetch failed: HTTP ${res.status}`)
   return checkVenueList(body, { now, prevCount })
 }

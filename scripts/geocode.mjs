@@ -18,8 +18,10 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms))
 const round = (x) => Math.round(x * 1e5) / 1e5
 
 export function miles(a, b) {
-  const R = 3958.8, rad = Math.PI / 180
-  const dLat = (b[0] - a[0]) * rad, dLng = (b[1] - a[1]) * rad
+  const R = 3958.8,
+    rad = Math.PI / 180
+  const dLat = (b[0] - a[0]) * rad,
+    dLng = (b[1] - a[1]) * rad
   const h = Math.sin(dLat / 2) ** 2 + Math.cos(a[0] * rad) * Math.cos(b[0] * rad) * Math.sin(dLng / 2) ** 2
   return 2 * R * Math.asin(Math.sqrt(h))
 }
@@ -30,7 +32,10 @@ export function parseAddress(formatted) {
   const m = /^(.*),\s*([^,]+),\s*([A-Z]{2})\s+(\d{5})(?:-\d{4})?$/.exec(s)
   if (!m) return null
   // Some street lines lead with a landmark ("Fountain Plaza ..., 245 Sebastian Blvd"); keep the numbered part.
-  const parts = m[1].split(',').map((x) => x.trim()).filter(Boolean)
+  const parts = m[1]
+    .split(',')
+    .map((x) => x.trim())
+    .filter(Boolean)
   const i = parts.findLastIndex((x) => /^\d/.test(x))
   const street = (i >= 0 ? parts.slice(i) : parts).join(', ')
   const [city, st, zip] = [m[2].trim(), m[3], m[4]]
@@ -38,23 +43,83 @@ export function parseAddress(formatted) {
 }
 
 // Unit designators ("#310", "ste. B6", "Suite 4") confuse Nominatim; the building is what matters.
-const STATE_NAMES = { AL: 'Alabama', AK: 'Alaska', AZ: 'Arizona', AR: 'Arkansas', CA: 'California', CO: 'Colorado', CT: 'Connecticut', DE: 'Delaware', DC: 'District of Columbia', FL: 'Florida', GA: 'Georgia', HI: 'Hawaii', ID: 'Idaho', IL: 'Illinois', IN: 'Indiana', IA: 'Iowa', KS: 'Kansas', KY: 'Kentucky', LA: 'Louisiana', ME: 'Maine', MD: 'Maryland', MA: 'Massachusetts', MI: 'Michigan', MN: 'Minnesota', MS: 'Mississippi', MO: 'Missouri', MT: 'Montana', NE: 'Nebraska', NV: 'Nevada', NH: 'New Hampshire', NJ: 'New Jersey', NM: 'New Mexico', NY: 'New York', NC: 'North Carolina', ND: 'North Dakota', OH: 'Ohio', OK: 'Oklahoma', OR: 'Oregon', PA: 'Pennsylvania', RI: 'Rhode Island', SC: 'South Carolina', SD: 'South Dakota', TN: 'Tennessee', TX: 'Texas', UT: 'Utah', VT: 'Vermont', VA: 'Virginia', WA: 'Washington', WV: 'West Virginia', WI: 'Wisconsin', WY: 'Wyoming' }
+const STATE_NAMES = {
+  AL: 'Alabama',
+  AK: 'Alaska',
+  AZ: 'Arizona',
+  AR: 'Arkansas',
+  CA: 'California',
+  CO: 'Colorado',
+  CT: 'Connecticut',
+  DE: 'Delaware',
+  DC: 'District of Columbia',
+  FL: 'Florida',
+  GA: 'Georgia',
+  HI: 'Hawaii',
+  ID: 'Idaho',
+  IL: 'Illinois',
+  IN: 'Indiana',
+  IA: 'Iowa',
+  KS: 'Kansas',
+  KY: 'Kentucky',
+  LA: 'Louisiana',
+  ME: 'Maine',
+  MD: 'Maryland',
+  MA: 'Massachusetts',
+  MI: 'Michigan',
+  MN: 'Minnesota',
+  MS: 'Mississippi',
+  MO: 'Missouri',
+  MT: 'Montana',
+  NE: 'Nebraska',
+  NV: 'Nevada',
+  NH: 'New Hampshire',
+  NJ: 'New Jersey',
+  NM: 'New Mexico',
+  NY: 'New York',
+  NC: 'North Carolina',
+  ND: 'North Dakota',
+  OH: 'Ohio',
+  OK: 'Oklahoma',
+  OR: 'Oregon',
+  PA: 'Pennsylvania',
+  RI: 'Rhode Island',
+  SC: 'South Carolina',
+  SD: 'South Dakota',
+  TN: 'Tennessee',
+  TX: 'Texas',
+  UT: 'Utah',
+  VT: 'Vermont',
+  VA: 'Virginia',
+  WA: 'Washington',
+  WV: 'West Virginia',
+  WI: 'Wisconsin',
+  WY: 'Wyoming',
+}
 const stateName = (st) => STATE_NAMES[st] || st
 const noUnit = (street) => street.replace(/\s*(?:,\s*)?(?:#|\b(?:ste|suite|unit|bldg|building|apt)\b\.?)\s*[\w-]+.*$/i, '').trim() || street
 
-function csvField(s) { return /[",\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s }
+function csvField(s) {
+  return /[",\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s
+}
 
 function parseCsvLine(line) {
-  const out = []; let cur = '', q = false
+  const out = []
+  let cur = '',
+    q = false
   for (let i = 0; i < line.length; i++) {
     const ch = line[i]
     if (q) {
-      if (ch === '"' && line[i + 1] === '"') { cur += '"'; i++ }
-      else if (ch === '"') q = false
+      if (ch === '"' && line[i + 1] === '"') {
+        cur += '"'
+        i++
+      } else if (ch === '"') q = false
       else cur += ch
     } else if (ch === '"') q = true
-    else if (ch === ',') { out.push(cur); cur = '' }
-    else cur += ch
+    else if (ch === ',') {
+      out.push(cur)
+      cur = ''
+    } else cur += ch
   }
   out.push(cur)
   return out
@@ -62,11 +127,20 @@ function parseCsvLine(line) {
 
 // Accepts a candidate only if it is in the address's state and near its ZIP centroid.
 function check(e, cand, zipC, log) {
-  if (cand.st && cand.st !== e.st) { log.push(`${e.id} ${cand.src}: state ${cand.st} != ${e.st} (${e.addr})`); return false }
-  if (!cand.st) { log.push(`${e.id} ${cand.src}: no state in result (${e.addr})`); return false }
+  if (cand.st && cand.st !== e.st) {
+    log.push(`${e.id} ${cand.src}: state ${cand.st} != ${e.st} (${e.addr})`)
+    return false
+  }
+  if (!cand.st) {
+    log.push(`${e.id} ${cand.src}: no state in result (${e.addr})`)
+    return false
+  }
   if (zipC) {
     const d = miles([cand.lat, cand.lng], zipC)
-    if (d > MAX_MI) { log.push(`${e.id} ${cand.src}: ${d.toFixed(1)} mi from ZIP ${e.zip} centroid (${e.addr})`); return false }
+    if (d > MAX_MI) {
+      log.push(`${e.id} ${cand.src}: ${d.toFixed(1)} mi from ZIP ${e.zip} centroid (${e.addr})`)
+      return false
+    }
   }
   return true
 }
@@ -108,14 +182,29 @@ async function nominatim(params) {
   const wait = lastNominatim + 1100 - Date.now()
   if (wait > 0) await sleep(wait)
   lastNominatim = Date.now()
-  const q = new URLSearchParams({ ...params, country: 'United States', countrycodes: 'us', format: 'jsonv2', addressdetails: '1', limit: '1' })
+  const q = new URLSearchParams({
+    ...params,
+    country: 'United States',
+    countrycodes: 'us',
+    format: 'jsonv2',
+    addressdetails: '1',
+    limit: '1',
+  })
   try {
     const res = await fetch(`${NOMINATIM}?${q}`, { headers: { 'User-Agent': UA }, signal: AbortSignal.timeout(30000) })
-    if (!res.ok) { console.log('nominatim HTTP', res.status); return { failed: true } }
+    if (!res.ok) {
+      console.log('nominatim HTTP', res.status)
+      return { failed: true }
+    }
     const j = await res.json()
     if (!j[0]) return null
     const iso = j[0].address?.['ISO3166-2-lvl4'] || ''
-    return { lat: Number(j[0].lat), lng: Number(j[0].lon), st: iso.startsWith('US-') ? iso.slice(3) : null, type: j[0].addresstype || j[0].type || null }
+    return {
+      lat: Number(j[0].lat),
+      lng: Number(j[0].lon),
+      st: iso.startsWith('US-') ? iso.slice(3) : null,
+      type: j[0].addresstype || j[0].type || null,
+    }
   } catch (err) {
     console.log('nominatim failed:', err.message)
     return { failed: true }
@@ -128,7 +217,11 @@ async function nominatim(params) {
 export async function geocodeAll(entries, zipOf, cachePath, { pause = sleep } = {}) {
   const provisional = new Map()
   let cache = {}
-  try { cache = JSON.parse(await readFile(cachePath, 'utf8')) } catch { /* first run */ }
+  try {
+    cache = JSON.parse(await readFile(cachePath, 'utf8'))
+  } catch {
+    /* first run */
+  }
   const todo = entries.filter((e) => cache[e.id]?.addr !== e.addr)
   const rejected = []
   const stats = { cached: entries.length - todo.length, census: 0, nominatim: 0, zip: 0, none: 0, calls: 0 }
@@ -155,8 +248,14 @@ export async function geocodeAll(entries, zipOf, cachePath, { pause = sleep } = 
       for (const t of tries) {
         stats.calls++
         const n = await nominatim(t)
-        if (n?.failed) { failed = true; continue }
-        if (n && check(e, { ...n, src: 'nominatim' }, zipC, rejected)) { hit = n; break }
+        if (n?.failed) {
+          failed = true
+          continue
+        }
+        if (n && check(e, { ...n, src: 'nominatim' }, zipC, rejected)) {
+          hit = n
+          break
+        }
       }
       if (hit) {
         cache[e.id] = { lat: round(hit.lat), lng: round(hit.lng), src: 'nominatim', match: hit.type, addr: e.addr }
@@ -170,7 +269,11 @@ export async function geocodeAll(entries, zipOf, cachePath, { pause = sleep } = 
         stats[zipC ? 'zip' : 'none']++
       }
     }
-    const sorted = Object.fromEntries(Object.keys(cache).sort().map((k) => [k, cache[k]]))
+    const sorted = Object.fromEntries(
+      Object.keys(cache)
+        .sort()
+        .map((k) => [k, cache[k]]),
+    )
     await writeFile(cachePath, JSON.stringify(sorted, null, 1) + '\n')
   }
   if (rejected.length) console.log('rejected geocodes:\n  ' + rejected.join('\n  '))

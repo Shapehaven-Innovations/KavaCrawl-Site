@@ -14,8 +14,11 @@ export async function checkToken(env, { now = new Date(), fetchFn, sleep } = {})
   let status, body
   // Account-owned tokens and user tokens are verified on different endpoints.
   for (const url of [`${API}/accounts/${account}/tokens/verify`, `${API}/user/tokens/verify`]) {
-    const r = await fetchRetry(url, { headers: { Authorization: `Bearer ${token}` } },
-      { fetchFn, sleep, read: (res) => (res.ok ? res.json() : null) })
+    const r = await fetchRetry(
+      url,
+      { headers: { Authorization: `Bearer ${token}` } },
+      { fetchFn, sleep, read: (res) => (res.ok ? res.json() : null) },
+    )
     status = r.res.status
     body = r.body
     if (r.res.ok && body?.result) break

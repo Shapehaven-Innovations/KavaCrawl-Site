@@ -6,11 +6,14 @@ const MAX_URLS = 50000
 const HEAD = '<?xml version="1.0" encoding="UTF-8"?>\n'
 const NS = 'http://www.sitemaps.org/schemas/sitemap/0.9'
 const cmp = (a, b) => (a < b ? -1 : a > b ? 1 : 0)
-const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&apos;')
+const esc = (s) =>
+  String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&apos;')
 
 function urlset(entries) {
   const sorted = [...entries].sort((a, b) => cmp(a.loc, b.loc))
-  const rows = sorted.map((e) => `  <url>\n    <loc>${esc(e.loc)}</loc>\n${e.lastmod ? `    <lastmod>${esc(e.lastmod)}</lastmod>\n` : ''}  </url>\n`)
+  const rows = sorted.map(
+    (e) => `  <url>\n    <loc>${esc(e.loc)}</loc>\n${e.lastmod ? `    <lastmod>${esc(e.lastmod)}</lastmod>\n` : ''}  </url>\n`,
+  )
   return `${HEAD}<urlset xmlns="${NS}">\n${rows.join('')}</urlset>\n`
 }
 

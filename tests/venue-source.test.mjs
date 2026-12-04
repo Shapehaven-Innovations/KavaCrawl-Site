@@ -9,7 +9,12 @@ import { planVenuesWrite } from '../scripts/lib/venues-file.mjs'
 const NOW = new Date('2026-11-27T12:00:00Z')
 const daysAgo = (n) => new Date(NOW - n * 86400000).toISOString()
 const venue = (i) => ({ place_id: `p${i}`, name: `Bar ${i}`, city: 'Tampa', formatted_address: `${i} Main St, Tampa, FL 33602, USA` })
-const list = (n, over = {}) => ({ schema_version: 1, generated_at: daysAgo(0), venues: Array.from({ length: n }, (_, i) => venue(i)), ...over })
+const list = (n, over = {}) => ({
+  schema_version: 1,
+  generated_at: daysAgo(0),
+  venues: Array.from({ length: n }, (_, i) => venue(i)),
+  ...over,
+})
 const opts = { now: NOW, prevCount: 100 }
 const sleep = async () => {}
 

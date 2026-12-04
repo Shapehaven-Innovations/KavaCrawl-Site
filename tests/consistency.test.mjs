@@ -49,11 +49,7 @@ test('venue state count matches distinct non-empty st', () => {
 })
 
 test('venue city count matches distinct (city, st) pairs', () => {
-  const pairs = new Set(
-    venues
-      .filter((v) => trimmed(v.st) && trimmed(v.city))
-      .map((v) => `${trimmed(v.city)}|${trimmed(v.st)}`),
-  )
+  const pairs = new Set(venues.filter((v) => trimmed(v.st) && trimmed(v.city)).map((v) => `${trimmed(v.city)}|${trimmed(v.st)}`))
   assert.equal(venueStats.totals.cities, pairs.size)
 })
 

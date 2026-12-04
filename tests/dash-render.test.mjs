@@ -39,8 +39,15 @@ test('pct gives one-decimal percentages and a dash for a zero total', () => {
 
 test('TYPE_COLORS holds the nine spec colours and no Other', () => {
   assert.deepEqual(R.TYPE_COLORS, {
-    Games: '#6ece8d', Specials: '#e9d56b', Trivia: '#3fb6b2', 'Open mic': '#5f8fe8', Music: '#b58be0',
-    Karaoke: '#e0709a', Community: '#a8cf5a', 'Movie night': '#f2ece0', Art: '#d9a066',
+    Games: '#6ece8d',
+    Specials: '#e9d56b',
+    Trivia: '#3fb6b2',
+    'Open mic': '#5f8fe8',
+    Music: '#b58be0',
+    Karaoke: '#e0709a',
+    Community: '#a8cf5a',
+    'Movie night': '#f2ece0',
+    Art: '#d9a066',
   })
 })
 
@@ -61,7 +68,16 @@ const calls = {
   chipsHtml: (a) => R.chipsHtml(a),
   donutSvg: (a) => R.donutSvg(a, '3', BAD),
   legendHtml: (a) => R.legendHtml(a),
-  heatHtml: (a) => R.heatHtml(a && a.map((x) => ({ label: x.label, color: x.color, values: [1, 0, 2, 0, 0, 0, 0] })), ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat']),
+  heatHtml: (a) =>
+    R.heatHtml(a && a.map((x) => ({ label: x.label, color: x.color, values: [1, 0, 2, 0, 0, 0, 0] })), [
+      'Sun',
+      'Mon',
+      'Tue',
+      'Wed',
+      'Thu',
+      'Fri',
+      'Sat',
+    ]),
   lollipopSvg: (a) => R.lollipopSvg(a),
   topCitiesHtml: (a) => R.topCitiesHtml(a?.length ? [city] : [], 'FL', 'Florida'),
   citySizesHtml: (a) => R.citySizesHtml(a?.length ? [{ label: BAD, cities: 3 }] : [], 3, 4, 0, 0),
@@ -85,10 +101,23 @@ for (const [name, fn] of Object.entries(calls)) {
 
 test('barsHtml never prints NaN or Infinity', () => {
   clean(R.barsHtml([{ label: 'A', value: Number.NaN }]))
-  clean(R.barsHtml([{ label: 'A', value: Infinity }, { label: 'B', value: 2 }], { decimals: 1 }))
+  clean(
+    R.barsHtml(
+      [
+        { label: 'A', value: Infinity },
+        { label: 'B', value: 2 },
+      ],
+      { decimals: 1 },
+    ),
+  )
   clean(R.columnsHtml([{ label: 'A', value: Number.NaN }]))
   clean(R.columnsHtml([{ label: 'A', value: 0 }]))
-  clean(R.shareHtml([{ label: 'A', value: Number.NaN, color: '#fff' }, { label: 'B', value: 1, color: '#000' }]))
+  clean(
+    R.shareHtml([
+      { label: 'A', value: Number.NaN, color: '#fff' },
+      { label: 'B', value: 1, color: '#000' },
+    ]),
+  )
 })
 
 test('barsHtml uses the gold track and decimals when asked', () => {
@@ -98,13 +127,23 @@ test('barsHtml uses the gold track and decimals when asked', () => {
 })
 
 test('columnsHtml marks the tallest column top', () => {
-  const html = R.columnsHtml([{ label: 'a', value: 1 }, { label: 'b', value: 3 }])
+  const html = R.columnsHtml([
+    { label: 'a', value: 1 },
+    { label: 'b', value: 3 },
+  ])
   assert.equal((html.match(/class="col top"/g) || []).length, 1)
   assert.match(html, /class="col top"><b>3<\/b>/)
 })
 
 test('donutSvg draws one path per non-zero slice', () => {
-  const html = R.donutSvg([{ label: 'a', value: 1, color: '#6ece8d' }, { label: 'b', value: 1, color: '#e9d56b' }], '2', 'weekly events')
+  const html = R.donutSvg(
+    [
+      { label: 'a', value: 1, color: '#6ece8d' },
+      { label: 'b', value: 1, color: '#e9d56b' },
+    ],
+    '2',
+    'weekly events',
+  )
   assert.equal((html.match(/<path/g) || []).length, 2)
   assert.match(html, /weekly events/)
   clean(R.donutSvg([{ label: 'a', value: 5, color: '#6ece8d' }], '5', 'x'))
@@ -117,14 +156,24 @@ test('colours that are not plain colour values are replaced', () => {
 })
 
 test('heatHtml renders a dot for zero cells and a total per row', () => {
-  const html = R.heatHtml([{ label: 'Games', color: '#6ece8d', values: [0, 2, 3, 0, 0, 0, 1] }], ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'])
+  const html = R.heatHtml(
+    [{ label: 'Games', color: '#6ece8d', values: [0, 2, 3, 0, 0, 0, 1] }],
+    ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'],
+  )
   assert.match(html, />·</)
   assert.match(html, /class="tot">6</)
   assert.match(html, /<span>Sun<\/span>/)
 })
 
 test('topCitiesHtml colours the lead state mint and others gold', () => {
-  const html = R.topCitiesHtml([{ city: 'Tampa', st: 'FL', venues: 10 }, { city: 'Austin', st: 'TX', venues: 5 }], 'FL', 'Florida')
+  const html = R.topCitiesHtml(
+    [
+      { city: 'Tampa', st: 'FL', venues: 10 },
+      { city: 'Austin', st: 'TX', venues: 5 },
+    ],
+    'FL',
+    'Florida',
+  )
   assert.match(html, /Tampa, FL/)
   assert.match(html, /--c:#6ece8d/)
   assert.match(html, /--c:#e9d56b/)
@@ -134,8 +183,11 @@ test('topCitiesHtml colours the lead state mint and others gold', () => {
 
 test('citySizesHtml prints counts, shares and a computed takeaway', () => {
   const sizes = [
-    { label: '1 venue', cities: 79 }, { label: '2 venues', cities: 32 }, { label: '3 to 4 venues', cities: 12 },
-    { label: '5 to 9 venues', cities: 14 }, { label: '10+ venues', cities: 5 },
+    { label: '1 venue', cities: 79 },
+    { label: '2 venues', cities: 32 },
+    { label: '3 to 4 venues', cities: 12 },
+    { label: '5 to 9 venues', cities: 14 },
+    { label: '10+ venues', cities: 5 },
   ]
   const html = R.citySizesHtml(sizes, 142, 322, 54, 5)
   assert.match(html, /55\.6%/)
@@ -146,8 +198,10 @@ test('citySizesHtml prints counts, shares and a computed takeaway', () => {
 
 test('concentrationHtml shows the lead share, grouped legend and slice labels', () => {
   const byState = [
-    { st: 'FL', name: 'Florida', venues: 216 }, { st: 'CA', name: 'California', venues: 37 },
-    { st: 'NC', name: 'North Carolina', venues: 17 }, { st: 'TX', name: 'Texas', venues: 52 },
+    { st: 'FL', name: 'Florida', venues: 216 },
+    { st: 'CA', name: 'California', venues: 37 },
+    { st: 'NC', name: 'North Carolina', venues: 17 },
+    { st: 'TX', name: 'Texas', venues: 52 },
   ]
   const html = clean(R.concentrationHtml(byState, 322))
   assert.match(html, /67\.1%/)
@@ -161,7 +215,10 @@ test('concentrationHtml shows the lead share, grouped legend and slice labels', 
 })
 
 test('concentrationHtml slice tooltip uses singular for a one-venue state', () => {
-  const byState = [{ st: 'FL', name: 'Florida', venues: 299 }, { st: 'MD', name: 'Maryland', venues: 1 }]
+  const byState = [
+    { st: 'FL', name: 'Florida', venues: 299 },
+    { st: 'MD', name: 'Maryland', venues: 1 },
+  ]
   const html = clean(R.concentrationHtml(byState, 300))
   assert.match(html, /Maryland: 1 venue \(0\.3%\)/)
   assert.ok(!html.includes('1 venues'))

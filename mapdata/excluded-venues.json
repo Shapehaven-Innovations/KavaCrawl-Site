@@ -1,0 +1,110 @@
+{
+ "note": "Venues build-data.mjs leaves out of mapdata/venues.json. Edit by hand; the daily refresh keeps them out.",
+ "venues": [
+  {
+   "id": "ChIJL0wqhgxpAIkRvZGxisX6y8g",
+   "name": "NAAR Hookah Cafe and Smoke Shop",
+   "city": "Myrtle Beach",
+   "st": "SC",
+   "reason": "not a kava business"
+  },
+  {
+   "id": "ChIJoWCS6hPjwogRPxBwMSYbMis",
+   "name": "Southeast Botanicals",
+   "city": "Largo",
+   "st": "FL",
+   "reason": "not a kava business"
+  },
+  {
+   "id": "ChIJxXUhX12p4IgRb6W3mFCUFZQ",
+   "name": "The Berm Botanicals",
+   "city": "Merritt Island",
+   "st": "FL",
+   "reason": "not a kava business"
+  },
+  {
+   "id": "ChIJ4wTamkNp3ogRAmJ_8kXLqss",
+   "name": "Sebastian Riverfront Vape and Taphouse",
+   "city": "Sebastian",
+   "st": "FL",
+   "reason": "not a kava business"
+  },
+  {
+   "id": "ChIJGSgpBOVp3ogROyjdQXmiEwY",
+   "name": "Greenzone x smoke shop",
+   "city": "Sebastian",
+   "st": "FL",
+   "reason": "not a kava business"
+  },
+  {
+   "id": "ChIJE8SJpB_p3ogRt6mr0AGSJP8",
+   "name": "Mr. Smoke Port St Lucie",
+   "city": "Port St. Lucie",
+   "st": "FL",
+   "reason": "not a kava business"
+  },
+  {
+   "id": "ChIJz-W5A27p3ogR0xPC6LQ-sa4",
+   "name": "Peace Avenue Smokeshop",
+   "city": "Port St. Lucie",
+   "st": "FL",
+   "reason": "not a kava business"
+  },
+  {
+   "id": "ChIJ66Crs-S0RIYR6xll8X_7vC4",
+   "name": "The Herb Bar",
+   "city": "Austin",
+   "st": "TX",
+   "reason": "not a kava business"
+  },
+  {
+   "id": "ChIJZ8_cRuGhVogR4vGbUCQr6jA",
+   "name": "Taboo Lounge & Hookah Bar",
+   "city": "Charlotte",
+   "st": "NC",
+   "reason": "not a kava business"
+  },
+  {
+   "id": "ChIJg0Sm5hAP3IAR2evUpFhcqq0",
+   "name": "Kratom Kava Bar",
+   "city": "Solana Beach",
+   "st": "CA",
+   "reason": "repeat of a same-name bar; one location kept"
+  },
+  {
+   "id": "ChIJw2ESEf9z3IARur_1efBEJb0",
+   "name": "Kratom Kava Bar",
+   "city": "Carlsbad",
+   "st": "CA",
+   "reason": "repeat of a same-name bar; one location kept"
+  },
+  {
+   "id": "ChIJQz6VfwQn3YAR-M0iMUsddI4",
+   "name": "Kratom Kava Bar",
+   "city": "Costa Mesa",
+   "st": "CA",
+   "reason": "repeat of a same-name bar; one location kept"
+  },
+  {
+   "id": "ChIJp32iCX_h2ogRDJ9hIME3yt4",
+   "name": "Nectar Lab Kava Bar",
+   "city": "Naples",
+   "st": "FL",
+   "reason": "repeat of a same-name bar; one location kept"
+  },
+  {
+   "id": "ChIJZ6ZAP7UV24gRs-bg029BQ1Q",
+   "name": "Nectar Lab Kava Bar",
+   "city": "Fort Myers",
+   "st": "FL",
+   "reason": "repeat of a same-name bar; one location kept"
+  },
+  {
+   "id": "ChIJYbE8dQpPE4cRaaPYtn0Vx_w",
+   "name": "Kava Works",
+   "city": "Colorado Springs",
+   "st": "CO",
+   "reason": "repeat of a same-name bar; one location kept"
+  }
+ ]
+}

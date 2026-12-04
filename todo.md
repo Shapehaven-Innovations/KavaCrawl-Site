@@ -28,7 +28,9 @@ Decisions needed before any collector is worth building:
 1. Hours for the 85 with no website can only come from Google Places (the source D1 already uses), refreshed for these
    place ids; that costs API quota, so confirm it is wanted. Menus for them have no automated source: they would be
    manual (`manual_menus/`), by a reviewer, with the source named.
-2. Whether the 26 non-kava-sounding businesses should be on the site at all. Dropping them from `mapdata/venues.json`
-   removes them from the sitemap and the counts; keeping them leaves them thin and noindex indefinitely.
-3. Whether the repeated-name chains should share one reviewed menu per business (the pipeline already has a
-   `shared_menu` field for this).
+2. Decided 4 Dec 2026: the 9 clearly non-kava businesses (smoke shops, hookah lounges, botanicals) and the extra
+   locations of repeated names (Kratom Kava Bar kept 1 of 4, Nectar Lab Kava Bar 1 of 3, Kava Works 1 of 2) are
+   dropped. They are listed in `mapdata/excluded-venues.json`, which `scripts/build-data.mjs` honours, so the daily
+   refresh does not bring them back. 15 venues removed, 80 held-back pages left. Still on the site: 17 hybrids that
+   call themselves a kava bar and also sell vape, hookah or kratom.
+3. Open: menus for the remaining chains are manual (`manual_menus/`), by a reviewer, with the source named.

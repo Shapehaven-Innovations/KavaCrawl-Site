@@ -1,6 +1,6 @@
 # Commits that git blame should skip: format-only changes with no behaviour change.
 # Use locally with:  git config blame.ignoreRevsFile .git-blame-ignore-revs   (GitHub's blame view reads this file
 # automatically). Only full 40-character SHAs are valid lines; everything else must stay a comment.
-#
-# TODO after the prettier-gate PR is merged: add the SHA of its "format hand-written sources with Prettier" commit
-# below, on its own line, uncommented. The SHA does not exist until the merge, so it is not written here in advance.
+
+# Format the hand-written sources with Prettier (PR #7)
+0fe1f971193c9a9b4dc862d379910c123bc2c318

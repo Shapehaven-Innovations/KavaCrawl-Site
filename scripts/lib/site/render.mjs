@@ -4,6 +4,7 @@
 // escapeHtml; JSON in script elements goes through scriptJson ("<" as <).
 import { readFileSync } from 'node:fs'
 import { barJsonLd, scriptJson, STATE_NAMES, crumbPaths } from './jsonld.mjs'
+import { barTitle, describe } from './title.mjs'
 import { DAYS, fmtTime } from '../../../assets/bar-client.mjs'
 
 const CSS = readFileSync(new URL('../../../assets/bar.css', import.meta.url), 'utf8').trim()
@@ -370,19 +371,6 @@ function ctaCard(bar, appStoreUrl, { band = false } = {}) {
   </section>`
 }
 
-function describe(bar, has) {
-  const where = [bar.street, bar.city].filter(Boolean).join(', ')
-  const parts = []
-  if (has.hours) parts.push('hours')
-  if (has.events) parts.push('events')
-  if (has.menu) parts.push('menu prices')
-  if (bar.compare && bar.metro) parts.push(`how its shell price compares in ${bar.metro}`)
-  const list = parts.length > 1 ? `${parts.slice(0, -1).join(', ')} and ${parts[parts.length - 1]}` : parts[0]
-  const fallback = bar.phone?.e164 ? 'Call, get directions and see nearby kava bars.' : 'Get directions and see nearby kava bars.'
-  const tail = list ? `See ${list}, plus nearby kava bars.` : fallback
-  return `${bar.name} is a kava bar at ${where}, ${bar.state}. ${tail}`
-}
-
 /**
  * The shared document: head (title, description, robots, canonical, icons, social tags, inline CSS, JSON-LD),
  * the brand nav, `bodyHtml` (a complete <main>), the footer fragment, then optional `ctx.afterFooter`.
@@ -439,7 +427,8 @@ export function renderBar(bar, ctx) {
     compare: Boolean(bar.index || bar.compare || isNum(bar.shell) || (hasItems(bar.history) && bar.history.length >= 2)),
   }
   const none = !has.hours && !has.events && !has.menu && !has.compare
-  const title = `${bar.name} in ${bar.city}, ${bar.state} | KavaCrawl`
+  // Title and description keep to the lint limits (title.mjs); the JSON-LD and h1 keep the full bar name.
+  const title = barTitle(bar)
   const description = describe(bar, has)
 
   const paths = crumbPaths(bar.path)

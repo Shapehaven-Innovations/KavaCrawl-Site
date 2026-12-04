@@ -5,6 +5,7 @@ import { tmpdir } from 'node:os'
 import { join, relative } from 'node:path'
 import { run, main } from '../scripts/site-pipeline.mjs'
 import { validateSite } from '../scripts/validate-site.mjs'
+import { renderBar } from '../scripts/lib/site/render.mjs'
 import { submitIndexNow } from '../scripts/lib/site/indexnow.mjs'
 import { SQL } from '../scripts/lib/site/queries.mjs'
 
@@ -213,7 +214,7 @@ test('with fewer admissions than eligible bars the output tree still validates (
   const root = makeRoot()
   const s = await run(opts(root, fakeD1(fixture('d1.json')), { maxNewPages: 1 }))
   assert.ok(s.eligible > 1)
-  assert.deepEqual(validateSite(root), { ok: true, errors: [] })
+  assert.deepEqual(validateSite(root), { ok: true, errors: [], warnings: [] })
   const orlando = readFileSync(join(root, 'bars/fl/orlando/index.html'), 'utf8')
   assert.match(orlando, /name="robots" content="noindex"/)
   const urls = readFileSync(join(root, '.site-changed-urls.txt'), 'utf8')
@@ -277,6 +278,59 @@ test('a removed bar gets a noindex stub that links to its state hub', async () =
   assert.ok(!existsSync(join(root, 'bars/fl/tampa/bar-2/index.html')))
   const lastmod = JSON.parse(readFileSync(join(root, 'lastmod.json'), 'utf8'))
   assert.equal(lastmod.files['/bars/fl/tampa/bar-2/index.html'], undefined)
+})
+
+test('two removed bars get distinct stub titles within the limits, and the site still validates', async () => {
+  const { data, venues } = synthetic(10)
+  const root = makeRoot(venues)
+  await run(opts(root, fakeD1(data)))
+  writeFileSync(join(root, 'mapdata/venues.json'), JSON.stringify({ venues: venues.venues.filter((v) => v.id !== 'ChIJSyn0002' && v.id !== 'ChIJSyn0003') }))
+  const s = await run(opts(root, fakeD1(data)))
+  assert.equal(s.removed, 2)
+  const titles = ['bar-2', 'bar-3'].map((slug) => {
+    const html = readFileSync(join(root, `bars/fl/tampa/${slug}/index.html`), 'utf8')
+    assert.match(html, /<meta name="robots" content="noindex">/)
+    assert.match(html, /<h1>This bar is no longer listed<\/h1>/)
+    const title = /<title>([^<]*)<\/title>/.exec(html)[1]
+    const desc = /<meta name="description" content="([^"]*)">/.exec(html)[1]
+    assert.ok(title.length <= 60 && desc.length <= 155, title)
+    assert.equal(title, `No longer listed: ${slug} in Tampa, FL | KavaCrawl`)
+    assert.match(desc, /^This bar is no longer listed on KavaCrawl\. See kava bars in Florida\.$/)
+    assert.ok(html.includes(`<meta property="og:title" content="${title}">`))
+    return title
+  })
+  assert.notEqual(titles[0], titles[1])
+  assert.deepEqual(validateSite(root).errors, [])
+})
+
+test('a page retained after a render failure is listed in .site-retained.txt and its lint findings are warnings, not errors', async () => {
+  const { data, venues } = synthetic(25) // one failure of 25 is within the 5% the pipeline tolerates
+  const root = makeRoot(venues)
+  // Run 1: bar 2's page is written with an over-long title (as an old renderer might have).
+  const badTitle = 'K'.repeat(70)
+  const renderBad = (b, c) => {
+    const html = renderBar(b, c)
+    return b.place_id === 'ChIJSyn0002' ? html.replace(/<title>[^<]*<\/title>/, `<title>${badTitle}</title>`).replace(/content="[^"]*"(?=>\n<meta property="og:description")/, `content="${badTitle}"`) : html
+  }
+  await run(opts(root, fakeD1(data), { renderBarFn: renderBad }))
+  assert.equal(readFileSync(join(root, '.site-retained.txt'), 'utf8'), '', 'nothing retained on a clean run')
+  const before = validateSite(root)
+  assert.equal(before.ok, false, 'the bad page is a hard error while it is a fresh render')
+  // Run 2: bar 2 fails to render, so its stale page is kept; the gate must not block on it.
+  const renderFail = (b, c) => { if (b.place_id === 'ChIJSyn0002') throw new Error('boom'); return renderBar(b, c) }
+  const s = await run(opts(root, fakeD1(data), { renderBarFn: renderFail }))
+  assert.deepEqual(s.skippedIds, ['ChIJSyn0002'])
+  assert.equal(readFileSync(join(root, '.site-retained.txt'), 'utf8'), '/bars/fl/tampa/bar-2/index.html\n')
+  assert.match(readFileSync(join(root, 'bars/fl/tampa/bar-2/index.html'), 'utf8'), new RegExp(`<title>${badTitle}</title>`), 'old page kept')
+  const r = validateSite(root)
+  assert.deepEqual(r.errors, [])
+  assert.equal(r.ok, true)
+  assert.equal(r.warnings.length, 1, r.warnings.join('\n'))
+  assert.match(r.warnings[0], /^bars\/fl\/tampa\/bar-2\/index\.html: title-too-long: 70 > 60/)
+  // Run 3: it renders again, the list empties and the page is fresh and clean.
+  await run(opts(root, fakeD1(data)))
+  assert.equal(readFileSync(join(root, '.site-retained.txt'), 'utf8'), '')
+  assert.deepEqual(validateSite(root), { ok: true, errors: [], warnings: [] })
 })
 
 test('sitemap.xml is written last, so a crash before it keeps the old urlset and the seeded pages sitemap', async () => {

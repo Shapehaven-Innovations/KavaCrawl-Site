@@ -16,6 +16,8 @@
 // - sitemap-pages.xml holds the non-bar URLs and is hand-maintained; the first run seeds it from the
 //   old urlset in sitemap.xml. sitemap.xml becomes the index. Files are written only when their bytes change.
 // - .site-changed-urls.txt (gitignored) lists the indexable URLs whose pages changed, for `notify`.
+// - .site-retained.txt (gitignored) lists the pages kept from a previous run because their bar failed to render;
+//   validate-site downgrades lint findings on those pages to warnings.
 // - --dry-run writes nothing and prints the planned adds, changes and removals.
 import { readFileSync, readdirSync, writeFileSync, mkdirSync, rmSync } from 'node:fs'
 import { join, dirname, resolve, sep } from 'node:path'
@@ -26,6 +28,7 @@ import { buildBars, curatedIds } from './lib/site/snapshot.mjs'
 import { admit } from './lib/site/admit.mjs'
 import { renderBar, documentShell, escapeHtml as e } from './lib/site/render.mjs'
 import { STATE_NAMES } from './lib/site/jsonld.mjs'
+import { stubTitle } from './lib/site/title.mjs'
 import { buildHubs } from './lib/site/hubs.mjs'
 import { planWrites } from './lib/site/diff.mjs'
 import { buildSitemaps } from './lib/site/sitemaps.mjs'
@@ -34,6 +37,9 @@ import { checkTotals } from './lib/guard.mjs'
 
 const CFG = JSON.parse(readFileSync(new URL('./site-config.json', import.meta.url), 'utf8'))
 const CHANGED_URLS = '.site-changed-urls.txt'
+// Pages kept from a previous run because their bar failed to render this run (gitignored, never committed): validate-site
+// reports lint findings on them as warnings, so a stale page cannot block the gate.
+const RETAINED_FILES = '.site-retained.txt'
 const MAX_RENDER_FAIL = 0.05
 const MIN_CURATED_IN_D1 = 0.5
 const MAX_ELIGIBLE_DROP = 0.2
@@ -80,7 +86,10 @@ function loadPagesEntries(root) {
   return entries
 }
 
-/** Noindex page left at a removed URL: a bar links to its state hub, a hub to the level above. */
+/**
+ * Noindex page left at a removed URL: a bar links to its state hub, a hub to the level above. The title names the
+ * removed path (stubTitle), so two stubs do not share one; the h1 and description stay generic.
+ */
 function stubHtml(file, ctx) {
   const segs = file.split('/').filter(Boolean) // ['bars', st?, city?, slug?, 'index.html']
   const isBar = segs.length === 5
@@ -94,7 +103,8 @@ function stubHtml(file, ctx) {
     <p class="addr"><a href="${e(href)}">${e(label)}</a></p>
   </header>
   </main>`
-  return documentShell(`${text} | KavaCrawl`, `${text} on KavaCrawl.`, file.replace(/index\.html$/, ''), body, { ...ctx, indexable: false, afterFooter: '' })
+  const description = `${text} on KavaCrawl. See ${label[0].toLowerCase()}${label.slice(1)}.`
+  return documentShell(stubTitle(file), description, file.replace(/index\.html$/, ''), body, { ...ctx, indexable: false, afterFooter: '' })
 }
 
 /**
@@ -282,6 +292,7 @@ export async function run(opts) {
   writeIfChanged('sitemap.xml', sitemaps.find((s) => s.path === 'sitemap.xml').xml)
   for (const n of staleSitemaps) rmSync(at(n), { force: true })
   writeIfChanged(CHANGED_URLS, changedUrls.map((u) => u + '\n').join(''))
+  writeIfChanged(RETAINED_FILES, Object.keys(retained).sort(cmp).map((p) => p + '\n').join(''))
   return summary
 }
 

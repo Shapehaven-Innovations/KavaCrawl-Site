@@ -6,6 +6,7 @@
 import { readFileSync } from 'node:fs'
 import { documentShell, escapeHtml as e } from './render.mjs'
 import { scriptJson, STATE_NAMES } from './jsonld.mjs'
+import { hubTitle, fitMeta } from './title.mjs'
 
 const asset = (name) => readFileSync(new URL(`../../../assets/${name}`, import.meta.url), 'utf8')
 const HUB_CSS = asset('hubs.css').trim()
@@ -260,7 +261,7 @@ function statePage({ sk, cityGroups, live, total, stateKeys, liveByState, ctx })
     path: `/bars/${sk}/`,
     title: `Kava bars in ${sName} | KavaCrawl`,
     description: live.length
-      ? `${plural(live.length, 'kava bar')} in ${plural(stats.length, 'city', 'cities')} across ${sName}, with hours, events and shell prices.`
+      ? fitMeta([`${plural(live.length, 'kava bar')} in ${plural(stats.length, 'city', 'cities')} across ${sName}, with hours, events and shell prices.`, `${plural(live.length, 'kava bar')} in ${sName}.`])
       : `Kava bars in ${sName}. No bars are listed here yet.`,
     crumbs,
     selfName: `Kava bars in ${sName}`,
@@ -337,10 +338,11 @@ ${HUB_CLIENT}
   ]
   return page({
     path: `/bars/${sk}/${ck}/`,
-    title: `Kava bars in ${cName}, ${ST} | KavaCrawl`,
-    description: list.length
-      ? `${plural(list.length, 'kava bar')} in ${cName}, ${sName}, cheapest shell first, with hours, events and the KavaCrawl Index.`
-      : `Kava bars in ${cName}, ${sName}. No bars are listed here yet.`,
+    // Title and description keep to the lint limits (title.mjs): a long city name drops the state, then is cut.
+    title: hubTitle(cName, ST),
+    description: fitMeta(list.length
+      ? [`${plural(list.length, 'kava bar')} in ${cName}, ${sName}, cheapest shell first, with hours, events and the KavaCrawl Index.`, `${plural(list.length, 'kava bar')} in ${cName}, ${sName}, cheapest shell first.`, `${plural(list.length, 'kava bar')} in ${cName}, ${ST}.`]
+      : [`Kava bars in ${cName}, ${sName}. No bars are listed here yet.`, `Kava bars in ${cName}, ${ST}. None listed yet.`]),
     crumbs,
     selfName: `Kava bars in ${cName}, ${ST}`,
     items: list.map((b) => ({ name: b.name, href: b.path })),

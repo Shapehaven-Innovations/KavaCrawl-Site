@@ -5,6 +5,7 @@ import { evaluate } from './gate.mjs'
 import { assignPaths } from './slugs.mjs'
 import { nearest } from './neighbors.mjs'
 import { HISTORY_DAYS } from './queries.mjs'
+import { titleQualifiers } from './title.mjs'
 
 const SHELL_CATS = new Set(['kava_shell', 'kava_double', 'kava_brew', 'kava_shot'])
 const ONE_OFF_GRACE_DAYS = 7
@@ -178,6 +179,11 @@ export function buildBars(input, curated, existingPaths, cfg, now) {
   }
 
   const paths = assignPaths(eligible.map((e) => ({ place_id: e.place.place_id, name: e.place.name, state: e.parts.state, city: e.parts.city })), existingPaths ?? {})
+  // Title qualifiers ("(street part)", "(ZIP)", "location n") and a shared shortened title name for same-name bars in
+  // one city, from the whole eligible set so a page title never depends on build order or on unrelated bars (title.mjs).
+  const qualifiers = titleQualifiers(eligible.map((e) => ({
+    place_id: e.place.place_id, name: e.place.name.trim(), city: e.parts.city, state: e.parts.state, street: e.parts.street, zip: e.parts.zip, path: paths[e.place.place_id],
+  })))
 
   const bars = eligible.map(({ place, parts, phone, metro, shell }) => {
     const id = place.place_id
@@ -185,6 +191,8 @@ export function buildBars(input, curated, existingPaths, cfg, now) {
     return {
       place_id: id,
       name: place.name.trim(),
+      qualifier: qualifiers.get(id)?.qualifier ?? null,
+      titleName: qualifiers.get(id)?.titleName ?? null,
       path,
       slug: path.split('/').filter(Boolean).pop(),
       street: parts.street,

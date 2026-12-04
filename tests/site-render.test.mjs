@@ -369,6 +369,102 @@ test('barJsonLd omits telephone when phone is null', () => {
   assert.equal(node.name, 'Kava Haven')
 })
 
+// ---------- title and meta description rules (title.mjs; limits in lint.mjs) ----------
+
+const titleOf = (html) => /<title>([^<]*)<\/title>/.exec(html)[1]
+const unesc = (s) => s.replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&')
+const h1Of = (html) => unesc(/<h1>([^<]*)<\/h1>/.exec(html)[1])
+const kavaHavens = bars.filter((b) => b.name === 'Kava Haven')
+const loneSurrogate = /[\uD800-\uDBFF](?![\uDC00-\uDFFF])|(?<![\uD800-\uDBFF])[\uDC00-\uDFFF]/
+
+test('every fixture bar renders a title of at most 60 and a description of at most 155 UTF-16 units', () => {
+  for (const b of bars) {
+    const html = render(b)
+    assert.ok(unesc(titleOf(html)).length <= 60, titleOf(html))
+    assert.ok(unesc(descOf(html)).length <= 155, descOf(html))
+  }
+})
+
+test('og:title and twitter:title follow the title; the JSON-LD name, breadcrumb and h1 keep the plain bar name', () => {
+  for (const b of bars) {
+    const html = render(b)
+    const t = titleOf(html)
+    assert.ok(html.includes(`<meta property="og:title" content="${t}">`))
+    assert.ok(html.includes(`<meta name="twitter:title" content="${t}">`))
+    assert.equal(ldOf(html)['@graph'][0].name, b.name)
+    assert.equal(ldOf(html)['@graph'][1].itemListElement[2].name, b.name)
+    assert.equal(h1Of(html), b.name)
+  }
+})
+
+test('the two Kava Havens in Tampa get distinct titles qualified by street; JSON-LD and h1 are unqualified', () => {
+  assert.equal(kavaHavens.length, 2)
+  const titles = kavaHavens.map((b) => titleOf(render(b))).sort()
+  assert.deepEqual(titles, ['Kava Haven (E 7th Ave) in Tampa, FL | KavaCrawl', 'Kava Haven (Franklin St) in Tampa, FL | KavaCrawl'])
+  assert.deepEqual(kavaHavens.map((b) => b.qualifier).sort(), ['(E 7th Ave)', '(Franklin St)'])
+  for (const b of kavaHavens) assert.equal(h1Of(render(b)), 'Kava Haven')
+  assert.equal(clearwater.qualifier, null)
+  assert.equal(titleOf(render(clearwater)), 'No Phone Kava in Clearwater, FL | KavaCrawl')
+})
+
+test('a long name is shortened in the title but not in the h1 or JSON-LD, and the description stays within 155', () => {
+  const name = 'Beach Side Vapors (THC, VAPE, SMOKE, KRATOM, MUSHROOMS, ADULT 21+)'
+  const html = render({ ...full, name, qualifier: null })
+  assert.equal(titleOf(html), 'Beach Side Vapors in Tampa, FL | KavaCrawl')
+  assert.equal(h1Of(html), name)
+  assert.equal(ldOf(html)['@graph'][0].name, name)
+  assert.ok(unesc(descOf(html)).length <= 155)
+  // too long with the street and the compare clause: both go, the list of what the page has stays whole
+  assert.equal(unesc(descOf(html)), `${name} is a kava bar in Tampa, FL. See hours, events and menu prices, plus nearby kava bars.`)
+})
+
+test('a title of exactly 60 units is kept whole and 61 is shortened, measured on the rendered page', () => {
+  const fixed = ' in Tampa, FL | KavaCrawl'.length
+  const at60 = `Kava ${'K'.repeat(60 - fixed - 5)}`
+  assert.equal(unesc(titleOf(render({ ...full, name: at60, qualifier: null }))), `${at60} in Tampa, FL | KavaCrawl`)
+  const at61 = `Kava Haven Botanical Lounge ${'K'.repeat(61 - fixed - 28)}`
+  assert.equal(`${at61} in Tampa, FL | KavaCrawl`.length, 61)
+  assert.equal(unesc(titleOf(render({ ...full, name: at61, qualifier: null }))), 'Kava Haven Botanical Lounge in Tampa, FL | KavaCrawl')
+})
+
+test('a description of exactly 155 is kept and 156 loses the compare clause first, on the rendered page', () => {
+  const tail = ' is a kava bar at 100 Franklin St, Tampa, FL. See hours, events, menu prices and how its shell price compares in Tampa, plus nearby kava bars.'
+  const n155 = 'K'.repeat(155 - tail.length)
+  assert.equal(unesc(descOf(render({ ...full, name: n155, qualifier: null }))), n155 + tail)
+  const n156 = 'K'.repeat(156 - tail.length)
+  assert.equal(unesc(descOf(render({ ...full, name: n156, qualifier: null }))), `${n156} is a kava bar at 100 Franklin St, Tampa, FL. See hours, events and menu prices, plus nearby kava bars.`)
+})
+
+test('names with emoji, ampersands and quotes are entity-safe in the title and never cut inside a surrogate pair', () => {
+  const name = 'Joe\'s "Kava" & Tea <Lounge> 🌴🌴🌴🌴🌴🌴🌴🌴🌴🌴🌴🌴🌴 of the Greater Tampa Bay Area'
+  const html = render({ ...full, name, qualifier: null })
+  const raw = titleOf(html)
+  assert.ok(!raw.includes('<') && !raw.includes('"') && raw.includes('&#39;') && raw.includes('&quot;'), raw)
+  assert.ok(descOf(html).includes('&amp; Tea &lt;Lounge&gt;'), 'the description keeps the full name, escaped')
+  const t = unesc(raw)
+  assert.ok(t.length <= 60, t)
+  assert.doesNotMatch(t, loneSurrogate)
+  // the 26-unit run of palms cannot fit, so the name is cut at its first " & " that leaves enough, state kept
+  assert.equal(t, 'Joe\'s "Kava" in Tampa, FL | KavaCrawl')
+  assert.ok(html.includes(`<meta property="og:title" content="${raw}">`))
+  const palms = render({ ...full, name: '🌴'.repeat(40), qualifier: null })
+  assert.doesNotMatch(unesc(titleOf(palms)), loneSurrogate)
+  assert.doesNotMatch(unesc(descOf(palms)), loneSurrogate)
+  assert.ok(unesc(titleOf(palms)).length <= 60 && unesc(descOf(palms)).length <= 155)
+})
+
+test('a counter qualifier renders as "location n" after the name in the title only; titleName replaces the title name only', () => {
+  const html = render({ ...full, qualifier: 'location 2' })
+  assert.equal(titleOf(html), 'Kava Haven location 2 in Tampa, FL | KavaCrawl')
+  assert.equal(h1Of(html), 'Kava Haven')
+  assert.ok(!descOf(html).includes('location 2'))
+  const shared = render({ ...full, name: 'Kava Haven Botanical Lounge', titleName: 'Kava Haven', qualifier: '(Franklin St)' })
+  assert.equal(titleOf(shared), 'Kava Haven (Franklin St) in Tampa, FL | KavaCrawl')
+  assert.equal(h1Of(shared), 'Kava Haven Botanical Lounge')
+  assert.equal(ldOf(shared)['@graph'][0].name, 'Kava Haven Botanical Lounge')
+  assert.match(unesc(descOf(shared)), /^Kava Haven Botanical Lounge is a kava bar/)
+})
+
 const primaries = (html) => [...withoutFooter(html).matchAll(/<a class="btn" href="([^"]+)"[^>]*>[\s\S]*?(\w+)<\/a>/g)].map((m) => [m[2], m[1]])
 
 test('phoneless bar renders Directions as the primary button', () => {

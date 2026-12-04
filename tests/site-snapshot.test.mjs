@@ -169,7 +169,7 @@ test('buildBars fills the Bar shape', () => {
   const a = barOf(out, 'ChIJAaaaaa111')
   assert.deepEqual(Object.keys(a).sort(), [
     'city', 'compare', 'events', 'history', 'hours', 'index', 'lat', 'lng', 'menu', 'metro', 'name', 'neighbors',
-    'path', 'phone', 'place_id', 'shell', 'slug', 'state', 'street', 'tz', 'website', 'zip',
+    'path', 'phone', 'place_id', 'qualifier', 'shell', 'slug', 'state', 'street', 'titleName', 'tz', 'website', 'zip',
   ])
   assert.equal(a.path, '/bars/fl/tampa/old-name/')
   assert.equal(a.slug, 'old-name')

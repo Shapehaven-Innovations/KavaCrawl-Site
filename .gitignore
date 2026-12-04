@@ -8,3 +8,4 @@ spec
 
 data/
 .site-changed-urls.txt
+.site-retained.txt

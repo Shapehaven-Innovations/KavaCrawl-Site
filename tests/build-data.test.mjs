@@ -47,6 +47,7 @@ function run(env = {}, list = pipeline, before = committed) {
   put('mapdata/zips.json', { z: [['33602', 2795, -8245, 0]], c: ['Tampa'] })
   put('mapdata/geocache.json', Object.fromEntries(ids.map((id, i) => [id, { lat: 27.95, lng: -82.45, src: 'census', addr: street(i) }])))
   put('mapdata/venues.json', before)
+  put('mapdata/excluded-venues.json', { venues: [] })
   put('list.json', list)
   put('stub.mjs', stub)
   const r = spawnSync(

@@ -22,6 +22,7 @@ import { geocodeAll, parseAddress } from './geocode.mjs'
 import { planVenuesWrite } from './lib/venues-file.mjs'
 import { loadVenueList, statesIn, VENUE_LIST_URL } from './lib/venue-source.mjs'
 import { getApiJson } from './lib/http.mjs'
+import { excludedIds } from './lib/excluded.mjs'
 
 const API = 'https://api.kavacrawl.shapehaveninnovations.com'
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms))
@@ -39,6 +40,8 @@ try {
 // Only rows with a street address came from the venue list; the rest came from rankings alone.
 const listed = (prev?.venues ?? []).filter((v) => v.addr).length
 const pipeline = await loadVenueList(process.argv[2] ?? VENUE_LIST_URL, { prevCount: listed })
+// Venues kept off the site on purpose (not kava businesses, repeat locations): mapdata/excluded-venues.json.
+const excluded = excludedIds(JSON.parse(await readFile(here('../mapdata/excluded-venues.json'), 'utf8')))
 const zj = JSON.parse(await readFile(here('../mapdata/zips.json'), 'utf8'))
 const zip = new Map(zj.z.map((r) => [r[0], [r[1] / 100, r[2] / 100]]))
 
@@ -71,7 +74,7 @@ let lookupFailures = 0
 const ranked = []
 for (const st of statesIn(pipeline, prev?.venues)) {
   const j = await get(`/rankings?state=${st}`)
-  for (const v of j?.venues ?? []) if (v.lat_r != null) ranked.push(v)
+  for (const v of j?.venues ?? []) if (v.lat_r != null && !excluded.has(v.place_id)) ranked.push(v)
   await sleep(300)
 }
 console.log('ranked', ranked.length)
@@ -118,7 +121,7 @@ if (latrFallback.length) console.log('ranked bars kept at API lat_r/lng_r (no pl
 let approx = 0,
   skipped = 0
 for (const p of pipeline) {
-  if (byId.has(p.place_id)) continue
+  if (byId.has(p.place_id) || excluded.has(p.place_id)) continue
   const m = /,\s*([A-Z]{2})\s+(\d{5})/.exec(p.formatted_address || '')
   const g = geo.get(p.place_id)
   if (!m || !g || g.lat == null) {

@@ -1,35 +1,35 @@
 {
-  "generated": "2026-12-01T23:32:17Z",
+  "generated": "2026-12-04T23:23:33Z",
   "totals": {
-    "venues": 475,
-    "cities": 204,
+    "venues": 460,
+    "cities": 200,
     "states": 22,
     "lead": {
       "st": "FL",
-      "share": 0.663
+      "share": 0.667
     }
   },
   "byState": [
     {
       "st": "FL",
       "name": "Florida",
-      "venues": 315,
+      "venues": 307,
       "cities": 100,
-      "per100k": 1.34
+      "per100k": 1.31
     },
     {
       "st": "CA",
       "name": "California",
-      "venues": 41,
-      "cities": 29,
+      "venues": 38,
+      "cities": 26,
       "per100k": 0.1
     },
     {
       "st": "NC",
       "name": "North Carolina",
-      "venues": 26,
+      "venues": 25,
       "cities": 16,
-      "per100k": 0.23
+      "per100k": 0.22
     },
     {
       "st": "AZ",
@@ -41,14 +41,14 @@
     {
       "st": "CO",
       "name": "Colorado",
-      "venues": 17,
+      "venues": 16,
       "cities": 10,
-      "per100k": 0.28
+      "per100k": 0.27
     },
     {
       "st": "TX",
       "name": "Texas",
-      "venues": 16,
+      "venues": 15,
       "cities": 7,
       "per100k": 0.05
     },
@@ -95,13 +95,6 @@
       "per100k": 0.03
     },
     {
-      "st": "SC",
-      "name": "South Carolina",
-      "venues": 3,
-      "cities": 3,
-      "per100k": 0.05
-    },
-    {
       "st": "GA",
       "name": "GA",
       "venues": 2,
@@ -121,6 +114,13 @@
       "venues": 2,
       "cities": 2,
       "per100k": 0.14
+    },
+    {
+      "st": "SC",
+      "name": "South Carolina",
+      "venues": 2,
+      "cities": 2,
+      "per100k": 0.04
     },
     {
       "st": "WA",
@@ -172,17 +172,17 @@
       "venues": 17
     },
     {
-      "city": "Fort Myers",
-      "st": "FL",
-      "venues": 14
-    },
-    {
       "city": "St. Petersburg",
       "st": "FL",
       "venues": 14
     },
     {
       "city": "Fort Lauderdale",
+      "st": "FL",
+      "venues": 13
+    },
+    {
+      "city": "Fort Myers",
       "st": "FL",
       "venues": 13
     },
@@ -199,7 +199,7 @@
     {
       "city": "Largo",
       "st": "FL",
-      "venues": 9
+      "venues": 8
     },
     {
       "city": "Orlando",
@@ -212,9 +212,9 @@
       "venues": 8
     },
     {
-      "city": "Port St. Lucie",
+      "city": "Clearwater",
       "st": "FL",
-      "venues": 8
+      "venues": 7
     }
   ],
   "stateCities": {
@@ -298,14 +298,6 @@
         "venues": 1
       },
       {
-        "city": "Carlsbad",
-        "venues": 1
-      },
-      {
-        "city": "Costa Mesa",
-        "venues": 1
-      },
-      {
         "city": "Cupertino",
         "venues": 1
       },
@@ -346,10 +338,6 @@
         "venues": 1
       },
       {
-        "city": "Solana Beach",
-        "venues": 1
-      },
-      {
         "city": "Torrance",
         "venues": 1
       },
@@ -369,7 +357,7 @@
     "CO": [
       {
         "city": "Colorado Springs",
-        "venues": 5
+        "venues": 4
       },
       {
         "city": "Lakewood",
@@ -414,15 +402,15 @@
         "venues": 17
       },
       {
-        "city": "Fort Myers",
-        "venues": 14
-      },
-      {
         "city": "St. Petersburg",
         "venues": 14
       },
       {
         "city": "Fort Lauderdale",
+        "venues": 13
+      },
+      {
+        "city": "Fort Myers",
         "venues": 13
       },
       {
@@ -435,7 +423,7 @@
       },
       {
         "city": "Largo",
-        "venues": 9
+        "venues": 8
       },
       {
         "city": "Orlando",
@@ -443,10 +431,6 @@
       },
       {
         "city": "Pompano Beach",
-        "venues": 8
-      },
-      {
-        "city": "Port St. Lucie",
         "venues": 8
       },
       {
@@ -474,7 +458,7 @@
         "venues": 6
       },
       {
-        "city": "Naples",
+        "city": "Port St. Lucie",
         "venues": 6
       },
       {
@@ -487,6 +471,10 @@
       },
       {
         "city": "Miami Beach",
+        "venues": 5
+      },
+      {
+        "city": "Naples",
         "venues": 5
       },
       {
@@ -507,10 +495,6 @@
       },
       {
         "city": "Gainesville",
-        "venues": 4
-      },
-      {
-        "city": "Sebastian",
         "venues": 4
       },
       {
@@ -543,10 +527,6 @@
       },
       {
         "city": "Margate",
-        "venues": 3
-      },
-      {
-        "city": "Merritt Island",
         "venues": 3
       },
       {
@@ -594,6 +574,10 @@
         "venues": 2
       },
       {
+        "city": "Merritt Island",
+        "venues": 2
+      },
+      {
         "city": "North Fort Myers",
         "venues": 2
       },
@@ -623,6 +607,10 @@
       },
       {
         "city": "Sarasota",
+        "venues": 2
+      },
+      {
+        "city": "Sebastian",
         "venues": 2
       },
       {
@@ -823,7 +811,7 @@
       },
       {
         "city": "Charlotte",
-        "venues": 5
+        "venues": 4
       },
       {
         "city": "Fayetteville",
@@ -885,7 +873,7 @@
     "TX": [
       {
         "city": "Austin",
-        "venues": 7
+        "venues": 6
       },
       {
         "city": "Dallas",
@@ -915,10 +903,6 @@
     "SC": [
       {
         "city": "Greenville",
-        "venues": 1
-      },
-      {
-        "city": "Myrtle Beach",
         "venues": 1
       },
       {

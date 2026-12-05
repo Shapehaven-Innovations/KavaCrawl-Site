@@ -1,7 +1,7 @@
 {
-  "generated": "2026-12-04T05:46:01Z",
+  "generated": "2026-12-05T14:02:32Z",
   "totals": {
-    "events": 642,
+    "events": 643,
     "bars": 187,
     "states": 15,
     "cities": 109
@@ -13,7 +13,7 @@
     92,
     102,
     82,
-    61
+    62
   ],
   "byType": [
     {
@@ -42,7 +42,7 @@
     },
     {
       "type": "Karaoke",
-      "events": 27
+      "events": 28
     },
     {
       "type": "Movie night",
@@ -57,7 +57,7 @@
     {
       "st": "FL",
       "name": "Florida",
-      "events": 522,
+      "events": 523,
       "bars": 144
     },
     {
@@ -207,7 +207,7 @@
       3,
       4,
       10,
-      4
+      5
     ],
     "Movie night": [
       4,
@@ -231,7 +231,7 @@
   "excluded": {
     "duplicates": 3,
     "listings": 5,
-    "outsideMap": 37,
+    "outsideMap": 43,
     "invalid": 0
   },
   "vintage": "Vintage 2025 (July 1, 2025 resident population estimates)"

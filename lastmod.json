@@ -1,7 +1,7 @@
 {
   "meta": {
-    "eligible": 472,
-    "thin": 95
+    "eligible": 459,
+    "thin": 82
   },
   "files": {
     "/bars/az/chandler/index.html": {
@@ -132,23 +132,23 @@
     },
     "/bars/ca/carlsbad/index.html": {
       "hash": "d4c09c106847aa2e3c5755b91983e9d143dd578bb3f75b1f0ad57b89ab321d53",
-      "lastmod": "2026-12-04"
+      "lastmod": "2026-12-04",
+      "removedOn": "2026-12-05"
     },
     "/bars/ca/carlsbad/kratom-kava-bar/index.html": {
       "hash": "4fdb4069933363dceceeace5a412f346a58e62e3ae04507da9797dd90429a9d2",
       "lastmod": "2026-12-04",
-      "admitted": true,
-      "thin": true
+      "removedOn": "2026-12-05"
     },
     "/bars/ca/costa-mesa/index.html": {
       "hash": "fa5ccab10c4f0ea719c810be1da2ebaecc177e53f28894fe027188ee36a4b99b",
-      "lastmod": "2026-12-04"
+      "lastmod": "2026-12-04",
+      "removedOn": "2026-12-05"
     },
     "/bars/ca/costa-mesa/kratom-kava-bar/index.html": {
       "hash": "972d9955da48c2a2f40f5b993ceb3d62d6a5de7af8d5a289e09dc4386c34cd5d",
       "lastmod": "2026-12-04",
-      "admitted": true,
-      "thin": true
+      "removedOn": "2026-12-05"
     },
     "/bars/ca/cupertino/index.html": {
       "hash": "0fa322b4405bae4ab36c8b9356330c2f0e7513cfa63185b65366c325a4720a60",
@@ -196,13 +196,13 @@
       "lastmod": "2026-12-04"
     },
     "/bars/ca/huntington-beach/mystic-water-kava-bar-huntington-beach/index.html": {
-      "hash": "d954106f9fcbad2683a254a19a9926f55807835ec0593562e176bdf816952a07",
-      "lastmod": "2026-12-04",
+      "hash": "5fca1ba62dfb3f00dc4ae0791ec90a1aaa0d0156590d7ef2521006ceb30c4629",
+      "lastmod": "2026-12-05",
       "admitted": true
     },
     "/bars/ca/index.html": {
-      "hash": "25138ae5c36fd49df0eee8bdc7e6b6565f1fb909e9ee50d388bf576762df6a09",
-      "lastmod": "2026-12-04"
+      "hash": "3604296e67ca36a1dda32ab3d5e1760d5b3400b14ee77b97ec99b55c04908404",
+      "lastmod": "2026-12-05"
     },
     "/bars/ca/inglewood/awakening/index.html": {
       "hash": "ed5688ac00a618aefd507ca9086a9d492d2c5c58d338e25ccb0e4b67a87254c7",
@@ -218,18 +218,18 @@
       "lastmod": "2026-12-04"
     },
     "/bars/ca/la-mesa/kratom-kava-bar/index.html": {
-      "hash": "55bee1802478a6a53faa2b605d2e9e895f39b87bca5eb6cf2976d4d877615076",
-      "lastmod": "2026-12-04",
+      "hash": "532ce5c8a61b6332bb14139856a4ffd7ee13ce7875be2033281ea715d38e3b82",
+      "lastmod": "2026-12-05",
       "admitted": true,
       "thin": true
     },
     "/bars/ca/los-angeles/index.html": {
-      "hash": "b7ae03ff2f15cf6763721d1bb5ca8a8ac2c811f73aa5fb18998040554b3a7434",
-      "lastmod": "2026-12-04"
+      "hash": "7c3a3a6d41ffc3df62727b516567a3829adca13fdb8d505ad81057e80a6dc143",
+      "lastmod": "2026-12-05"
     },
     "/bars/ca/los-angeles/kava-kulture-la/index.html": {
-      "hash": "5efa27c8bf12d9d71b29cf6558689b57401c6bf18dddb987c2cbaec58a04d07a",
-      "lastmod": "2026-12-04",
+      "hash": "179748123e39819a20428f32b133c3fb5578cf34ac34b043d32c0e6972633b8a",
+      "lastmod": "2026-12-05",
       "admitted": true
     },
     "/bars/ca/los-angeles/kavahana-at-smorgasburg-los-angeles/index.html": {
@@ -262,12 +262,12 @@
       "admitted": true
     },
     "/bars/ca/reseda/index.html": {
-      "hash": "e62436bb9a70fced519951d5721cd7a15a9c7ce07164efb63fa2061bfb866a97",
-      "lastmod": "2026-12-04"
+      "hash": "fe391d8f7d60e865b69c6f3cb4635c28ffe61bafc34b370b120482563a74ab77",
+      "lastmod": "2026-12-05"
     },
     "/bars/ca/reseda/kava-lounge-la/index.html": {
-      "hash": "599a10383c92725149ee6a95b9e127030ab81e7ebafabc0571fdabff64483ed0",
-      "lastmod": "2026-12-04",
+      "hash": "e12e67b19ceebaa95c14570608af25f84324b890ddabe986580a72e4189ca8d7",
+      "lastmod": "2026-12-05",
       "admitted": true
     },
     "/bars/ca/roseville/aladdin-cafe-hookah-and-kava-bar/index.html": {
@@ -314,8 +314,8 @@
       "admitted": true
     },
     "/bars/ca/san-diego/gather-coffee-and-kava-bar/index.html": {
-      "hash": "8905b76a78b6c9dafc4c965207cbf09c55c2f3d64fcaf86dbc440d6beb1c8bb3",
-      "lastmod": "2026-12-04",
+      "hash": "421fb214033174a0f8ec25b0ad36c8c1ed8a603f92870ac25b7aed45d6907414",
+      "lastmod": "2026-12-05",
       "admitted": true
     },
     "/bars/ca/san-diego/index.html": {
@@ -323,8 +323,8 @@
       "lastmod": "2026-12-04"
     },
     "/bars/ca/san-diego/kava-collective/index.html": {
-      "hash": "531add97cb4cb53840da08936599086d38cd8e3e673e5904e0936272eafe9a48",
-      "lastmod": "2026-12-04",
+      "hash": "6a757ee0fe9eda9daf1ffe8a207663744811d5e9269b05d6ed59c8ef0a9989ce",
+      "lastmod": "2026-12-05",
       "admitted": true
     },
     "/bars/ca/san-francisco/index.html": {
@@ -395,13 +395,13 @@
     },
     "/bars/ca/solana-beach/index.html": {
       "hash": "585d63c53402a856f79adfef65922f5997d24b601ccba85fc3b52985476bf643",
-      "lastmod": "2026-12-04"
+      "lastmod": "2026-12-04",
+      "removedOn": "2026-12-05"
     },
     "/bars/ca/solana-beach/kratom-kava-bar/index.html": {
       "hash": "47654ac14deba6730294aa1101568a6b02943b0e94a434abd43a0327643a2867",
       "lastmod": "2026-12-04",
-      "admitted": true,
-      "thin": true
+      "removedOn": "2026-12-05"
     },
     "/bars/ca/thousand-oaks/five07-coffee-bar-and-eatery/index.html": {
       "hash": "d0bc277533de251b0ee0470053fd9d92ca20c37dc2fc813fcfa3c19006ee2ec4",
@@ -431,8 +431,8 @@
       "lastmod": "2026-12-04"
     },
     "/bars/ca/tustin/krunk-fusion-kava-bar/index.html": {
-      "hash": "b1d13dcd8b08d75c09013c7c2a570a8b19495971c6ba0fa91fe971759f05e123",
-      "lastmod": "2026-12-04",
+      "hash": "6cd21322ea38b6dddc0c3b526d0d6b837795548f3e25f1d64f25cb5d5d21f03d",
+      "lastmod": "2026-12-05",
       "admitted": true,
       "thin": true
     },
@@ -462,18 +462,17 @@
     "/bars/co/colorado-springs/kava-works-ybe8dq/index.html": {
       "hash": "10a90f1fa6583cf74ac00d212be7839ebc0a72a20f4689c31efe3512489d408c",
       "lastmod": "2026-12-04",
-      "admitted": true,
-      "thin": true
+      "removedOn": "2026-12-05"
     },
     "/bars/co/colorado-springs/kava-works/index.html": {
-      "hash": "4178a7783751d37dea3dfb1d9e519ef176046d25b0183045c1c52f035f015d78",
-      "lastmod": "2026-12-04",
+      "hash": "fd1d079640738dabbd285c4333ca039e739e1e7abb4551f67bb24827c0b9b704",
+      "lastmod": "2026-12-05",
       "admitted": true,
       "thin": true
     },
     "/bars/co/colorado-springs/kavasutra-kava-bar/index.html": {
-      "hash": "3ca74ef906c62bfa79d4a05e39b1d387f02e48d6ae1bac1480b803eb2e0249af",
-      "lastmod": "2026-12-04",
+      "hash": "3f0a62190cb7188914142e3db4313129711b78d5e2f5253809dc4d0438f0b103",
+      "lastmod": "2026-12-05",
       "admitted": true
     },
     "/bars/co/colorado-springs/ohana-kava-bar-wvb78d/index.html": {
@@ -482,8 +481,8 @@
       "admitted": true
     },
     "/bars/co/colorado-springs/ohana-kava-bar/index.html": {
-      "hash": "ef07c7978012bf7c235913af4d6192f08e65f0d0d27b412c9f59f7ea62a6106b",
-      "lastmod": "2026-12-04",
+      "hash": "20883dc8b378876e18bb67b9d99716720d7dfd0b330af4c9760d6dd1d22c3ec8",
+      "lastmod": "2026-12-05",
       "admitted": true
     },
     "/bars/co/denver/index.html": {
@@ -722,8 +721,8 @@
       "admitted": true
     },
     "/bars/fl/clearwater/n7-nitro-kava-bar-and-smoke-shop-us19/index.html": {
-      "hash": "7b390756cc25ee3bfb0497cd9ed0c414015530cdad7ae503fe652cc0fb1bca51",
-      "lastmod": "2026-12-04",
+      "hash": "7d4816a65ab151083748d589ae4e46fdc8f6ae069c46752f3943af0144f569a3",
+      "lastmod": "2026-12-05",
       "admitted": true
     },
     "/bars/fl/clearwater/the-muddy-root-kava-cafe/index.html": {
@@ -732,19 +731,19 @@
       "admitted": true
     },
     "/bars/fl/cocoa-beach/bula-kava-bar-and-coffeehouse-cocoa-beach/index.html": {
-      "hash": "b6fb5bab4a8ec6b7f8550b96fab88f6b3f68c5a170b804d8258bd0c91edf5583",
-      "lastmod": "2026-12-04",
+      "hash": "6d50b085a95611b83cfb2e07b6eb88d9ef6709e8a4d0d9430604bbf23dfe7c8d",
+      "lastmod": "2026-12-05",
       "admitted": true
     },
     "/bars/fl/cocoa-beach/calm-collective-kava-bar-cocoa-beach/index.html": {
-      "hash": "60487402eaff4119bebaea682522f2e0c452c4c01afcb592bbb52dc4938038ad",
-      "lastmod": "2026-12-04",
+      "hash": "bd8fa78b7107f1b4b817481a5629ab56dd6a7f335b6bb15d609e1829b1969f84",
+      "lastmod": "2026-12-05",
       "admitted": true,
       "thin": true
     },
     "/bars/fl/cocoa-beach/index.html": {
-      "hash": "146e421348a3c73bc76e91c9f170beedbee7e08e796224ef2256e2a9c020581a",
-      "lastmod": "2026-12-04"
+      "hash": "9f20121fe6841117a8c8633aa2d713dd9a948c6c71613510873fb14466a356d1",
+      "lastmod": "2026-12-05"
     },
     "/bars/fl/cocoa/chameleon-kava-lounge/index.html": {
       "hash": "4a42698de91a3911b42079f7b0e8a68d336d3b1c58cbcb6bc59c23e640852a5a",
@@ -988,8 +987,8 @@
       "lastmod": "2026-12-04"
     },
     "/bars/fl/estero/kava-culture-estero/index.html": {
-      "hash": "1d1ec71299b34c52ec699ed07697893f4044e546e122c53b860f4f7ac2c0a5f1",
-      "lastmod": "2026-12-04",
+      "hash": "b014482b1da7016cd4c9a753caaf1d0632125f19fe8294868ab6221a16f806c1",
+      "lastmod": "2026-12-05",
       "admitted": true,
       "thin": true
     },
@@ -1074,8 +1073,8 @@
       "admitted": true
     },
     "/bars/fl/fort-myers/burma-kava-company/index.html": {
-      "hash": "79c1ca832a1babbc39f2c5592785ac47342708938b10e508de069dbc57ac8c7e",
-      "lastmod": "2026-12-04",
+      "hash": "b427ec2db86e0a5521f34115f811157eed7bca97f4147cb47183adb38c372065",
+      "lastmod": "2026-12-05",
       "admitted": true
     },
     "/bars/fl/fort-myers/bus2bus-smoke-and-vape-shop/index.html": {
@@ -1084,8 +1083,8 @@
       "admitted": true
     },
     "/bars/fl/fort-myers/elevate-social-lounge-and-kava-bar-estero/index.html": {
-      "hash": "3d71dadd75e7e56aad79fe653de6fc39397e0d6565676a5e381dee640a51c27c",
-      "lastmod": "2026-12-04",
+      "hash": "976e6756b5299903fb1aae2471262db43b868c74df31085c2e510780f73b8d4d",
+      "lastmod": "2026-12-05",
       "admitted": true,
       "thin": true
     },
@@ -1123,8 +1122,7 @@
     "/bars/fl/fort-myers/nectar-lab-kava-bar/index.html": {
       "hash": "f956a45347160b3b24b62fda1502ae3f0106301ef82605d28404908e33b8f31c",
       "lastmod": "2026-12-04",
-      "admitted": true,
-      "thin": true
+      "removedOn": "2026-12-05"
     },
     "/bars/fl/fort-myers/ohana-kava-bar/index.html": {
       "hash": "fcc893c4e1dcf04f9aeee4cabfbbe1afa7c8559f15e16039c139c30024ae9142",
@@ -1403,22 +1401,22 @@
       "admitted": true
     },
     "/bars/fl/lakeland/index.html": {
-      "hash": "d1b0de23e5b3553531521f66f7f84149d8e372672102649a3e9a659d0b1ea34c",
-      "lastmod": "2026-12-04"
+      "hash": "e18417db7a4caa5a8410fa63951cc566fba778b25e55f5df5726c1f6be527c6a",
+      "lastmod": "2026-12-05"
     },
     "/bars/fl/lakeland/pana-kava-java/index.html": {
-      "hash": "acbab4fd04112e5a99b89d569da465ef314e7125eb9e7ad5b26c69361bb1abb5",
-      "lastmod": "2026-12-04",
+      "hash": "c8cec99c2cc3b8486980d27356262a2378c9e6f345c0c12681282e89f1bd17fa",
+      "lastmod": "2026-12-05",
       "admitted": true
     },
     "/bars/fl/lakeland/quinteassence-kava-bar/index.html": {
-      "hash": "382e223c852030f11270ec3e2e1a9cd29a2d10c53611f7c849117d15d54648eb",
-      "lastmod": "2026-12-04",
+      "hash": "9ad7708923497f5c400013ba93965c18ce111f2f0ef9a4e926ffec173d0f453c",
+      "lastmod": "2026-12-05",
       "admitted": true
     },
     "/bars/fl/lakeland/tea-largo-beverage-and-bowls/index.html": {
-      "hash": "2a3a3affe4ceb5568416e55e31a202674e4bce8c64de259a84c463e1ed461574",
-      "lastmod": "2026-12-04",
+      "hash": "c2ab42b21ad31e38f49d27c99d7a2849de75dd85cb04919346881d790426329e",
+      "lastmod": "2026-12-05",
       "admitted": true
     },
     "/bars/fl/lakeland/umkava-lakeland-mall/index.html": {
@@ -1428,14 +1426,14 @@
       "thin": true
     },
     "/bars/fl/lakeland/umkava-x-vaperior-smokeshop/index.html": {
-      "hash": "afba084ea9270de762f5f6858ef516aecd6fffbb17bd603689af3060d3773bd0",
-      "lastmod": "2026-12-04",
+      "hash": "063ec20bb62edf57906b1b32d11beda162b65da54148930a4c5c09eefe1f0875",
+      "lastmod": "2026-12-05",
       "admitted": true,
       "thin": true
     },
     "/bars/fl/lakeland/zs-teas-botanicals-kava-coffee/index.html": {
-      "hash": "c3a3e1894cc76b346d85fda6af053f754a5ce3349dbc00573a0fc220dd0145d7",
-      "lastmod": "2026-12-04",
+      "hash": "a53289b6666527be990f1986acae7d06a2c959ee7beee5e12e950f27893a0c63",
+      "lastmod": "2026-12-05",
       "admitted": true
     },
     "/bars/fl/lakewood-ranch/index.html": {
@@ -1555,8 +1553,8 @@
       "lastmod": "2026-12-04"
     },
     "/bars/fl/marco-island/kava-culture-marco-island/index.html": {
-      "hash": "5d77f7c5e3539bb7468f451678ae2e4f7eef3e3b603552c5282668643684cce2",
-      "lastmod": "2026-12-04",
+      "hash": "e46a5fa3c5ed8c020764796e451ad2b3b241eaf990acc79811b9a447931ddfcb",
+      "lastmod": "2026-12-05",
       "admitted": true
     },
     "/bars/fl/margate/index.html": {
@@ -1742,8 +1740,8 @@
       "thin": true
     },
     "/bars/fl/naples/alchemist-kava-bar-and-lounge/index.html": {
-      "hash": "aca261fdac442877752d4efdbad0c4f851c419c739d2ce72ba03df335391cbad",
-      "lastmod": "2026-12-04",
+      "hash": "a19a69773793686cc3f5a096f210cfb35edcc6b1ea24a4a272d2b0dbaba01cc9",
+      "lastmod": "2026-12-05",
       "admitted": true
     },
     "/bars/fl/naples/index.html": {
@@ -1751,18 +1749,18 @@
       "lastmod": "2026-12-04"
     },
     "/bars/fl/naples/kava-culture-golden-gate/index.html": {
-      "hash": "032ee0cf9d5ab2b459d8955d6d92190675637fbc9bd8f118ed1413d14758f8d9",
-      "lastmod": "2026-12-04",
+      "hash": "d7d787e8d1dbec9c10eba02724f105e466d38ef22624fa4c2308df65b3a5b477",
+      "lastmod": "2026-12-05",
       "admitted": true
     },
     "/bars/fl/naples/kava-culture-naples/index.html": {
-      "hash": "9c87013354a3bff00786541f40a39096867e6c8ee9bec0e3faf09798ef0ff492",
-      "lastmod": "2026-12-04",
+      "hash": "7da58efb1a1ed78bb95cfa7c25543cf0b1cf3732b3d355585cc3a09491971d80",
+      "lastmod": "2026-12-05",
       "admitted": true
     },
     "/bars/fl/naples/kava-luv-social-lounge-7r1j7r/index.html": {
-      "hash": "61ed0abc4d06e8ea9097e1807795a9037fb1785f4e2f43cad2cf83804dc317aa",
-      "lastmod": "2026-12-04",
+      "hash": "2b887bd8d0c2b6431f8e3849d700c860d426937933e8446120cb7ab8bd6c3d23",
+      "lastmod": "2026-12-05",
       "admitted": true
     },
     "/bars/fl/naples/kava-luv-social-lounge/index.html": {
@@ -1773,8 +1771,7 @@
     "/bars/fl/naples/nectar-lab-kava-bar/index.html": {
       "hash": "d2376bb145e6afcc5229f929a4ca60497c790416c93ad1ce3e4a902cd8da3ac7",
       "lastmod": "2026-12-04",
-      "admitted": true,
-      "thin": true
+      "removedOn": "2026-12-05"
     },
     "/bars/fl/neptune-beach/dragonfly-lounge-cannabis-kava-and-kratom/index.html": {
       "hash": "4037492a5ac1e08e5f0ad00a528f2d9ace8cceb8201727c6620799a47dadc385",
@@ -2003,8 +2000,8 @@
       "lastmod": "2026-12-04"
     },
     "/bars/fl/plant-city/yerb-labs-kava-lounge-and-smoke-shop/index.html": {
-      "hash": "f7e97d1045e1d7ccd120bdcd4a613ec1b2b7bb1a78fed255939a73f4880d098a",
-      "lastmod": "2026-12-04",
+      "hash": "9b552985d9093962db68ae6498d6fa73b0684f6e3f5d846a1c7e2efb0b0597b2",
+      "lastmod": "2026-12-05",
       "admitted": true
     },
     "/bars/fl/pompano-beach/awa-na-kava-and-hookah-lounge/index.html": {
@@ -2066,18 +2063,18 @@
       "lastmod": "2026-12-04"
     },
     "/bars/fl/port-st-lucie/island-root-kava-bar-port-saint-lucie/index.html": {
-      "hash": "324dd47ee59fe85ec4c4ae165570588c0e944ab1884dddc1cfe1a974d1f48122",
-      "lastmod": "2026-12-04",
+      "hash": "ea7ddc7e045789b0cbedce77e5742d5eceb013215225b55b89b38df3677894f8",
+      "lastmod": "2026-12-05",
       "admitted": true
     },
     "/bars/fl/port-st-lucie/island-root-kava-bar-st-lucie-west/index.html": {
-      "hash": "a33381c92a305481bd9e8962efe600638cf6c94bbb06ff8436c5d3e06a26d6e5",
-      "lastmod": "2026-12-04",
+      "hash": "000891eba293f2c0aa8923c0e6748ccd4d4b2bf298e09c12ab2e1f32fd4b4b2a",
+      "lastmod": "2026-12-05",
       "admitted": true
     },
     "/bars/fl/port-st-lucie/kava-kat/index.html": {
-      "hash": "a4e8fdf73222073d4d07f78a3e5106078cd728eedd27c331aa4f31e4c343033a",
-      "lastmod": "2026-12-04",
+      "hash": "f4d7986b0e8c20d5e8e1e91c51c391b12649c13fc811e0306abd57b6ca934e14",
+      "lastmod": "2026-12-05",
       "admitted": true,
       "thin": true
     },
@@ -2089,23 +2086,21 @@
     "/bars/fl/port-st-lucie/mr-smoke-port-st-lucie/index.html": {
       "hash": "0d25cfe1ffa9c221e90fe5b9b84b5767c89a7dd0bea5fde2ca1215cfe18542b9",
       "lastmod": "2026-12-04",
-      "admitted": true,
-      "thin": true
+      "removedOn": "2026-12-05"
     },
     "/bars/fl/port-st-lucie/peace-avenue-smokeshop/index.html": {
       "hash": "e9fd27b486f7ec56517de2cbf65248a3e56fb8a0fcf382d3571b6c2b98faa0c5",
       "lastmod": "2026-12-04",
-      "admitted": true,
-      "thin": true
+      "removedOn": "2026-12-05"
     },
     "/bars/fl/port-st-lucie/shaka-kava-772/index.html": {
-      "hash": "6bfa3a32c8f01bac90c0c923bab6d85c6b0e661644ca78ead937d564161e62e6",
-      "lastmod": "2026-12-04",
+      "hash": "a8bb9d892965da3a09008cdb8ac4c2c389cffa5626738710fef734e94cc24756",
+      "lastmod": "2026-12-05",
       "admitted": true
     },
     "/bars/fl/port-st-lucie/the-brass-rabbit/index.html": {
-      "hash": "751ff533d7077348e5d575808df72ac1f1cc8e7534ca8badcf371cb5cac63906",
-      "lastmod": "2026-12-04",
+      "hash": "35b19f22b302accdca04e392cb1d7f5682f639f369de77d59d751693ea2c381c",
+      "lastmod": "2026-12-05",
       "admitted": true
     },
     "/bars/fl/punta-gorda/downtown-kava/index.html": {
@@ -2212,27 +2207,25 @@
     "/bars/fl/sebastian/greenzone-x-smoke-shop/index.html": {
       "hash": "fea1de4cc58507259965ee23be04b44e70c0a01b16b827d598a98d62cdb105a3",
       "lastmod": "2026-12-04",
-      "admitted": true,
-      "thin": true
+      "removedOn": "2026-12-05"
     },
     "/bars/fl/sebastian/index.html": {
       "hash": "a0b507e705d503a18100ac7e3353ad80c7b009f7fa6058e34cf59ef63280c1c9",
       "lastmod": "2026-12-04"
     },
     "/bars/fl/sebastian/island-root-kava-bar-sebastian/index.html": {
-      "hash": "e7d04f9ea89f20250c5c7ea3cf648d77c8d694c0227d736b8062b5d871f23238",
-      "lastmod": "2026-12-04",
+      "hash": "017ef2191fcdd98a1907e987a2b74fee10680960d0ec752914890f86ded9c2f5",
+      "lastmod": "2026-12-05",
       "admitted": true
     },
     "/bars/fl/sebastian/sebastian-riverfront-vape-and-taphouse/index.html": {
       "hash": "7ad90a76fb6f39155f400054348e753fd0bdc3c968075cf2a729b46f1d2be5a7",
       "lastmod": "2026-12-04",
-      "admitted": true,
-      "thin": true
+      "removedOn": "2026-12-05"
     },
     "/bars/fl/sebastian/valhalla-social-lounge/index.html": {
-      "hash": "60bca370a727f97dde787a413eb89c7333cf527eb69524ac9300eb69e76fd567",
-      "lastmod": "2026-12-04",
+      "hash": "21551560622418e58a142b65d8874b209ccc1158c846727b771ece18af5463bd",
+      "lastmod": "2026-12-05",
       "admitted": true
     },
     "/bars/fl/seminole/driftwood-kava-and-roastery/index.html": {
@@ -2403,8 +2396,8 @@
       "admitted": true
     },
     "/bars/fl/tampa/bull-smoke-shop-and-kava-bar/index.html": {
-      "hash": "aab35e7fc499159b3e2c6f8a52639a5e7ed7625ee11f58ed86ae59527a930d74",
-      "lastmod": "2026-12-04",
+      "hash": "b9171bb485610c64ef0e261107e5c2fc7ef92af973dcd8c2bfe78679227e376e",
+      "lastmod": "2026-12-05",
       "admitted": true
     },
     "/bars/fl/tampa/dignitary-cafe/index.html": {
@@ -2438,8 +2431,8 @@
       "admitted": true
     },
     "/bars/fl/tampa/index.html": {
-      "hash": "53d44c2182de6a1a8946cf99c650c13406f4b7187e09a32d5e584807064c7287",
-      "lastmod": "2026-12-04"
+      "hash": "cfec57dff1df3c5ec5f17cb74cfa5bf0a2355d14cfc898954b27227409bcb7de",
+      "lastmod": "2026-12-05"
     },
     "/bars/fl/tampa/indica-cafe-kava-bar/index.html": {
       "hash": "8e3f29964568929d578f0baffdcb77d01bc26700da7cb29b3877292b8b5afbce",
@@ -2473,22 +2466,22 @@
       "thin": true
     },
     "/bars/fl/tampa/the-muddy-root-kava-cafe/index.html": {
-      "hash": "c45ad79eeebe218a0672d583838424724d501cc66abcf7d98f8d3bccb0bbff0a",
-      "lastmod": "2026-12-04",
+      "hash": "90dc36393407738e1ff5ee886416596adb2ffe083317005879bc375a0fef5b4b",
+      "lastmod": "2026-12-05",
       "admitted": true
     },
     "/bars/fl/tampa/twist-kava-cafe/index.html": {
-      "hash": "eea8ecaf5ff196abc37253a2448d56705a9fe4e71fc4307922fedc14c3739caf",
-      "lastmod": "2026-12-04",
+      "hash": "983cdfc39f5bbf41012b5df4f090f4622f1ab8ee9b9d324fd21afc2ce1185578",
+      "lastmod": "2026-12-05",
       "admitted": true
     },
     "/bars/fl/temple-terrace/index.html": {
-      "hash": "bc55c5299a7f549659daaf41d0151994676735cec29db368b847efb3c396e2f5",
-      "lastmod": "2026-12-04"
+      "hash": "3fbd800af8fb40d9d37fdc51f943131c7e70ebd48637331805ad36c2aa172d09",
+      "lastmod": "2026-12-05"
     },
     "/bars/fl/temple-terrace/insomnia-isg-kava-bar-and-lounge/index.html": {
-      "hash": "c7b2bad45568e0c5338e363e0066cfb6a3e1d2add53f0a2b71a3dd3baaa29582",
-      "lastmod": "2026-12-04",
+      "hash": "e0c15fd11f158c4b940b6fcb15107102c8f8f5c0c7272acf03705f0709617e2c",
+      "lastmod": "2026-12-05",
       "admitted": true
     },
     "/bars/fl/titusville/index.html": {
@@ -2534,8 +2527,8 @@
       "lastmod": "2026-12-04"
     },
     "/bars/fl/wesley-chapel/xpress-smoke-shop-and-kava-bar/index.html": {
-      "hash": "cc33c428a343badbdbb15497be750f12bd68daae29993e979ae16337f349907f",
-      "lastmod": "2026-12-04",
+      "hash": "5ed84013a63e06288cadf77666cdff79a9af4bb71c3fc2fdd8964495da1b3756",
+      "lastmod": "2026-12-05",
       "admitted": true,
       "thin": true
     },
@@ -2591,8 +2584,8 @@
       "lastmod": "2026-12-04"
     },
     "/bars/fl/winter-haven/smoke-and-brews-smokeshop-and-kratom-kava-bar/index.html": {
-      "hash": "d9a1d0ac3d90e38cf5ae5fe5c4aaa8b1ed1fef4720087e8f4aa60995e28c94f2",
-      "lastmod": "2026-12-04",
+      "hash": "b64bedecef33958f6b4642467f9bffa3e752304ef0ae5e6372d3454f1852d7ca",
+      "lastmod": "2026-12-05",
       "admitted": true
     },
     "/bars/fl/winter-park/civil-vapes-kava-bar/index.html": {
@@ -2718,13 +2711,13 @@
       "admitted": true
     },
     "/bars/mi/auburn-hills/detroit-kava-bar/index.html": {
-      "hash": "6464bbd7b6287413b1b000c2bb7853fa10dd2263978536ec743cceaf26ef21a3",
-      "lastmod": "2026-12-04",
+      "hash": "ef8bd3cae33137b59cc960d255d4087412b4569d91a28a4680db31f41aea6474",
+      "lastmod": "2026-12-05",
       "admitted": true
     },
     "/bars/mi/auburn-hills/index.html": {
-      "hash": "09a568b75f493aad4fda2236bb67493113f9a42bfb7a4e77a715690d9c3dde4b",
-      "lastmod": "2026-12-04"
+      "hash": "47e0b358942b4a7c7388d5d8e6244e95287b91bec90e4b11c6bca28f60494e00",
+      "lastmod": "2026-12-05"
     },
     "/bars/mi/detroit/impel-java/index.html": {
       "hash": "82c03cb862f64895931edb36f840e33332d3cf59dffecc4ee4afee7b12a6a957",
@@ -2818,8 +2811,8 @@
       "admitted": true
     },
     "/bars/nc/charlotte/green-room/index.html": {
-      "hash": "f30d7887e3a677b680cc62e4a00ad97fa59c4d869bb3ddd943545247aba4c915",
-      "lastmod": "2026-12-04",
+      "hash": "99e2d047c33b7dce1e57c0206c1a15336878c92383902168cec1840fbaa9955b",
+      "lastmod": "2026-12-05",
       "admitted": true,
       "thin": true
     },
@@ -2828,24 +2821,23 @@
       "lastmod": "2026-12-04"
     },
     "/bars/nc/charlotte/infused-charlotte/index.html": {
-      "hash": "ee32d8ba69d9e574f17a3ebbd4d9dc17a644130e6e6fa155bd83043bad769de2",
-      "lastmod": "2026-12-04",
+      "hash": "0a29cb2f913b91668c7e45165309dfb3bffd8203af6ed9b755ba716fa7ab6640",
+      "lastmod": "2026-12-05",
       "admitted": true
     },
     "/bars/nc/charlotte/taboo-lounge-and-hookah-bar/index.html": {
       "hash": "2c0ca38ffb461513ea88e0061dca468c111df7d61d004f80df65e7182195c4f6",
       "lastmod": "2026-12-04",
-      "admitted": true,
-      "thin": true
+      "removedOn": "2026-12-05"
     },
     "/bars/nc/charlotte/the-peace-pipe/index.html": {
-      "hash": "e6389f35a2b215edcf351700b6239c809b78cfd708513bf98365dc82c5faff6b",
-      "lastmod": "2026-12-04",
+      "hash": "3999a3b12a500c5fd44ad2c0d8935fbbd3009ff358fec2a5b3a1a92c0562e7ca",
+      "lastmod": "2026-12-05",
       "admitted": true
     },
     "/bars/nc/charlotte/vibe-cafe-and-wine-bar/index.html": {
-      "hash": "b76b2d16527d111506d803f038270f7fc865b16d5ddfb9a8da6e2af72e483154",
-      "lastmod": "2026-12-04",
+      "hash": "7f8e9ec4c802f62f3eec62952ef70c807e249198b9ec7c23a6ecbdc846cdf2c7",
+      "lastmod": "2026-12-05",
       "admitted": true
     },
     "/bars/nc/conover/index.html": {
@@ -2898,8 +2890,8 @@
       "lastmod": "2026-12-04"
     },
     "/bars/nc/lowell/north-main-kava-bar/index.html": {
-      "hash": "e436031bc02b6a8ee35be47d2db6b81c1c924dd611e015a16ccf1085f857d92e",
-      "lastmod": "2026-12-04",
+      "hash": "15800d46a4f7591d0180eefe81ea8df098d62ce0ebdee5f3c9e26d46764514a8",
+      "lastmod": "2026-12-05",
       "admitted": true
     },
     "/bars/nc/morganton/index.html": {
@@ -3091,18 +3083,18 @@
       "admitted": true
     },
     "/bars/sc/index.html": {
-      "hash": "a4ffe97296f94e8dbd9d0abdbf2e91d2a39310ac08e024c9b792eadeb808cdc6",
-      "lastmod": "2026-12-04"
+      "hash": "b0132d4f4b5c3c1fe03a6b67ab7ea950b3e5d77c85622bb1abf4e16a94fd0095",
+      "lastmod": "2026-12-05"
     },
     "/bars/sc/myrtle-beach/index.html": {
       "hash": "b52462672f9e12b297f6d60f921240463767ed355c703f7c0b940e636dd792dc",
-      "lastmod": "2026-12-04"
+      "lastmod": "2026-12-04",
+      "removedOn": "2026-12-05"
     },
     "/bars/sc/myrtle-beach/naar-hookah-cafe-and-smoke-shop/index.html": {
       "hash": "7931c2cae46d0f0313b769c21bd029d1fe53bf5f01c931d89ea792200d233926",
       "lastmod": "2026-12-04",
-      "admitted": true,
-      "thin": true
+      "removedOn": "2026-12-05"
     },
     "/bars/sc/spartanburg/index.html": {
       "hash": "1861a186f6d8e86c6e0e5786e685ecc40796a4c2524f40c28aa72c8a33879c6b",
@@ -3197,8 +3189,8 @@
       "admitted": true
     },
     "/bars/tx/austin/index.html": {
-      "hash": "dd3f529e13208bd2b7f7ca21572d65467f9c27e2ddad49adca871700982caddf",
-      "lastmod": "2026-12-04"
+      "hash": "e63e0b61d7603a2c0507720fbe47527e8a5e1b985d758c7df9bcc1284ca1a363",
+      "lastmod": "2026-12-05"
     },
     "/bars/tx/austin/lazy-bones-kava/index.html": {
       "hash": "6ef33b639fc7f999d950a04086ea96dad723078a4181b6a432f94006f6aaeb13",
@@ -3206,13 +3198,13 @@
       "admitted": true
     },
     "/bars/tx/austin/squarerut-kava-bar/index.html": {
-      "hash": "4fff82f82753ca2b92361001a30bdad814dee1c19afcf2876922fe7dd4eabaa0",
-      "lastmod": "2026-12-04",
+      "hash": "bb196f008ffcd717e09913103710d903b6b9b8f397bdaa312be458df5232fae6",
+      "lastmod": "2026-12-05",
       "admitted": true
     },
     "/bars/tx/austin/taano-house/index.html": {
-      "hash": "4ea355018c5fe722ff23cf5926954df9c3bede8e0471a6a8e4f81ea25b063fa0",
-      "lastmod": "2026-12-04",
+      "hash": "b5ed7eaa5534d3bf3b3f0056c0e5a5aa18de32116555c5e585e7b53ad29087b5",
+      "lastmod": "2026-12-05",
       "admitted": true,
       "thin": true
     },
@@ -3225,17 +3217,16 @@
     "/bars/tx/austin/the-herb-bar/index.html": {
       "hash": "ee808b7d2c372a61decacde931adf1de6bd1a55a3325f1f1a7bc258f80eb8168",
       "lastmod": "2026-12-04",
-      "admitted": true,
-      "thin": true
+      "removedOn": "2026-12-05"
     },
     "/bars/tx/austin/the-smoke-boutique-and-kava-bar/index.html": {
-      "hash": "e60936eca8f7588a2e569c190eb065eed5c35603f08f8f5e670821e0f2a64117",
-      "lastmod": "2026-12-04",
+      "hash": "552c80bd5e63d1515aa089355ab3a6dcb20dcde6a4246ced4dc994adfa68e464",
+      "lastmod": "2026-12-05",
       "admitted": true
     },
     "/bars/tx/austin/tulum-botanical-kava-and-kratom/index.html": {
-      "hash": "d33e3d08d96f0a330c2c3e818a587e9b1dd873077705d7c82c3568abe5e8769d",
-      "lastmod": "2026-12-04",
+      "hash": "c6cc612071d0d1d74a588b10bc566ca04e8bc2b72c57e1af09d395f7fedb54a3",
+      "lastmod": "2026-12-05",
       "admitted": true
     },
     "/bars/tx/dallas/index.html": {
@@ -3291,8 +3282,8 @@
       "thin": true
     },
     "/bars/tx/index.html": {
-      "hash": "c4cd712abe75cd84f0361d06d2a73e1c00766d8dd34b08bdc5c6a033b01a29e4",
-      "lastmod": "2026-12-04"
+      "hash": "4a61f2bc301aefeaa96202c6bd3175b69e2032192e2d442c0a5a2abd57753604",
+      "lastmod": "2026-12-05"
     },
     "/bars/tx/lewisville/index.html": {
       "hash": "3b5a0313e3fa8fa913dc4f6489474e6279d4ad0a6cb3fe47f685c867821d2352",
@@ -3313,17 +3304,17 @@
       "admitted": true
     },
     "/bars/wa/index.html": {
-      "hash": "8522aee1a343aad81f8c1e48f6853ae8fe00ad75474b043088733a13e85b29bc",
-      "lastmod": "2026-12-04"
+      "hash": "7ad14ac6a1b384ae89f68c251a514d80886426d2bf76fadc14fec8a4a8e29dbc",
+      "lastmod": "2026-12-05"
     },
     "/bars/wa/olympia/bula-bar/index.html": {
-      "hash": "34435ee04750960f9892f3fce742cae62c545860bdfb66ef801094e3d896435a",
-      "lastmod": "2026-12-04",
+      "hash": "2bb05df4bbd2d0b0ad0ba7ab1fa33246547f0959f52fd966cb0e00d34632f868",
+      "lastmod": "2026-12-05",
       "admitted": true
     },
     "/bars/wa/olympia/index.html": {
-      "hash": "0d5b3a8efddb0c77fd91884dc867f95a30ebffc77d81f5dc1a05be2aa5af9d83",
-      "lastmod": "2026-12-04"
+      "hash": "fd4bc5647c15f9270ee3a50385a1658bf692f3523c0d2b18ea5f64be39afce0d",
+      "lastmod": "2026-12-05"
     },
     "/bars/wa/seattle/index.html": {
       "hash": "337d3a9971243028d128762435617260873d4f12b3257078665de320398485be",

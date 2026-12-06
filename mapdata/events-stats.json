@@ -1,7 +1,7 @@
 {
-  "generated": "2026-12-05T14:02:32Z",
+  "generated": "2026-12-06T14:14:35Z",
   "totals": {
-    "events": 643,
+    "events": 644,
     "bars": 187,
     "states": 15,
     "cities": 109
@@ -11,14 +11,14 @@
     119,
     106,
     92,
-    102,
+    103,
     82,
     62
   ],
   "byType": [
     {
       "type": "Games",
-      "events": 199
+      "events": 200
     },
     {
       "type": "Specials",
@@ -57,7 +57,7 @@
     {
       "st": "FL",
       "name": "Florida",
-      "events": 523,
+      "events": 524,
       "bars": 144
     },
     {
@@ -151,7 +151,7 @@
       30,
       41,
       32,
-      27,
+      28,
       29,
       20
     ],
@@ -231,7 +231,7 @@
   "excluded": {
     "duplicates": 3,
     "listings": 5,
-    "outsideMap": 43,
+    "outsideMap": 46,
     "invalid": 0
   },
   "vintage": "Vintage 2025 (July 1, 2025 resident population estimates)"

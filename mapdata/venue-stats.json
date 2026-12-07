@@ -1,21 +1,21 @@
 {
-  "generated": "2026-12-04T23:33:13Z",
+  "generated": "2026-12-07T16:43:55Z",
   "totals": {
-    "venues": 462,
-    "cities": 200,
-    "states": 22,
+    "venues": 482,
+    "cities": 208,
+    "states": 23,
     "lead": {
       "st": "FL",
-      "share": 0.669
+      "share": 0.664
     }
   },
   "byState": [
     {
       "st": "FL",
       "name": "Florida",
-      "venues": 309,
-      "cities": 100,
-      "per100k": 1.32
+      "venues": 320,
+      "cities": 102,
+      "per100k": 1.36
     },
     {
       "st": "CA",
@@ -32,24 +32,24 @@
       "per100k": 0.22
     },
     {
-      "st": "AZ",
-      "name": "Arizona",
-      "venues": 17,
-      "cities": 7,
-      "per100k": 0.22
-    },
-    {
       "st": "CO",
       "name": "Colorado",
-      "venues": 16,
-      "cities": 10,
-      "per100k": 0.27
+      "venues": 19,
+      "cities": 12,
+      "per100k": 0.32
+    },
+    {
+      "st": "AZ",
+      "name": "Arizona",
+      "venues": 18,
+      "cities": 7,
+      "per100k": 0.24
     },
     {
       "st": "TX",
       "name": "Texas",
-      "venues": 15,
-      "cities": 7,
+      "venues": 17,
+      "cities": 9,
       "per100k": 0.05
     },
     {
@@ -67,6 +67,20 @@
       "per100k": 0.04
     },
     {
+      "st": "NY",
+      "name": "NY",
+      "venues": 4,
+      "cities": 3,
+      "per100k": null
+    },
+    {
+      "st": "OH",
+      "name": "Ohio",
+      "venues": 4,
+      "cities": 4,
+      "per100k": 0.03
+    },
+    {
       "st": "OR",
       "name": "Oregon",
       "venues": 4,
@@ -79,20 +93,6 @@
       "venues": 4,
       "cities": 3,
       "per100k": 0.07
-    },
-    {
-      "st": "NY",
-      "name": "NY",
-      "venues": 3,
-      "cities": 3,
-      "per100k": null
-    },
-    {
-      "st": "OH",
-      "name": "Ohio",
-      "venues": 3,
-      "cities": 3,
-      "per100k": 0.03
     },
     {
       "st": "GA",
@@ -151,6 +151,13 @@
       "per100k": 0.02
     },
     {
+      "st": "MT",
+      "name": "MT",
+      "venues": 1,
+      "cities": 1,
+      "per100k": null
+    },
+    {
       "st": "NM",
       "name": "NM",
       "venues": 1,
@@ -172,24 +179,24 @@
       "venues": 17
     },
     {
+      "city": "Fort Lauderdale",
+      "st": "FL",
+      "venues": 14
+    },
+    {
+      "city": "Fort Myers",
+      "st": "FL",
+      "venues": 14
+    },
+    {
       "city": "St. Petersburg",
       "st": "FL",
       "venues": 14
     },
     {
-      "city": "Fort Lauderdale",
-      "st": "FL",
-      "venues": 13
-    },
-    {
-      "city": "Fort Myers",
-      "st": "FL",
-      "venues": 13
-    },
-    {
       "city": "Melbourne",
       "st": "FL",
-      "venues": 12
+      "venues": 13
     },
     {
       "city": "Jacksonville",
@@ -212,7 +219,7 @@
       "venues": 8
     },
     {
-      "city": "Clearwater",
+      "city": "Boynton Beach",
       "st": "FL",
       "venues": 7
     }
@@ -224,15 +231,15 @@
         "venues": 7
       },
       {
+        "city": "Tempe",
+        "venues": 3
+      },
+      {
         "city": "Tucson",
         "venues": 3
       },
       {
         "city": "Mesa",
-        "venues": 2
-      },
-      {
-        "city": "Tempe",
         "venues": 2
       },
       {
@@ -360,12 +367,12 @@
         "venues": 4
       },
       {
-        "city": "Lakewood",
+        "city": "Denver",
         "venues": 3
       },
       {
-        "city": "Denver",
-        "venues": 2
+        "city": "Lakewood",
+        "venues": 3
       },
       {
         "city": "Englewood",
@@ -376,11 +383,19 @@
         "venues": 1
       },
       {
+        "city": "Golden",
+        "venues": 1
+      },
+      {
         "city": "Grand Junction",
         "venues": 1
       },
       {
         "city": "Greeley",
+        "venues": 1
+      },
+      {
+        "city": "Littleton",
         "venues": 1
       },
       {
@@ -402,20 +417,20 @@
         "venues": 17
       },
       {
+        "city": "Fort Lauderdale",
+        "venues": 14
+      },
+      {
+        "city": "Fort Myers",
+        "venues": 14
+      },
+      {
         "city": "St. Petersburg",
         "venues": 14
       },
       {
-        "city": "Fort Lauderdale",
-        "venues": 13
-      },
-      {
-        "city": "Fort Myers",
-        "venues": 13
-      },
-      {
         "city": "Melbourne",
-        "venues": 12
+        "venues": 13
       },
       {
         "city": "Jacksonville",
@@ -434,7 +449,15 @@
         "venues": 8
       },
       {
+        "city": "Boynton Beach",
+        "venues": 7
+      },
+      {
         "city": "Clearwater",
+        "venues": 7
+      },
+      {
+        "city": "Davie",
         "venues": 7
       },
       {
@@ -444,14 +467,6 @@
       {
         "city": "Stuart",
         "venues": 7
-      },
-      {
-        "city": "Boynton Beach",
-        "venues": 6
-      },
-      {
-        "city": "Davie",
-        "venues": 6
       },
       {
         "city": "Miami",
@@ -510,11 +525,19 @@
         "venues": 3
       },
       {
+        "city": "Cocoa Beach",
+        "venues": 3
+      },
+      {
         "city": "Coral Springs",
         "venues": 3
       },
       {
         "city": "Daytona Beach",
+        "venues": 3
+      },
+      {
+        "city": "DeLand",
         "venues": 3
       },
       {
@@ -543,10 +566,6 @@
       },
       {
         "city": "Brandon",
-        "venues": 2
-      },
-      {
-        "city": "Cocoa Beach",
         "venues": 2
       },
       {
@@ -614,6 +633,10 @@
         "venues": 2
       },
       {
+        "city": "Tallahassee",
+        "venues": 2
+      },
+      {
         "city": "Winter Park",
         "venues": 2
       },
@@ -631,10 +654,6 @@
       },
       {
         "city": "Cutler Bay",
-        "venues": 1
-      },
-      {
-        "city": "DeLand",
         "venues": 1
       },
       {
@@ -710,6 +729,10 @@
         "venues": 1
       },
       {
+        "city": "Oakland Park",
+        "venues": 1
+      },
+      {
         "city": "Ocala",
         "venues": 1
       },
@@ -742,6 +765,10 @@
         "venues": 1
       },
       {
+        "city": "Plantation",
+        "venues": 1
+      },
+      {
         "city": "Port Charlotte",
         "venues": 1
       },
@@ -759,10 +786,6 @@
       },
       {
         "city": "Seminole",
-        "venues": 1
-      },
-      {
-        "city": "Tallahassee",
         "venues": 1
       },
       {
@@ -870,6 +893,24 @@
         "venues": 1
       }
     ],
+    "OH": [
+      {
+        "city": "Alliance",
+        "venues": 1
+      },
+      {
+        "city": "Cleveland",
+        "venues": 1
+      },
+      {
+        "city": "Lakewood",
+        "venues": 1
+      },
+      {
+        "city": "Toledo",
+        "venues": 1
+      }
+    ],
     "TX": [
       {
         "city": "Austin",
@@ -888,6 +929,10 @@
         "venues": 2
       },
       {
+        "city": "Arlington",
+        "venues": 1
+      },
+      {
         "city": "Denton",
         "venues": 1
       },
@@ -897,6 +942,10 @@
       },
       {
         "city": "San Antonio",
+        "venues": 1
+      },
+      {
+        "city": "Spring",
         "venues": 1
       }
     ],
@@ -925,20 +974,6 @@
     "PA": [
       {
         "city": "Philadelphia",
-        "venues": 1
-      }
-    ],
-    "OH": [
-      {
-        "city": "Alliance",
-        "venues": 1
-      },
-      {
-        "city": "Lakewood",
-        "venues": 1
-      },
-      {
-        "city": "Toledo",
         "venues": 1
       }
     ],
@@ -1009,7 +1044,7 @@
     "NY": [
       {
         "city": "Brooklyn",
-        "venues": 1
+        "venues": 2
       },
       {
         "city": "Lindenhurst",
@@ -1059,6 +1094,12 @@
     "NM": [
       {
         "city": "Santa Fe",
+        "venues": 1
+      }
+    ],
+    "MT": [
+      {
+        "city": "Billings",
         "venues": 1
       }
     ]

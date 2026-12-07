@@ -13,6 +13,13 @@
   "match": "Non_Exact",
   "addr": "138 University Ave, Clarksville, TN 37040"
  },
+ "ChIJ-987DggP3ogRcAUmhkVVPRs": {
+  "lat": 28.12159,
+  "lng": -80.64565,
+  "src": "census",
+  "match": "Non_Exact",
+  "addr": "1565 Sarno Rd Ste d, Melbourne, FL 32935"
+ },
  "ChIJ-9JlKfWr2YgRpKAQaF0ushQ": {
   "lat": 26.0528,
   "lng": -80.14375,
@@ -258,6 +265,13 @@
   "match": "Exact",
   "addr": "500 W Main St Ste 400, Hendersonville, TN 37075"
  },
+ "ChIJ58tSc0317IgRF0-ePyLgpZE": {
+  "lat": 30.45512,
+  "lng": -84.28064,
+  "src": "census",
+  "match": "Exact",
+  "addr": "1223 N Monroe St, Tallahassee, FL 32303"
+ },
  "ChIJ5QCSZ9HkwogRtkuIIHA4UXY": {
   "lat": 27.86588,
   "lng": -82.72881,
@@ -454,6 +468,13 @@
   "match": "Exact",
   "addr": "2711 E Thousand Oaks Blvd, Thousand Oaks, CA 91362"
  },
+ "ChIJ7e5ghBYJK4cRkbfHFp-7bVg": {
+  "lat": 33.40757,
+  "lng": -111.9174,
+  "src": "census",
+  "match": "Exact",
+  "addr": "1320 E Broadway Rd Ste 108, Tempe, AZ 85282"
+ },
  "ChIJ818GsNtD24gRIciJ79wFpeQ": {
   "lat": 26.68581,
   "lng": -81.90437,
@@ -530,6 +551,13 @@
   "src": "census",
   "match": "Exact",
   "addr": "4-1495 Kuhio Hwy, Kapaʻa, HI 96746"
+ },
+ "ChIJ9ddrkVljSFMRQ0ikK5UOZUM": {
+  "lat": 45.75703,
+  "lng": -108.59749,
+  "src": "census",
+  "match": "Exact",
+  "addr": "3225 Rosebud Dr, Billings, MT 59102"
  },
  "ChIJ9ensVgMD2YgRUXxHB8--8Co": {
   "lat": 26.18244,
@@ -663,6 +691,13 @@
   "src": "census",
   "match": "Exact",
   "addr": "722 N Sumner St, Portland, OR 97217"
+ },
+ "ChIJCzEZ5pQB2YgRexN7VwTFhQc": {
+  "lat": 26.14482,
+  "lng": -80.14062,
+  "src": "census",
+  "match": "Exact",
+  "addr": "1444 NE 4th Ave, Fort Lauderdale, FL 33304"
  },
  "ChIJD0sLgkWpK4cRZNWfXY0ge0k": {
   "lat": 33.34809,
@@ -810,6 +845,13 @@
   "src": "nominatim",
   "match": "amenity",
   "addr": "705A Cleveland St, Sebastian, FL 32958"
+ },
+ "ChIJFXE8Zr01R4YRICwLHnCHAqQ": {
+  "lat": 30.07957,
+  "lng": -95.41882,
+  "src": "census",
+  "match": "Exact",
+  "addr": "206 Main St, Spring, TX 77373"
  },
  "ChIJFc0Bu68BK4cR8WUMPnVUv_o": {
   "lat": 33.23344,
@@ -1021,6 +1063,13 @@
   "match": "Non_Exact",
   "addr": "13601 66th St N, Largo, FL 33771"
  },
+ "ChIJJWPLjRgd54gR1137gn8ewDE": {
+  "lat": 29.05751,
+  "lng": -81.2962,
+  "src": "census",
+  "match": "Exact",
+  "addr": "495 Old Daytona Rd, DeLand, FL 32724"
+ },
  "ChIJJYFeNwCp2YgRFLJXXa7gmRM": {
   "lat": 26.06749,
   "lng": -80.2321,
@@ -1118,6 +1167,13 @@
   "src": "census",
   "match": "Exact",
   "addr": "1372 Highland Ave, Melbourne, FL 32935"
+ },
+ "ChIJLwbuPwAd3ogRXnn6zteM4II": {
+  "lat": 28.3282,
+  "lng": -80.61025,
+  "src": "census",
+  "match": "Exact",
+  "addr": "625 N Atlantic Ave, Cocoa Beach, FL 32931"
  },
  "ChIJLzksvQwd2YgR2VhSEHfy8U4": {
   "lat": 26.27558,
@@ -1637,6 +1693,13 @@
   "match": "Exact",
   "addr": "4727 66th St N, Kenneth City, FL 33709"
  },
+ "ChIJTezir9OFa4cRdUfotKe-Y7U": {
+  "lat": 39.74464,
+  "lng": -105.14244,
+  "src": "census",
+  "match": "Exact",
+  "addr": "1821 Youngfield St, Golden, CO 80401"
+ },
  "ChIJTxXAP-hX24gRCjq8wMcyVEo": {
   "lat": 26.94554,
   "lng": -82.0572,
@@ -1693,6 +1756,20 @@
   "match": "Exact",
   "addr": "9630 Stirling Rd Ste 104, Hollywood, FL 33024"
  },
+ "ChIJV0NiHnV9bIcRpqNp1zvFDIE": {
+  "lat": 39.74021,
+  "lng": -104.92336,
+  "src": "census",
+  "match": "Exact",
+  "addr": "5501 E Colfax Ave, Denver, CO 80220"
+ },
+ "ChIJV0yAshcb54gRrYZD2mTp050": {
+  "lat": 29.03532,
+  "lng": -81.3245,
+  "src": "census",
+  "match": "Exact",
+  "addr": "502 N Spring Garden Ave #1, DeLand, FL 32720"
+ },
  "ChIJV1Pba14LK4cRfyGtO3UZyCs": {
   "lat": 33.48611,
   "lng": -111.90897,
@@ -1713,6 +1790,13 @@
   "src": "census",
   "match": "Exact",
   "addr": "28700 Mission Blvd, Hayward, CA 94544"
+ },
+ "ChIJVViA7zYV24gR1lyMkI7WShI": {
+  "lat": 26.4696,
+  "lng": -81.79162,
+  "src": "nominatim",
+  "match": "shop",
+  "addr": "18731 Three Oaks Pkwy, Fort Myers, FL 33967"
  },
  "ChIJVZ7b9P6p2YgRrm8crrH9lMI": {
   "lat": 26.06084,
@@ -1798,6 +1882,13 @@
   "match": "Non_Exact",
   "addr": "15425 S 48th St St #116, Phoenix, AZ 85044"
  },
+ "ChIJXT6hkoEH2YgRxlqQYa3Pa08": {
+  "lat": 26.10306,
+  "lng": -80.25017,
+  "src": "census",
+  "match": "Exact",
+  "addr": "1483 S University Dr, Plantation, FL 33324"
+ },
  "ChIJXwHVM04V24gRFHaBB0dA3wY": {
   "lat": 26.51245,
   "lng": -81.86295,
@@ -1846,6 +1937,13 @@
   "src": "census",
   "match": "Exact",
   "addr": "3516 NE 15th Ave, Portland, OR 97212"
+ },
+ "ChIJY9wAJMUB2YgR_oDl2PX7YWs": {
+  "lat": 26.16658,
+  "lng": -80.13501,
+  "src": "census",
+  "match": "Exact",
+  "addr": "868 E Oakland Park Blvd, Oakland Park, FL 33334"
  },
  "ChIJYRJbv6BhXIYRUoDutvycfw4": {
   "lat": 29.54875,
@@ -2498,6 +2596,13 @@
   "match": "Exact",
   "addr": "515 W Oakland Park Blvd, Wilton Manors, FL 33311"
  },
+ "ChIJiwnRaPOBbIcROvZ-m0h17wk": {
+  "lat": 39.61221,
+  "lng": -105.01995,
+  "src": "census",
+  "match": "Exact",
+  "addr": "5767 S Rapp St, Littleton, CO 80120"
+ },
  "ChIJiyOciP8D2YgRfaXXAWonptM": {
   "lat": 26.23354,
   "lng": -80.12497,
@@ -2700,6 +2805,13 @@
   "src": "census",
   "match": "Exact",
   "addr": "191 Suydam St, Brooklyn, NY 11221"
+ },
+ "ChIJn3t-ZKmh2YgRgV35aumgAyM": {
+  "lat": 26.02932,
+  "lng": -80.36399,
+  "src": "census",
+  "match": "Exact",
+  "addr": "16642 Sheridan St, Davie, FL 33331"
  },
  "ChIJnTM2Y2Th2IgRXUw3H0wIax0": {
   "lat": 26.38608,
@@ -3009,6 +3121,20 @@
   "match": "Exact",
   "addr": "7703 W 92nd Ave, Westminster, CO 80021"
  },
+ "ChIJuYTUgs3xMIgRX2CMtzX42Ms": {
+  "lat": 41.48003,
+  "lng": -81.71413,
+  "src": "census",
+  "match": "Exact",
+  "addr": "4125 Lorain Ave, Cleveland, OH 44113"
+ },
+ "ChIJu_dtxqZ9ToYRTfQRKBDIVUE": {
+  "lat": 32.7378,
+  "lng": -97.10582,
+  "src": "census",
+  "match": "Exact",
+  "addr": "200 N Mesquite St Unit 119, Arlington, TX 76011"
+ },
  "ChIJuxEmA9HNwogRXqkCpRWPRKo": {
   "lat": 27.93571,
   "lng": -82.294,
@@ -3114,6 +3240,13 @@
   "match": "Exact",
   "addr": "112 E Boulder St, Colorado Springs, CO 80903"
  },
+ "ChIJwWZQI7BdwokRI_fvJsL2ZkQ": {
+  "lat": 40.70072,
+  "lng": -73.92992,
+  "src": "census",
+  "match": "Exact",
+  "addr": "82 Central Ave, Brooklyn, NY 11206"
+ },
  "ChIJwaVlA_FfrIkRj3Xd0xOXJjM": {
   "lat": 35.78911,
   "lng": -78.63442,
@@ -3218,6 +3351,13 @@
   "src": "census",
   "match": "Exact",
   "addr": "2395 SW 22nd St, Coral Gables, FL 33145"
+ },
+ "ChIJy-v5CYTf2IgRgUZTmvCbS_M": {
+  "lat": 26.53631,
+  "lng": -80.09071,
+  "src": "census",
+  "match": "Non_Exact",
+  "addr": "901 N Congress Ave D107, Boynton Beach, FL 33426"
  },
  "ChIJy0L5G-QZBYgRs9W7dCPOTmI": {
   "lat": 43.00642,

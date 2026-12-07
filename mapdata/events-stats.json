@@ -1,48 +1,48 @@
 {
-  "generated": "2026-12-06T14:14:35Z",
+  "generated": "2026-12-07T16:43:55Z",
   "totals": {
-    "events": 644,
-    "bars": 187,
-    "states": 15,
-    "cities": 109
+    "events": 689,
+    "bars": 206,
+    "states": 17,
+    "cities": 122
   },
   "byWeekday": [
-    80,
-    119,
-    106,
-    92,
-    103,
-    82,
-    62
+    83,
+    128,
+    113,
+    98,
+    110,
+    89,
+    68
   ],
   "byType": [
     {
       "type": "Games",
-      "events": 200
+      "events": 213
     },
     {
       "type": "Specials",
-      "events": 139
+      "events": 148
     },
     {
       "type": "Community",
-      "events": 110
+      "events": 119
     },
     {
       "type": "Trivia",
-      "events": 64
+      "events": 68
     },
     {
       "type": "Open mic",
-      "events": 53
+      "events": 57
     },
     {
       "type": "Music",
-      "events": 23
+      "events": 25
     },
     {
       "type": "Karaoke",
-      "events": 28
+      "events": 31
     },
     {
       "type": "Movie night",
@@ -50,15 +50,21 @@
     },
     {
       "type": "Art",
-      "events": 13
+      "events": 14
     }
   ],
   "byState": [
     {
       "st": "FL",
       "name": "Florida",
-      "events": 524,
-      "bars": 144
+      "events": 554,
+      "bars": 155
+    },
+    {
+      "st": "TX",
+      "name": "Texas",
+      "events": 27,
+      "bars": 10
     },
     {
       "st": "NC",
@@ -67,22 +73,16 @@
       "bars": 8
     },
     {
-      "st": "TX",
-      "name": "Texas",
-      "events": 20,
-      "bars": 8
-    },
-    {
       "st": "CO",
       "name": "Colorado",
-      "events": 19,
-      "bars": 6
+      "events": 22,
+      "bars": 9
     },
     {
       "st": "AZ",
       "name": "Arizona",
-      "events": 13,
-      "bars": 5
+      "events": 14,
+      "bars": 6
     },
     {
       "st": "CA",
@@ -121,6 +121,12 @@
       "bars": 1
     },
     {
+      "st": "OH",
+      "name": "Ohio",
+      "events": 3,
+      "bars": 1
+    },
+    {
       "st": "MO",
       "name": "Missouri",
       "events": 2,
@@ -129,6 +135,12 @@
     {
       "st": "ID",
       "name": "ID",
+      "events": 1,
+      "bars": 1
+    },
+    {
+      "st": "MT",
+      "name": "MT",
       "events": 1,
       "bars": 1
     },
@@ -148,47 +160,47 @@
   "typeByWeekday": {
     "Games": [
       20,
-      30,
-      41,
       32,
-      28,
-      29,
-      20
+      45,
+      34,
+      30,
+      30,
+      22
     ],
     "Specials": [
-      21,
-      36,
-      19,
       22,
+      37,
+      19,
       24,
-      8,
-      9
+      26,
+      10,
+      10
     ],
     "Community": [
-      20,
-      25,
-      8,
+      21,
+      28,
+      9,
       11,
-      12,
-      18,
-      16
+      13,
+      19,
+      18
     ],
     "Trivia": [
       5,
-      10,
+      12,
       18,
-      8,
-      19,
+      9,
+      20,
       4,
       0
     ],
     "Open mic": [
-      4,
-      9,
-      13,
+      5,
+      10,
+      14,
       8,
       10,
-      5,
+      6,
       4
     ],
     "Music": [
@@ -197,16 +209,16 @@
       3,
       2,
       3,
-      4,
-      7
+      5,
+      8
     ],
     "Karaoke": [
       1,
       3,
-      2,
       3,
-      4,
-      10,
+      3,
+      5,
+      11,
       5
     ],
     "Movie night": [
@@ -222,7 +234,7 @@
       2,
       2,
       0,
-      4,
+      5,
       1,
       3,
       1
@@ -231,7 +243,7 @@
   "excluded": {
     "duplicates": 3,
     "listings": 5,
-    "outsideMap": 46,
+    "outsideMap": 3,
     "invalid": 0
   },
   "vintage": "Vintage 2025 (July 1, 2025 resident population estimates)"

@@ -1,6 +1,10 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url>
+    <loc>https://kavacrawl.app/bars/tx/arlington/fools-kava-house/</loc>
+    <lastmod>2026-12-08</lastmod>
+  </url>
+  <url>
     <loc>https://kavacrawl.app/bars/tx/austin/lazy-bones-kava/</loc>
     <lastmod>2026-12-04</lastmod>
   </url>
@@ -18,7 +22,7 @@
   </url>
   <url>
     <loc>https://kavacrawl.app/bars/tx/dallas/the-kava-bar-oak-cliff/</loc>
-    <lastmod>2026-12-04</lastmod>
+    <lastmod>2026-12-08</lastmod>
   </url>
   <url>
     <loc>https://kavacrawl.app/bars/tx/dallas/the-kava-bar/</loc>
@@ -30,11 +34,11 @@
   </url>
   <url>
     <loc>https://kavacrawl.app/bars/tx/fort-worth/kava-culture-north-fort-worth/</loc>
-    <lastmod>2026-12-04</lastmod>
+    <lastmod>2026-12-08</lastmod>
   </url>
   <url>
     <loc>https://kavacrawl.app/bars/tx/fort-worth/the-kava-bar-fort-worth/</loc>
-    <lastmod>2026-12-04</lastmod>
+    <lastmod>2026-12-08</lastmod>
   </url>
   <url>
     <loc>https://kavacrawl.app/bars/tx/frisco/frisco-kava-bar/</loc>
@@ -47,5 +51,9 @@
   <url>
     <loc>https://kavacrawl.app/bars/tx/san-antonio/kavana-210/</loc>
     <lastmod>2026-12-04</lastmod>
+  </url>
+  <url>
+    <loc>https://kavacrawl.app/bars/tx/spring/elixir-lounge-kava-bar/</loc>
+    <lastmod>2026-12-08</lastmod>
   </url>
 </urlset>

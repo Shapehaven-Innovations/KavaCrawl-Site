@@ -1,5 +1,5 @@
 {
-  "generated": "2026-12-08T16:17:18Z",
+  "generated": "2026-12-09T18:44:31Z",
   "totals": {
     "events": 689,
     "bars": 206,
@@ -243,7 +243,7 @@
   "excluded": {
     "duplicates": 3,
     "listings": 5,
-    "outsideMap": 6,
+    "outsideMap": 7,
     "invalid": 0
   },
   "vintage": "Vintage 2025 (July 1, 2025 resident population estimates)"

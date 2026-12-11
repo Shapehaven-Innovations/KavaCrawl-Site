@@ -1,13 +1,13 @@
 {
-  "generated": "2026-12-09T18:44:31Z",
+  "generated": "2026-12-11T21:46:29Z",
   "totals": {
-    "events": 689,
+    "events": 690,
     "bars": 206,
     "states": 17,
     "cities": 122
   },
   "byWeekday": [
-    83,
+    84,
     128,
     113,
     98,
@@ -26,7 +26,7 @@
     },
     {
       "type": "Community",
-      "events": 119
+      "events": 120
     },
     {
       "type": "Trivia",
@@ -57,7 +57,7 @@
     {
       "st": "FL",
       "name": "Florida",
-      "events": 554,
+      "events": 555,
       "bars": 155
     },
     {
@@ -177,7 +177,7 @@
       10
     ],
     "Community": [
-      21,
+      22,
       28,
       9,
       11,
@@ -243,7 +243,7 @@
   "excluded": {
     "duplicates": 3,
     "listings": 5,
-    "outsideMap": 7,
+    "outsideMap": 6,
     "invalid": 0
   },
   "vintage": "Vintage 2025 (July 1, 2025 resident population estimates)"

@@ -1,10 +1,10 @@
 {
-  "generated": "2026-12-12T20:28:56Z",
+  "generated": "2026-12-13T19:46:02Z",
   "totals": {
-    "events": 690,
-    "bars": 205,
+    "events": 688,
+    "bars": 204,
     "states": 17,
-    "cities": 121
+    "cities": 120
   },
   "byWeekday": [
     84,
@@ -13,7 +13,7 @@
     98,
     110,
     89,
-    68
+    66
   ],
   "byType": [
     {
@@ -38,11 +38,11 @@
     },
     {
       "type": "Music",
-      "events": 26
+      "events": 25
     },
     {
       "type": "Karaoke",
-      "events": 31
+      "events": 30
     },
     {
       "type": "Movie night",
@@ -57,7 +57,7 @@
     {
       "st": "FL",
       "name": "Florida",
-      "events": 555,
+      "events": 554,
       "bars": 154
     },
     {
@@ -75,8 +75,8 @@
     {
       "st": "CO",
       "name": "Colorado",
-      "events": 22,
-      "bars": 9
+      "events": 21,
+      "bars": 8
     },
     {
       "st": "AZ",
@@ -210,7 +210,7 @@
       2,
       3,
       6,
-      8
+      7
     ],
     "Karaoke": [
       1,
@@ -219,7 +219,7 @@
       3,
       5,
       11,
-      5
+      4
     ],
     "Movie night": [
       4,

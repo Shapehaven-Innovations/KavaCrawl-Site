@@ -1,17 +1,17 @@
 {
-  "generated": "2026-12-13T19:46:02Z",
+  "generated": "2026-12-14T22:03:48Z",
   "totals": {
-    "events": 688,
-    "bars": 204,
+    "events": 692,
+    "bars": 208,
     "states": 17,
-    "cities": 120
+    "cities": 123
   },
   "byWeekday": [
     84,
     128,
-    113,
-    98,
-    110,
+    114,
+    100,
+    111,
     89,
     66
   ],
@@ -22,11 +22,11 @@
     },
     {
       "type": "Specials",
-      "events": 147
+      "events": 148
     },
     {
       "type": "Community",
-      "events": 120
+      "events": 122
     },
     {
       "type": "Trivia",
@@ -34,7 +34,7 @@
     },
     {
       "type": "Open mic",
-      "events": 57
+      "events": 58
     },
     {
       "type": "Music",
@@ -57,8 +57,8 @@
     {
       "st": "FL",
       "name": "Florida",
-      "events": 554,
-      "bars": 154
+      "events": 557,
+      "bars": 157
     },
     {
       "st": "TX",
@@ -133,6 +133,12 @@
       "bars": 1
     },
     {
+      "st": "NY",
+      "name": "NY",
+      "events": 2,
+      "bars": 2
+    },
+    {
       "st": "ID",
       "name": "ID",
       "events": 1,
@@ -147,12 +153,6 @@
     {
       "st": "NM",
       "name": "NM",
-      "events": 1,
-      "bars": 1
-    },
-    {
-      "st": "NY",
-      "name": "NY",
       "events": 1,
       "bars": 1
     }
@@ -170,7 +170,7 @@
     "Specials": [
       22,
       37,
-      19,
+      20,
       24,
       26,
       9,
@@ -180,8 +180,8 @@
       22,
       28,
       9,
-      11,
-      13,
+      12,
+      14,
       19,
       18
     ],
@@ -198,7 +198,7 @@
       5,
       10,
       14,
-      8,
+      9,
       10,
       6,
       4
@@ -243,7 +243,7 @@
   "excluded": {
     "duplicates": 3,
     "listings": 5,
-    "outsideMap": 6,
+    "outsideMap": 2,
     "invalid": 0
   },
   "vintage": "Vintage 2025 (July 1, 2025 resident population estimates)"

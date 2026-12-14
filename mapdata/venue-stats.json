@@ -1,21 +1,21 @@
 {
-  "generated": "2026-12-07T16:43:55Z",
+  "generated": "2026-12-14T22:03:48Z",
   "totals": {
-    "venues": 482,
-    "cities": 208,
-    "states": 23,
+    "venues": 497,
+    "cities": 214,
+    "states": 24,
     "lead": {
       "st": "FL",
-      "share": 0.664
+      "share": 0.668
     }
   },
   "byState": [
     {
       "st": "FL",
       "name": "Florida",
-      "venues": 320,
-      "cities": 102,
-      "per100k": 1.36
+      "venues": 332,
+      "cities": 105,
+      "per100k": 1.42
     },
     {
       "st": "CA",
@@ -60,18 +60,18 @@
       "per100k": null
     },
     {
+      "st": "NY",
+      "name": "NY",
+      "venues": 5,
+      "cities": 4,
+      "per100k": null
+    },
+    {
       "st": "MI",
       "name": "Michigan",
       "venues": 4,
       "cities": 3,
       "per100k": 0.04
-    },
-    {
-      "st": "NY",
-      "name": "NY",
-      "venues": 4,
-      "cities": 3,
-      "per100k": null
     },
     {
       "st": "OH",
@@ -97,8 +97,8 @@
     {
       "st": "GA",
       "name": "GA",
-      "venues": 2,
-      "cities": 2,
+      "venues": 3,
+      "cities": 3,
       "per100k": null
     },
     {
@@ -165,6 +165,13 @@
       "per100k": null
     },
     {
+      "st": "NV",
+      "name": "NV",
+      "venues": 1,
+      "cities": 1,
+      "per100k": null
+    },
+    {
       "st": "PA",
       "name": "Pennsylvania",
       "venues": 1,
@@ -179,17 +186,17 @@
       "venues": 17
     },
     {
+      "city": "St. Petersburg",
+      "st": "FL",
+      "venues": 15
+    },
+    {
       "city": "Fort Lauderdale",
       "st": "FL",
       "venues": 14
     },
     {
       "city": "Fort Myers",
-      "st": "FL",
-      "venues": 14
-    },
-    {
-      "city": "St. Petersburg",
       "st": "FL",
       "venues": 14
     },
@@ -206,12 +213,12 @@
     {
       "city": "Largo",
       "st": "FL",
-      "venues": 9
+      "venues": 10
     },
     {
       "city": "Orlando",
       "st": "FL",
-      "venues": 8
+      "venues": 9
     },
     {
       "city": "Pompano Beach",
@@ -417,15 +424,15 @@
         "venues": 17
       },
       {
+        "city": "St. Petersburg",
+        "venues": 15
+      },
+      {
         "city": "Fort Lauderdale",
         "venues": 14
       },
       {
         "city": "Fort Myers",
-        "venues": 14
-      },
-      {
-        "city": "St. Petersburg",
         "venues": 14
       },
       {
@@ -438,11 +445,11 @@
       },
       {
         "city": "Largo",
-        "venues": 9
+        "venues": 10
       },
       {
         "city": "Orlando",
-        "venues": 8
+        "venues": 9
       },
       {
         "city": "Pompano Beach",
@@ -465,12 +472,12 @@
         "venues": 7
       },
       {
-        "city": "Stuart",
+        "city": "Miami",
         "venues": 7
       },
       {
-        "city": "Miami",
-        "venues": 6
+        "city": "Stuart",
+        "venues": 7
       },
       {
         "city": "Port St. Lucie",
@@ -510,6 +517,10 @@
       },
       {
         "city": "Gainesville",
+        "venues": 4
+      },
+      {
+        "city": "Tallahassee",
         "venues": 4
       },
       {
@@ -585,7 +596,15 @@
         "venues": 2
       },
       {
+        "city": "Greenacres",
+        "venues": 2
+      },
+      {
         "city": "Jacksonville Beach",
+        "venues": 2
+      },
+      {
+        "city": "Key West",
         "venues": 2
       },
       {
@@ -633,7 +652,7 @@
         "venues": 2
       },
       {
-        "city": "Tallahassee",
+        "city": "Seminole",
         "venues": 2
       },
       {
@@ -673,10 +692,6 @@
         "venues": 1
       },
       {
-        "city": "Greenacres",
-        "venues": 1
-      },
-      {
         "city": "Gulfport",
         "venues": 1
       },
@@ -686,10 +701,6 @@
       },
       {
         "city": "Kenneth City",
-        "venues": 1
-      },
-      {
-        "city": "Key West",
         "venues": 1
       },
       {
@@ -706,6 +717,10 @@
       },
       {
         "city": "Longwood",
+        "venues": 1
+      },
+      {
+        "city": "Lynn Haven",
         "venues": 1
       },
       {
@@ -753,7 +768,15 @@
         "venues": 1
       },
       {
+        "city": "Palm Coast",
+        "venues": 1
+      },
+      {
         "city": "Palm Harbor",
+        "venues": 1
+      },
+      {
+        "city": "Pensacola",
         "venues": 1
       },
       {
@@ -782,10 +805,6 @@
       },
       {
         "city": "Satellite Beach",
-        "venues": 1
-      },
-      {
-        "city": "Seminole",
         "venues": 1
       },
       {
@@ -1033,6 +1052,10 @@
     ],
     "GA": [
       {
+        "city": "Athens",
+        "venues": 1
+      },
+      {
         "city": "Atlanta",
         "venues": 1
       },
@@ -1045,6 +1068,10 @@
       {
         "city": "Brooklyn",
         "venues": 2
+      },
+      {
+        "city": "Ithaca",
+        "venues": 1
       },
       {
         "city": "Lindenhurst",
@@ -1100,6 +1127,12 @@
     "MT": [
       {
         "city": "Billings",
+        "venues": 1
+      }
+    ],
+    "NV": [
+      {
+        "city": "Las Vegas",
         "venues": 1
       }
     ]

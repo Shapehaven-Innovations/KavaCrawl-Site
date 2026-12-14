@@ -496,6 +496,13 @@
   "match": "Exact",
   "addr": "448 Ocean Dr # Cu2, Miami Beach, FL 33139"
  },
+ "ChIJ8841pZ2B0IkR_KskH03nZAk": {
+  "lat": 42.43942,
+  "lng": -76.50066,
+  "src": "census",
+  "match": "Exact",
+  "addr": "103 S Geneva St, Ithaca, NY 14850"
+ },
  "ChIJ88Az9GZJ5IgRw_zXd8ttoHk": {
   "lat": 30.27998,
   "lng": -81.3892,
@@ -552,6 +559,13 @@
   "match": "Exact",
   "addr": "4-1495 Kuhio Hwy, Kapaʻa, HI 96746"
  },
+ "ChIJ9cDXa4fr5ogRo41aHHbJor0": {
+  "lat": 29.47513,
+  "lng": -81.18135,
+  "src": "census",
+  "match": "Exact",
+  "addr": "122 Flagler Plaza Dr, Palm Coast, FL 32137"
+ },
  "ChIJ9ddrkVljSFMRQ0ikK5UOZUM": {
   "lat": 45.75703,
   "lng": -108.59749,
@@ -565,6 +579,13 @@
   "src": "census",
   "match": "Exact",
   "addr": "4405 N Federal Hwy, Fort Lauderdale, FL 33308"
+ },
+ "ChIJA0xUll717IgRm7Go-TPqdMk": {
+  "lat": 30.46276,
+  "lng": -84.28205,
+  "src": "census",
+  "match": "Exact",
+  "addr": "1700 N Monroe St Bldg 19, Tallahassee, FL 32303"
  },
  "ChIJA2tLSr1v54gRjM86VMxIVuE": {
   "lat": 28.64747,
@@ -586,6 +607,13 @@
   "src": "census",
   "match": "Exact",
   "addr": "4632 Cleveland Heights Blvd, Lakeland, FL 33813"
+ },
+ "ChIJA5RHusex2YgR1S8fexhmbhg": {
+  "lat": 25.82996,
+  "lng": -80.18825,
+  "src": "census",
+  "match": "Exact",
+  "addr": "393 NE 59th St, Miami, FL 33137"
  },
  "ChIJA_G85gnn3ogRo8cPmplYldI": {
   "lat": 27.24555,
@@ -621,6 +649,13 @@
   "src": "census",
   "match": "Exact",
   "addr": "1232 E Colfax Ave, Denver, CO 80218"
+ },
+ "ChIJB7KbgJ8n2YgRaJI9wLVShgI": {
+  "lat": 26.61,
+  "lng": -80.17,
+  "src": "zip",
+  "match": "census No_Match",
+  "addr": "6169. S. Jog Rd, Lantana Square A5, Greenacres, FL 33467"
  },
  "ChIJB8Fol4Wj6IgRznGyODB_g_4": {
   "lat": 29.652,
@@ -740,6 +775,13 @@
   "src": "census",
   "match": "Non_Exact",
   "addr": "3519 Broadway, Sacramento, CA 95817"
+ },
+ "ChIJDZT90N7HyIARUst4SUiYumM": {
+  "lat": 36.08984,
+  "lng": -115.24294,
+  "src": "census",
+  "match": "Non_Exact",
+  "addr": "5447 S Rainbow Blvd e7, Las Vegas, NV 89118"
  },
  "ChIJDx-EiBJ_hYARbmQHXN5LmQQ": {
   "lat": 37.79671,
@@ -909,12 +951,26 @@
   "match": "Exact",
   "addr": "13529 US-1 #1f, Sebastian, FL 32958"
  },
+ "ChIJG_7C64T7wogR5OomFcb_F3c": {
+  "lat": 27.83957,
+  "lng": -82.78495,
+  "src": "census",
+  "match": "Exact",
+  "addr": "10525 Park Blvd #101, Seminole, FL 33772"
+ },
  "ChIJGfS4Kfgp5IgR-K14NK-286c": {
   "lat": 29.91628,
   "lng": -81.34813,
   "src": "census",
   "match": "Exact",
   "addr": "525 FL-16 #130, St. Augustine, FL 32084"
+ },
+ "ChIJGzgHTlaDk4gR6JRt_zPZpBU": {
+  "lat": 30.23601,
+  "lng": -85.6555,
+  "src": "census",
+  "match": "Exact",
+  "addr": "1507 Tennessee Ave, Lynn Haven, FL 32444"
  },
  "ChIJH0G4tGxp54gRv-O2AM4rWhM": {
   "lat": 28.59689,
@@ -929,6 +985,13 @@
   "src": "census",
   "match": "Exact",
   "addr": "4337 N Academy Blvd #100, Colorado Springs, CO 80918"
+ },
+ "ChIJH5kZM-n7wogR3ZPgJkz4pYs": {
+  "lat": 27.87793,
+  "lng": -82.78714,
+  "src": "census",
+  "match": "Exact",
+  "addr": "11594 Seminole Blvd, Largo, FL 33778"
  },
  "ChIJH9L01J8_24gRC16jFZT1lFw": {
   "lat": 26.68806,
@@ -993,12 +1056,26 @@
   "match": "Exact",
   "addr": "9822 N 7th St #4, Phoenix, AZ 85020"
  },
+ "ChIJI65yb55Z7IgRJbMSu3FsxuE": {
+  "lat": 30.56335,
+  "lng": -84.21974,
+  "src": "census",
+  "match": "Exact",
+  "addr": "3437 Bannerman Rd Ste 104, Tallahassee, FL 32312"
+ },
  "ChIJIQvli9w53YgRYF7Fd3eesNI": {
   "lat": 28.03157,
   "lng": -81.95706,
   "src": "census",
   "match": "Non_Exact",
   "addr": "948 Florida Ave S, Lakeland, FL 33803"
+ },
+ "ChIJISb-U3LjwogRjkXx4akS5Rs": {
+  "lat": 27.80574,
+  "lng": -82.70013,
+  "src": "census",
+  "match": "Exact",
+  "addr": "3708 49th Street N, St. Petersburg, FL 33710"
  },
  "ChIJIULS42Li2IgRtnjfKGSbsl4": {
   "lat": 26.31398,
@@ -1048,6 +1125,13 @@
   "src": "zip",
   "match": "census No_Match",
   "addr": "1024 Jimmy Buffett Mem Hwy #144, Satellite Beach, FL 32937"
+ },
+ "ChIJJ6cKTIfj9YgRBPJA8ZQC4yE": {
+  "lat": 33.9476,
+  "lng": -83.39429,
+  "src": "census",
+  "match": "Non_Exact",
+  "addr": "1035 Baxter St Ste A, Athens, GA 30606"
  },
  "ChIJJ94O5ZnrJIgR345mWK98FKI": {
   "lat": 42.68114,
@@ -1112,12 +1196,26 @@
   "match": "Exact",
   "addr": "17 W University Ave, Gainesville, FL 32601"
  },
+ "ChIJKYCz4YLBkIgR3AH_a3p9y78": {
+  "lat": 30.4881,
+  "lng": -87.19751,
+  "src": "census",
+  "match": "Exact",
+  "addr": "6301 N 9th Ave Unit 2, Pensacola, FL 32504"
+ },
  "ChIJKfA8M0sFyIkR63LY4H1IbjU": {
   "lat": 39.30052,
   "lng": -76.61741,
   "src": "census",
   "match": "Exact",
   "addr": "917 Cathedral St, Baltimore, MD 21201"
+ },
+ "ChIJKfwFpAW30YgRneDFJ0eLs9c": {
+  "lat": 24.55568,
+  "lng": -81.80331,
+  "src": "census",
+  "match": "Exact",
+  "addr": "420 Fleming St, Key West, FL 33040"
  },
  "ChIJKzjZ1M_V54gRbJgtKZj6loI": {
   "lat": 29.15928,
@@ -2504,6 +2602,13 @@
   "src": "census",
   "match": "Exact",
   "addr": "937 NE 62nd St, Fort Lauderdale, FL 33334"
+ },
+ "ChIJh4OlgYl754gRtC0QsXdXB-U": {
+  "lat": 28.51333,
+  "lng": -81.35269,
+  "src": "census",
+  "match": "Exact",
+  "addr": "2345 E Michigan St #4, Orlando, FL 32806"
  },
  "ChIJhVvHGBj7wogR_o0zP1qNCcQ": {
   "lat": 27.91624,

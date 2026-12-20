@@ -2,6 +2,7 @@
   "name": "kavacrawl-site",
   "compatibility_date": "2026-12-20",
   "workers_dev": true,
+  "routes": [{ "pattern": "kavacrawl.app/*", "zone_name": "kavacrawl.app" }],
   "preview_urls": false,
   // Records which commit is live, so a deploy that silently stops can be detected.
   "build": {

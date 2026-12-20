@@ -5,7 +5,7 @@
 # the sitemaps from the curated list (mapdata/venues.json) and read-only D1 queries,
 # validates the site, and commits only bars/, sitemap.xml, sitemap-pages.xml,
 # sitemap-hubs*.xml, sitemap-bars-*.xml, slugs.json and lastmod.json when they changed. After the push
-# it waits for GitHub Pages to finish building that commit (up to 10 minutes, then
+# it waits for kavacrawl.app to serve that commit (up to 10 minutes, then
 # it warns and goes on), then pings IndexNow with the changed URLs.
 # If a test fails, a pipeline guard refuses, or validation fails, the job stops,
 # nothing is pushed, and one issue titled "Site pipeline failed" is opened (or
@@ -51,8 +51,6 @@ on:
 permissions:
   contents: write
   issues: write
-  # Read access to the Pages build status, for the deploy wait below.
-  pages: read
   # Read when refresh-stats last ran on schedule.
   actions: read
 
@@ -145,27 +143,23 @@ jobs:
           echo "pushed=true" >> "$GITHUB_OUTPUT"
           echo "sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
 
-      - name: Wait for GitHub Pages to deploy the push
+      - name: Wait for Cloudflare to serve the push
         if: env.IS_DRY_RUN != 'true' && steps.commit.outputs.pushed == 'true'
         env:
-          GH_TOKEN: ${{ github.token }}
           PUSHED_SHA: ${{ steps.commit.outputs.sha }}
-          REPO: ${{ github.repository }}
         run: |
           set -uo pipefail
           deadline=$(( $(date +%s) + 600 ))
           while [ "$(date +%s)" -lt "$deadline" ]; do
-            build="$(gh api "repos/${REPO}/pages/builds/latest" --jq '[.status, .commit] | @tsv' 2>/dev/null || true)"
-            status="$(printf '%s' "$build" | cut -f1)"
-            commit="$(printf '%s' "$build" | cut -f2)"
-            echo "pages build: status=${status:-unknown} commit=${commit:-unknown}"
-            if [ "$status" = "built" ] && [ "$commit" = "$PUSHED_SHA" ]; then
-              echo "Pages built ${PUSHED_SHA}."
+            live="$(curl -fsS --max-time 10 https://kavacrawl.app/version.txt || true)"
+            echo "live commit: ${live:-unknown}"
+            if [ "$live" = "$PUSHED_SHA" ]; then
+              echo "Cloudflare serves ${PUSHED_SHA}."
               exit 0
             fi
             sleep 15
           done
-          echo "::warning::Pages did not report a build of ${PUSHED_SHA} within 10 minutes; notifying anyway."
+          echo "::warning::kavacrawl.app did not serve ${PUSHED_SHA} within 10 minutes; notifying anyway."
 
       - name: Notify IndexNow
         if: env.IS_DRY_RUN != 'true' && steps.commit.outputs.pushed == 'true'

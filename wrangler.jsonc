@@ -1,0 +1,15 @@
+{
+  "name": "kavacrawl-site",
+  "compatibility_date": "2026-12-20",
+  "workers_dev": true,
+  "preview_urls": false,
+  // Records which commit is live, so a deploy that silently stops can be detected.
+  "build": {
+    "command": "echo \"${WORKERS_CI_COMMIT_SHA:-$(git rev-parse HEAD)}\" > version.txt",
+  },
+  "assets": {
+    "directory": ".",
+    "html_handling": "auto-trailing-slash",
+    "not_found_handling": "404-page",
+  },
+}

@@ -1,7 +1,7 @@
 {
-  "generated": "2026-12-14T22:03:48Z",
+  "generated": "2026-12-20T10:39:33Z",
   "totals": {
-    "events": 692,
+    "events": 691,
     "bars": 208,
     "states": 17,
     "cities": 123
@@ -13,7 +13,7 @@
     100,
     111,
     89,
-    66
+    65
   ],
   "byType": [
     {
@@ -38,7 +38,7 @@
     },
     {
       "type": "Music",
-      "events": 25
+      "events": 24
     },
     {
       "type": "Karaoke",
@@ -57,7 +57,7 @@
     {
       "st": "FL",
       "name": "Florida",
-      "events": 557,
+      "events": 556,
       "bars": 157
     },
     {
@@ -210,7 +210,7 @@
       2,
       3,
       6,
-      7
+      6
     ],
     "Karaoke": [
       1,
@@ -243,7 +243,7 @@
   "excluded": {
     "duplicates": 3,
     "listings": 5,
-    "outsideMap": 2,
+    "outsideMap": 1,
     "invalid": 0
   },
   "vintage": "Vintage 2025 (July 1, 2025 resident population estimates)"

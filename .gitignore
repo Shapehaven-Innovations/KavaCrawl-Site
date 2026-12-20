@@ -9,3 +9,5 @@ spec
 data/
 .site-changed-urls.txt
 .site-retained.txt
+.wrangler/
+version.txt

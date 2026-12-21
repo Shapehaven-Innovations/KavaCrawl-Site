@@ -25,7 +25,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: write
+  contents: read
   issues: write
   actions: read
 
@@ -37,12 +37,16 @@ jobs:
   refresh:
     # Only main may push: a manual dispatch from another branch skips the job.
     if: github.ref == 'refs/heads/main'
+    # The environment holds the publisher App key and is limited to the main branch.
+    environment: publish
     runs-on: ubuntu-latest
     # Longer than the step timeouts together: a job timeout would cancel the run and open no issue.
     timeout-minutes: 40
     steps:
       - name: Check out this repo
         uses: actions/checkout@v5
+        with:
+          persist-credentials: false
 
       - name: Set up Node
         uses: actions/setup-node@v5
@@ -75,8 +79,19 @@ jobs:
         timeout-minutes: 5
         run: node --test
 
+      - name: Get the publisher App token (the only credential that may push to main)
+        id: publisher
+        uses: actions/create-github-app-token@acaece7d8da19e4b5d04e168913c70a76932682e # v3.5.0
+        with:
+          client-id: ${{ vars.PUBLISHER_APP_CLIENT_ID }}
+          private-key: ${{ secrets.PUBLISHER_APP_PRIVATE_KEY }}
+          repositories: KavaCrawl-Site
+          permission-contents: write
+
       - name: Commit and push mapdata if changed
         timeout-minutes: 5
+        env:
+          APP_TOKEN: ${{ steps.publisher.outputs.token }}
         run: |
           set -euo pipefail
           if [ -z "$(git status --porcelain -- mapdata)" ]; then
@@ -87,6 +102,8 @@ jobs:
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
           git add mapdata
           git commit -m "$(date -u +%Y%m%d)-refresh dashboard data"
+          # Push as the publisher App. The checkout keeps no credential, so nothing else can push.
+          git remote set-url origin "https://x-access-token:${APP_TOKEN}@github.com/${GITHUB_REPOSITORY}.git"
           # main can move meanwhile (site-pipeline pushes too): rebase and retry.
           for attempt in 1 2 3; do
             if git pull --rebase --autostash origin main && git push origin HEAD:main; then exit 0; fi

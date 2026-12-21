@@ -102,12 +102,16 @@ jobs:
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
           git add mapdata
           git commit -m "$(date -u +%Y%m%d)-refresh dashboard data"
-          # Push as the publisher App. The token is used inline and never written to git config,
-          # so no later step or script can find it there.
-          PUSH_URL="https://x-access-token:${APP_TOKEN}@github.com/${GITHUB_REPOSITORY}.git"
+          # Push as the publisher App. The token goes to git only through the environment of this
+          # step: not argv, .git/config, the reflog or FETCH_HEAD, so no later script can find it.
+          B64="$(printf 'x-access-token:%s' "$APP_TOKEN" | base64 | tr -d '\n')"
+          echo "::add-mask::$B64"
+          export GIT_CONFIG_COUNT=1
+          export GIT_CONFIG_KEY_0="http.https://github.com/.extraheader"
+          export GIT_CONFIG_VALUE_0="AUTHORIZATION: basic $B64"
           # main can move meanwhile (site-pipeline pushes too): rebase and retry.
           for attempt in 1 2 3; do
-            if git pull --rebase --autostash "$PUSH_URL" main && git push "$PUSH_URL" HEAD:main; then exit 0; fi
+            if git pull --rebase --autostash origin main && git push origin HEAD:main; then exit 0; fi
             echo "Pull or push failed (attempt ${attempt})."
             git rebase --abort 2>/dev/null || true
             sleep 10

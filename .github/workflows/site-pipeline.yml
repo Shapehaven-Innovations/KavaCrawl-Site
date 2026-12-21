@@ -149,15 +149,19 @@ jobs:
           n="$(sed -nE 's/^pages: ([0-9]+) written, [0-9]+ unchanged, ([0-9]+) removed.*/\1 \2/p' "$PIPELINE_LOG" | awk '{print $1 + $2; exit}')"
           if [ -z "$n" ]; then n="$(git diff --cached --name-only | wc -l | tr -d ' ')"; fi
           git commit -m "$(date -u +%Y%m%d)-refresh bar pages (${n} changed)"
-          # Push as the publisher App. The token is used inline and never written to git config,
-          # so no later step or script can find it there.
-          PUSH_URL="https://x-access-token:${APP_TOKEN}@github.com/${GITHUB_REPOSITORY}.git"
-          git pull --rebase "$PUSH_URL" main
+          # Push as the publisher App. The token goes to git only through the environment of this
+          # step: not argv, .git/config, the reflog or FETCH_HEAD, so no later script can find it.
+          B64="$(printf 'x-access-token:%s' "$APP_TOKEN" | base64 | tr -d '\n')"
+          echo "::add-mask::$B64"
+          export GIT_CONFIG_COUNT=1
+          export GIT_CONFIG_KEY_0="http.https://github.com/.extraheader"
+          export GIT_CONFIG_VALUE_0="AUTHORIZATION: basic $B64"
+          git pull --rebase origin main
           # One retry when the push is rejected (main moved meanwhile); a second rejection fails the step.
-          if ! git push "$PUSH_URL" HEAD:main; then
+          if ! git push origin HEAD:main; then
             echo "Push rejected; rebasing once more and retrying."
-            git pull --rebase "$PUSH_URL" main
-            git push "$PUSH_URL" HEAD:main
+            git pull --rebase origin main
+            git push origin HEAD:main
           fi
           echo "pushed=true" >> "$GITHUB_OUTPUT"
           echo "sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"

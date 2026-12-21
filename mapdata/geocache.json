@@ -1210,6 +1210,13 @@
   "match": "Exact",
   "addr": "917 Cathedral St, Baltimore, MD 21201"
  },
+ "ChIJKfQwWdt454gRr5sQhuJsxn0": {
+  "lat": 28.51666,
+  "lng": -81.48171,
+  "src": "census",
+  "match": "Exact",
+  "addr": "6996 Piazza Grande Ave, Orlando, FL 32835"
+ },
  "ChIJKfwFpAW30YgRneDFJ0eLs9c": {
   "lat": 24.55568,
   "lng": -81.80331,
@@ -1266,6 +1273,13 @@
   "match": "Exact",
   "addr": "1372 Highland Ave, Melbourne, FL 32935"
  },
+ "ChIJLZ7_VvcB2YgRr3H_9BYz_SU": {
+  "lat": 26.16748,
+  "lng": -80.11008,
+  "src": "census",
+  "match": "Exact",
+  "addr": "2751 E Oakland Park Blvd, Fort Lauderdale, FL 33306"
+ },
  "ChIJLwbuPwAd3ogRXnn6zteM4II": {
   "lat": 28.3282,
   "lng": -80.61025,
@@ -1287,12 +1301,33 @@
   "match": "Exact",
   "addr": "1302 13th Ave W, Bradenton, FL 34205"
  },
+ "ChIJM6azFQDPmoAReinHnBQnooM": {
+  "lat": 38.49208,
+  "lng": -121.45726,
+  "src": "census",
+  "match": "Exact",
+  "addr": "7298 Franklin Blvd, Sacramento, CA 95823"
+ },
  "ChIJM7apg7nxwogRBq4qpzBBxgU": {
   "lat": 27.96061,
   "lng": -82.76966,
   "src": "census",
   "match": "Exact",
   "addr": "1627 Gulf To Bay Blvd, Clearwater, FL 33755"
+ },
+ "ChIJM9Mk5HH1UocR9Bz1aqHIN6Y": {
+  "lat": 40.77896,
+  "lng": -111.9444,
+  "src": "census",
+  "match": "Exact",
+  "addr": "436 Dorothea Way, Salt Lake City, UT 84116"
+ },
+ "ChIJMTRoderzwogRtft7jd91Ck4": {
+  "lat": 28.09294,
+  "lng": -82.77044,
+  "src": "nominatim",
+  "match": "office",
+  "addr": "2706 US-19 ALT #110, Palm Harbor, FL 34683"
  },
  "ChIJMU8tGQRLaYcRH2uGa9YbM8Q": {
   "lat": 40.58838,
@@ -1385,6 +1420,13 @@
   "match": "Exact",
   "addr": "1246 S Highland Ave, Clearwater, FL 33756"
  },
+ "ChIJN40nIPqz2YgRKjZxirPV_YU": {
+  "lat": 25.8547,
+  "lng": -80.1205,
+  "src": "census",
+  "match": "Exact",
+  "addr": "6942 Collins Ave, Miami Beach, FL 33141"
+ },
  "ChIJN6NRMgBLW4YR7dTVEr7E-3M": {
   "lat": 30.23552,
   "lng": -97.85849,
@@ -1405,6 +1447,13 @@
   "src": "census",
   "match": "Exact",
   "addr": "1180 S Kolb Rd, Tucson, AZ 85710"
+ },
+ "ChIJNT6EBsQzq34R6S269sDNBS0": {
+  "lat": 20.91636,
+  "lng": -156.381,
+  "src": "census",
+  "match": "Exact",
+  "addr": "149 Hana Hwy Unit 3B, Paia, HI 96779"
  },
  "ChIJN_ZtcNrxwogRQQ0HWa34tIE": {
   "lat": 27.96002,
@@ -1427,6 +1476,13 @@
   "match": "Non_Exact",
   "addr": "820 Conover Blvd W Ste E, Conover, NC 28613"
  },
+ "ChIJNzMonzblwogRfXCrtsT5aRg": {
+  "lat": 27.8931,
+  "lng": -82.72901,
+  "src": "census",
+  "match": "Non_Exact",
+  "addr": "13328 66th St N, Largo, FL 33773"
+ },
  "ChIJO-ihChDX3ocRiCRqR2z9XWU": {
   "lat": 38.77918,
   "lng": -90.48787,
@@ -1440,6 +1496,13 @@
   "src": "census",
   "match": "Exact",
   "addr": "33 E Robinson St Ste 100, Orlando, FL 32801"
+ },
+ "ChIJO3hHnmVuAHwR_lR3STLwZ7c": {
+  "lat": 21.32081,
+  "lng": -157.87113,
+  "src": "census",
+  "match": "Exact",
+  "addr": "1007 Dillingham Blvd #107b, Honolulu, HI 96817"
  },
  "ChIJO5siO7UVkFQRkQGUV8BI7JY": {
   "lat": 47.61854,
@@ -1497,6 +1560,13 @@
   "match": "Exact",
   "addr": "122 College St, Asheville, NC 28801"
  },
+ "ChIJP2wmB8G55YgRv35eUb1r9RA": {
+  "lat": 30.30717,
+  "lng": -81.749,
+  "src": "census",
+  "match": "Exact",
+  "addr": "5913 Normandy Blvd #5, Jacksonville, FL 32205"
+ },
  "ChIJP329de6j6IgReVbqyN8wEyI": {
   "lat": 29.65199,
   "lng": -82.33099,
@@ -1531,6 +1601,13 @@
   "src": "zip",
   "match": "census No_Match",
   "addr": "953 FL-436, Casselberry, FL 32707"
+ },
+ "ChIJPROMx4uHa4cRCOQVnjdqr18": {
+  "lat": 39.74032,
+  "lng": -105.1075,
+  "src": "census",
+  "match": "Exact",
+  "addr": "9797 W Colfax Ave Unit 1C, Lakewood, CO 80215"
  },
  "ChIJPTT7AS8HK4cRMglpsfmr-Yc": {
   "lat": 33.36513,
@@ -3477,6 +3554,13 @@
   "src": "census",
   "match": "Non_Exact",
   "addr": "1148 Williamson St Ste R, Madison, WI 53703"
+ },
+ "ChIJyU46RzZTBogRBWaVXH-8j2c": {
+  "lat": 43.0748,
+  "lng": -89.38853,
+  "src": "census",
+  "match": "Exact",
+  "addr": "224 State St Ste 100, Madison, WI 53703"
  },
  "ChIJyVujrCaBbIcRcN0XbqM07O8": {
   "lat": 39.65511,

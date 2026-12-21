@@ -1,13 +1,13 @@
 {
-  "generated": "2026-12-20T10:39:33Z",
+  "generated": "2026-12-21T12:40:43Z",
   "totals": {
-    "events": 691,
+    "events": 689,
     "bars": 208,
     "states": 17,
     "cities": 123
   },
   "byWeekday": [
-    84,
+    82,
     128,
     114,
     100,
@@ -26,7 +26,7 @@
     },
     {
       "type": "Community",
-      "events": 122
+      "events": 120
     },
     {
       "type": "Trivia",
@@ -57,7 +57,7 @@
     {
       "st": "FL",
       "name": "Florida",
-      "events": 556,
+      "events": 554,
       "bars": 157
     },
     {
@@ -177,7 +177,7 @@
       10
     ],
     "Community": [
-      22,
+      20,
       28,
       9,
       12,

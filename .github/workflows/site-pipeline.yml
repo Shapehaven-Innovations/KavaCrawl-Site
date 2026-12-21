@@ -49,7 +49,7 @@ on:
         default: ''
 
 permissions:
-  contents: write
+  contents: read
   issues: write
   # Read when refresh-stats last ran on schedule.
   actions: read
@@ -62,6 +62,8 @@ jobs:
   build:
     # Only main may push: a manual dispatch from another branch skips the job.
     if: github.ref == 'refs/heads/main'
+    # The environment holds the publisher App key and is limited to the main branch.
+    environment: publish
     runs-on: ubuntu-latest
     timeout-minutes: 30
     env:
@@ -72,6 +74,8 @@ jobs:
     steps:
       - name: Check out this repo
         uses: actions/checkout@v5
+        with:
+          persist-credentials: false
 
       # The runner context is not available in job-level env, so set the log path here.
       - name: Set log path
@@ -110,9 +114,21 @@ jobs:
         if: env.IS_DRY_RUN != 'true'
         run: node scripts/validate-site.mjs
 
+      - name: Get the publisher App token (the only credential that may push to main)
+        id: publisher
+        if: env.IS_DRY_RUN != 'true'
+        uses: actions/create-github-app-token@acaece7d8da19e4b5d04e168913c70a76932682e # v3.5.0
+        with:
+          client-id: ${{ vars.PUBLISHER_APP_CLIENT_ID }}
+          private-key: ${{ secrets.PUBLISHER_APP_PRIVATE_KEY }}
+          repositories: KavaCrawl-Site
+          permission-contents: write
+
       - name: Commit and push bar pages if changed
         id: commit
         if: env.IS_DRY_RUN != 'true'
+        env:
+          APP_TOKEN: ${{ steps.publisher.outputs.token }}
         run: |
           set -euo pipefail
           paths=(bars sitemap.xml sitemap-pages.xml 'sitemap-hubs*.xml' 'sitemap-bars-*.xml' slugs.json lastmod.json)
@@ -133,6 +149,13 @@ jobs:
           n="$(sed -nE 's/^pages: ([0-9]+) written, [0-9]+ unchanged, ([0-9]+) removed.*/\1 \2/p' "$PIPELINE_LOG" | awk '{print $1 + $2; exit}')"
           if [ -z "$n" ]; then n="$(git diff --cached --name-only | wc -l | tr -d ' ')"; fi
           git commit -m "$(date -u +%Y%m%d)-refresh bar pages (${n} changed)"
+          # Push as the publisher App. The token goes to git only through the environment of this
+          # step: not argv, .git/config, the reflog or FETCH_HEAD, so no later script can find it.
+          B64="$(printf 'x-access-token:%s' "$APP_TOKEN" | base64 | tr -d '\n')"
+          echo "::add-mask::$B64"
+          export GIT_CONFIG_COUNT=1
+          export GIT_CONFIG_KEY_0="http.https://github.com/.extraheader"
+          export GIT_CONFIG_VALUE_0="AUTHORIZATION: basic $B64"
           git pull --rebase origin main
           # One retry when the push is rejected (main moved meanwhile); a second rejection fails the step.
           if ! git push origin HEAD:main; then

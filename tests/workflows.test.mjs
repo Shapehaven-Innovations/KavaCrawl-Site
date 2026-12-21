@@ -21,7 +21,8 @@ const workflows = readdirSync(dir)
 
 // Every secret a workflow may use. A secret that expires will one day break its job: before adding
 // one here, make sure it has no expiry (or something warns before it expires). Prefer no secret.
-const ALLOWED_SECRETS = new Set(['CLOUDFLARE_API_TOKEN', 'CLOUDFLARE_ACCOUNT_ID'])
+// PUBLISHER_APP_PRIVATE_KEY is a GitHub App key: it has no expiry and each run mints a one-hour token.
+const ALLOWED_SECRETS = new Set(['CLOUDFLARE_API_TOKEN', 'CLOUDFLARE_ACCOUNT_ID', 'PUBLISHER_APP_PRIVATE_KEY'])
 
 test('workflows use only allow-listed secrets', () => {
   for (const w of workflows) {
@@ -29,6 +30,15 @@ test('workflows use only allow-listed secrets', () => {
       assert.ok(ALLOWED_SECRETS.has(secret), `${w.name}: secret ${secret} is not allow-listed`)
     }
     assert.doesNotMatch(w.code, /secrets\[/, `${w.name}: dynamic secret lookup`)
+  }
+})
+
+test('the publisher App key is read only in the publish environment, by the token action', () => {
+  for (const w of workflows.filter((x) => /PUBLISHER_APP_PRIVATE_KEY/.test(x.code))) {
+    assert.match(w.code, /^\s+environment: publish$/m, `${w.name}: key used outside the publish environment`)
+    const users = w.steps.filter((st) => /PUBLISHER_APP_PRIVATE_KEY/.test(st))
+    assert.equal(users.length, 1, `${w.name}: key used in more than one step`)
+    assert.match(users[0], /actions\/create-github-app-token@[0-9a-f]{40}/, `${w.name}: key must go only to the pinned token action`)
   }
 })
 

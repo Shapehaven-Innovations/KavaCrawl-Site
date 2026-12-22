@@ -1,14 +1,14 @@
 {
-  "generated": "2026-12-21T12:40:43Z",
+  "generated": "2026-12-22T12:28:45Z",
   "totals": {
-    "events": 689,
+    "events": 686,
     "bars": 208,
     "states": 17,
     "cities": 123
   },
   "byWeekday": [
     82,
-    128,
+    125,
     114,
     100,
     111,
@@ -18,7 +18,7 @@
   "byType": [
     {
       "type": "Games",
-      "events": 213
+      "events": 214
     },
     {
       "type": "Specials",
@@ -26,7 +26,7 @@
     },
     {
       "type": "Community",
-      "events": 120
+      "events": 116
     },
     {
       "type": "Trivia",
@@ -57,7 +57,7 @@
     {
       "st": "FL",
       "name": "Florida",
-      "events": 554,
+      "events": 551,
       "bars": 157
     },
     {
@@ -160,7 +160,7 @@
   "typeByWeekday": {
     "Games": [
       20,
-      32,
+      33,
       45,
       34,
       30,
@@ -178,7 +178,7 @@
     ],
     "Community": [
       20,
-      28,
+      24,
       9,
       12,
       14,

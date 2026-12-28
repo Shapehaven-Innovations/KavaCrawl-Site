@@ -1,21 +1,21 @@
 {
-  "generated": "2026-12-21T12:40:43Z",
+  "generated": "2026-12-28T13:59:29Z",
   "totals": {
-    "venues": 509,
-    "cities": 217,
+    "venues": 524,
+    "cities": 218,
     "states": 25,
     "lead": {
       "st": "FL",
-      "share": 0.664
+      "share": 0.668
     }
   },
   "byState": [
     {
       "st": "FL",
       "name": "Florida",
-      "venues": 338,
-      "cities": 105,
-      "per100k": 1.44
+      "venues": 350,
+      "cities": 106,
+      "per100k": 1.49
     },
     {
       "st": "CA",
@@ -34,16 +34,16 @@
     {
       "st": "CO",
       "name": "Colorado",
-      "venues": 20,
+      "venues": 21,
       "cities": 12,
-      "per100k": 0.33
+      "per100k": 0.35
     },
     {
       "st": "AZ",
       "name": "Arizona",
-      "venues": 18,
+      "venues": 19,
       "cities": 7,
-      "per100k": 0.24
+      "per100k": 0.25
     },
     {
       "st": "TX",
@@ -116,6 +116,13 @@
       "per100k": 0.14
     },
     {
+      "st": "MT",
+      "name": "MT",
+      "venues": 2,
+      "cities": 1,
+      "per100k": null
+    },
+    {
       "st": "SC",
       "name": "South Carolina",
       "venues": 2,
@@ -149,13 +156,6 @@
       "venues": 1,
       "cities": 1,
       "per100k": 0.02
-    },
-    {
-      "st": "MT",
-      "name": "MT",
-      "venues": 1,
-      "cities": 1,
-      "per100k": null
     },
     {
       "st": "NM",
@@ -198,14 +198,14 @@
       "venues": 15
     },
     {
-      "city": "St. Petersburg",
+      "city": "Fort Myers",
       "st": "FL",
       "venues": 15
     },
     {
-      "city": "Fort Myers",
+      "city": "St. Petersburg",
       "st": "FL",
-      "venues": 14
+      "venues": 15
     },
     {
       "city": "Melbourne",
@@ -253,12 +253,12 @@
         "venues": 3
       },
       {
-        "city": "Mesa",
+        "city": "Chandler",
         "venues": 2
       },
       {
-        "city": "Chandler",
-        "venues": 1
+        "city": "Mesa",
+        "venues": 2
       },
       {
         "city": "Gilbert",
@@ -389,11 +389,11 @@
         "venues": 3
       },
       {
-        "city": "Englewood",
-        "venues": 1
+        "city": "Fort Collins",
+        "venues": 2
       },
       {
-        "city": "Fort Collins",
+        "city": "Englewood",
         "venues": 1
       },
       {
@@ -435,12 +435,12 @@
         "venues": 15
       },
       {
-        "city": "St. Petersburg",
+        "city": "Fort Myers",
         "venues": 15
       },
       {
-        "city": "Fort Myers",
-        "venues": 14
+        "city": "St. Petersburg",
+        "venues": 15
       },
       {
         "city": "Melbourne",
@@ -495,6 +495,14 @@
         "venues": 6
       },
       {
+        "city": "Tallahassee",
+        "venues": 6
+      },
+      {
+        "city": "West Palm Beach",
+        "venues": 6
+      },
+      {
         "city": "Delray Beach",
         "venues": 5
       },
@@ -515,10 +523,6 @@
         "venues": 5
       },
       {
-        "city": "West Palm Beach",
-        "venues": 5
-      },
-      {
         "city": "Dania Beach",
         "venues": 4
       },
@@ -527,7 +531,7 @@
         "venues": 4
       },
       {
-        "city": "Tallahassee",
+        "city": "Jupiter",
         "venues": 4
       },
       {
@@ -559,11 +563,11 @@
         "venues": 3
       },
       {
-        "city": "Jensen Beach",
+        "city": "Dunedin",
         "venues": 3
       },
       {
-        "city": "Jupiter",
+        "city": "Jensen Beach",
         "venues": 3
       },
       {
@@ -576,6 +580,10 @@
       },
       {
         "city": "Palm Bay",
+        "venues": 3
+      },
+      {
+        "city": "Palm Harbor",
         "venues": 3
       },
       {
@@ -595,10 +603,6 @@
         "venues": 2
       },
       {
-        "city": "Dunedin",
-        "venues": 2
-      },
-      {
         "city": "Fort Pierce",
         "venues": 2
       },
@@ -607,7 +611,15 @@
         "venues": 2
       },
       {
+        "city": "Gulfport",
+        "venues": 2
+      },
+      {
         "city": "Jacksonville Beach",
+        "venues": 2
+      },
+      {
+        "city": "Kenneth City",
         "venues": 2
       },
       {
@@ -643,7 +655,11 @@
         "venues": 2
       },
       {
-        "city": "Palm Harbor",
+        "city": "Pensacola",
+        "venues": 2
+      },
+      {
+        "city": "Pinellas Park",
         "venues": 2
       },
       {
@@ -675,6 +691,10 @@
         "venues": 1
       },
       {
+        "city": "Bonita Springs",
+        "venues": 1
+      },
+      {
         "city": "Casselberry",
         "venues": 1
       },
@@ -703,15 +723,7 @@
         "venues": 1
       },
       {
-        "city": "Gulfport",
-        "venues": 1
-      },
-      {
         "city": "Hallandale Beach",
-        "venues": 1
-      },
-      {
-        "city": "Kenneth City",
         "venues": 1
       },
       {
@@ -780,14 +792,6 @@
       },
       {
         "city": "Palm Coast",
-        "venues": 1
-      },
-      {
-        "city": "Pensacola",
-        "venues": 1
-      },
-      {
-        "city": "Pinellas Park",
         "venues": 1
       },
       {
@@ -1142,7 +1146,7 @@
     "MT": [
       {
         "city": "Billings",
-        "venues": 1
+        "venues": 2
       }
     ],
     "NV": [

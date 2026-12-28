@@ -1700,6 +1700,13 @@
   "match": "Exact",
   "addr": "6 S Federal Hwy, Dania Beach, FL 33004"
  },
+ "ChIJQ8ggVX4V24gRPRjjxankAOs": {
+  "lat": 26.4926,
+  "lng": -81.83228,
+  "src": "nominatim",
+  "match": "primary",
+  "addr": "8156 Alico Rd Unit 10, Fort Myers, FL 33912"
+ },
  "ChIJQR2KOdq_VogReggLKgTXdJM": {
   "lat": 35.26674,
   "lng": -81.10093,
@@ -1728,12 +1735,26 @@
   "match": "Exact",
   "addr": "1124 S Seaward Ave, Ventura, CA 93001"
  },
+ "ChIJQeAHN1GNwogRFqnbf7N6YME": {
+  "lat": 28.11504,
+  "lng": -82.74007,
+  "src": "census",
+  "match": "Non_Exact",
+  "addr": "37724 US-19, Palm Harbor, FL 34684"
+ },
  "ChIJQfXLB9NH3YgRLw66TRZTkR0": {
   "lat": 28.15484,
   "lng": -81.97354,
   "src": "census",
   "match": "Exact",
   "addr": "8515 US Hwy 98 N, Lakeland, FL 33809"
+ },
+ "ChIJQfmWlznjwogRLKAmxU9nVoc": {
+  "lat": 27.74824,
+  "lng": -82.702,
+  "src": "census",
+  "match": "Exact",
+  "addr": "5104 Gulfport Blvd S, Gulfport, FL 33707"
  },
  "ChIJQyn3eMKawoARS-KxHMTGUbQ": {
   "lat": 34.08924,
@@ -1748,6 +1769,13 @@
   "src": "census",
   "match": "Exact",
   "addr": "3313 Hyland Ave Unit A1B, Costa Mesa, CA 92626"
+ },
+ "ChIJR5UxQBRZ7IgRaDmdNeEz4Ds": {
+  "lat": 30.50655,
+  "lng": -84.25336,
+  "src": "census",
+  "match": "Non_Exact",
+  "addr": "1410 Market St c4, Tallahassee, FL 32312"
  },
  "ChIJR5VcLkcPK4cRJHUzKQ1MjKE": {
   "lat": 33.40822,
@@ -1812,6 +1840,13 @@
   "match": "Exact",
   "addr": "105 W Main St, Carrboro, NC 27510"
  },
+ "ChIJR_1wp3TlwogRb2KdgIdD0P8": {
+  "lat": 27.83916,
+  "lng": -82.6946,
+  "src": "census",
+  "match": "Exact",
+  "addr": "4466 Park Blvd, Pinellas Park, FL 33781"
+ },
  "ChIJR_EHJOUV24gR8cNvQPqYqwg": {
   "lat": 26.54498,
   "lng": -81.84195,
@@ -1825,6 +1860,13 @@
   "src": "census",
   "match": "Exact",
   "addr": "1794 S Kihei Rd Ste 20, Kihei, HI 96753"
+ },
+ "ChIJRbRcQqN7SFMRvgDdL6kxRIM": {
+  "lat": 45.77699,
+  "lng": -108.53914,
+  "src": "census",
+  "match": "Non_Exact",
+  "addr": "928 Broadwater Ave Ste A, Billings, MT 59101"
  },
  "ChIJRdLNU6O12YgRgB9QPaeLF5Y": {
   "lat": 25.79265,
@@ -1861,12 +1903,33 @@
   "match": "Non_Exact",
   "addr": "15319 Detroit Ave, Lakewood, OH 44107"
  },
+ "ChIJTTjHoN8p34gRo5eCZIkKibI": {
+  "lat": 26.93412,
+  "lng": -80.09043,
+  "src": "census",
+  "match": "Exact",
+  "addr": "185 E Indiantown Rd Ste 111, Jupiter, FL 33477"
+ },
+ "ChIJTWJyXYzV2IgRoziP5IcwH5Q": {
+  "lat": 26.73513,
+  "lng": -80.05493,
+  "src": "census",
+  "match": "Exact",
+  "addr": "2417 Spruce Ave, West Palm Beach, FL 33407"
+ },
  "ChIJTc6OtdXjwogRvqlybex0xW4": {
   "lat": 27.81481,
   "lng": -82.72849,
   "src": "census",
   "match": "Exact",
   "addr": "4727 66th St N, Kenneth City, FL 33709"
+ },
+ "ChIJTe8g0-AHK4cRiEWY9ev7zF4": {
+  "lat": 33.31323,
+  "lng": -111.85917,
+  "src": "census",
+  "match": "Exact",
+  "addr": "590 N Alma School Rd #21, Chandler, AZ 85224"
  },
  "ChIJTezir9OFa4cRdUfotKe-Y7U": {
   "lat": 39.74464,
@@ -1959,6 +2022,13 @@
   "match": "Exact",
   "addr": "2771 E Atlantic Blvd, Pompano Beach, FL 33062"
  },
+ "ChIJVTIQodi_kIgRbnRUdOTOv4Y": {
+  "lat": 30.41658,
+  "lng": -87.22177,
+  "src": "census",
+  "match": "Exact",
+  "addr": "415 W Belmont St, Pensacola, FL 32501"
+ },
  "ChIJVVXlxGmUj4ARz0q_L9sDWsc": {
   "lat": 37.63599,
   "lng": -122.05373,
@@ -2008,6 +2078,13 @@
   "match": "Exact",
   "addr": "304 Anastasia Blvd, St. Augustine, FL 32080"
  },
+ "ChIJW909u2MX24gRCH9EPYeHVXU": {
+  "lat": 26.37756,
+  "lng": -81.80806,
+  "src": "census",
+  "match": "Exact",
+  "addr": "24850 S Tamiami Trl, Bonita Springs, FL 34134"
+ },
  "ChIJWQRefx2_2YgR64h290IijGE": {
   "lat": 25.76311,
   "lng": -80.37262,
@@ -2029,6 +2106,13 @@
   "match": "place",
   "addr": "7151 Preston Rd #111a, Frisco, TX 75034"
  },
+ "ChIJWYku70fzwogRi6l2J6EW6pI": {
+  "lat": 28.01952,
+  "lng": -82.76965,
+  "src": "census",
+  "match": "Exact",
+  "addr": "1348 Main St, Dunedin, FL 34698"
+ },
  "ChIJX0X1AKavU4gRUmH15GitfrU": {
   "lat": 36.10382,
   "lng": -80.25977,
@@ -2043,12 +2127,26 @@
   "match": "Non_Exact",
   "addr": "5220 N Sawyer Ave Unit A, Boise, ID 83714"
  },
+ "ChIJX4of2eXjwogR4kKE7NCLm_A": {
+  "lat": 27.8107,
+  "lng": -82.72851,
+  "src": "census",
+  "match": "Exact",
+  "addr": "4299 66th St N, Kenneth City, FL 33709"
+ },
  "ChIJX7UIUBGHj4AR-QL_pKkGE1w": {
   "lat": 37.8125,
   "lng": -122.24733,
   "src": "census",
   "match": "Exact",
   "addr": "3264 Grand Ave, Oakland, CA 94610"
+ },
+ "ChIJXSB-mCf17IgR0NVBtLh4s_w": {
+  "lat": 30.43276,
+  "lng": -84.29182,
+  "src": "nominatim",
+  "match": "unclassified",
+  "addr": "626-4 Railroad Sq, Tallahassee, FL 32310"
  },
  "ChIJXT69gMMFK4cRQEni-PyInp4": {
   "lat": 33.30614,
@@ -3547,6 +3645,13 @@
   "src": "census",
   "match": "Exact",
   "addr": "2101 S 6th St, Milwaukee, WI 53215"
+ },
+ "ChIJy3u4unlLaYcRTFjDpSx9Diw": {
+  "lat": 40.53169,
+  "lng": -105.07689,
+  "src": "census",
+  "match": "Exact",
+  "addr": "4020 S College Ave #3, Fort Collins, CO 80525"
  },
  "ChIJy62QSV5TBogR1Gi3ey3OamQ": {
   "lat": 43.08266,

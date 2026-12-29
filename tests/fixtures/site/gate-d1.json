@@ -12,8 +12,8 @@
     { "place_id": "ChIJGateBare006", "metro": "Ocala", "state": "FL", "total": 61, "components_json": "{}" }
   ],
   "latestPrices": [
-    { "place_id": "ChIJGateRich001", "category": "kava_shell", "item_name": "Shell", "price_usd": 5, "size_oz": null, "shell_equiv": 5 },
-    { "place_id": "ChIJGateMenu003", "category": "kava_shell", "item_name": "Shell", "price_usd": 6, "size_oz": null, "shell_equiv": 6 }
+    { "place_id": "ChIJGateRich001", "category": "kava_shell", "item_name": "Shell", "price_usd": 5, "size_oz": null },
+    { "place_id": "ChIJGateMenu003", "category": "kava_shell", "item_name": "Shell", "price_usd": 6, "size_oz": null }
   ],
   "shellHistory": [],
   "events": [

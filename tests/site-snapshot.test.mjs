@@ -212,7 +212,7 @@ test('buildBars fills the Bar shape', () => {
   assert.deepEqual(a.index, { total: 80.5, components: { price: 20, vibe: 30 } })
   assert.equal(a.website, 'https://kavahaven.example')
   assert.equal(a.menu.items.length, 4)
-  assert.deepEqual(a.menu.items[0], { name: 'Chips', category: 'food', price: 2, size_oz: null, shell_equiv: null })
+  assert.deepEqual(a.menu.items[0], { name: 'Chips', category: 'food', price: 2, size_oz: null })
   assert.deepEqual(
     a.neighbors.map((n) => n.place_id),
     ['ChIJBbbbbb222', 'ChIJCccccc333', 'ChIJEeeeee555'],

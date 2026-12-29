@@ -7,7 +7,6 @@ import { nearest } from './neighbors.mjs'
 import { HISTORY_DAYS } from './queries.mjs'
 import { titleQualifiers } from './title.mjs'
 
-const SHELL_CATS = new Set(['kava_shell', 'kava_double', 'kava_brew', 'kava_shot'])
 const ONE_OFF_GRACE_DAYS = 7
 const MIN_METRO_SHELLS = 3
 
@@ -28,17 +27,7 @@ function daysBefore(day, n) {
   return new Date(Date.parse(`${day}T00:00:00Z`) - n * 86400000).toISOString().slice(0, 10)
 }
 
-// --- Ported from KavaCrawl/kava-proxy (ingest.js shellEquiv, venues.js median/weekStart/obsValue). ---
-
-/** Price per ~4oz shell; null when the row cannot be converted. Same as the worker's ingest.js. */
-export function shellEquiv(category, price, size) {
-  const big = size != null && size > 8
-  if ((category === 'kava_shell' || category === 'kava_double') && big) return (price / size) * 4
-  if (category === 'kava_shell') return price
-  if (category === 'kava_double') return price / 2
-  if ((category === 'kava_brew' || category === 'kava_shot') && size) return (price / size) * 4
-  return null
-}
+// --- Ported from KavaCrawl/kava-proxy (venues.js weekStart). Prices are never converted: pages show what the menu prints. ---
 
 export function median(vals) {
   const s = [...vals].sort((a, b) => a - b)
@@ -51,13 +40,6 @@ export function weekStart(day) {
   const d = new Date(`${day}T00:00:00Z`)
   d.setUTCDate(d.getUTCDate() - ((d.getUTCDay() + 6) % 7))
   return d.toISOString().slice(0, 10)
-}
-
-export function obsValue(r) {
-  if (typeof r.shell_equiv === 'number') return r.shell_equiv
-  if (!SHELL_CATS.has(r.category)) return r.price_usd
-  const size = typeof r.size_oz === 'number' && r.size_oz > 0 ? r.size_oz : null
-  return shellEquiv(r.category, r.price_usd, size)
 }
 
 // --- end of port ---
@@ -82,7 +64,7 @@ function httpUrl(v) {
   return /^https?:\/\/[^\s]+$/i.test(s) ? s : null
 }
 
-/** Lowest listed `price_usd` among a bar's latest kava_shell rows (the menu's own price, not a per-4oz equivalent); null if none. */
+/** Lowest listed `price_usd` among a bar's latest kava_shell rows (the menu's own price); null if none. */
 function shellOf(latest) {
   let best = null
   for (const r of latest ?? []) {
@@ -100,7 +82,6 @@ function menuOf(latest) {
     category: r.category,
     price: r.price_usd,
     size_oz: r.size_oz ?? null,
-    shell_equiv: r.shell_equiv ?? null,
   }))
   items.sort((a, b) => cmp(a.category, b.category) || a.price - b.price || cmp(a.name, b.name))
   return { items }

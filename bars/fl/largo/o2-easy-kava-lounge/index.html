@@ -288,7 +288,7 @@ nav .btn.go svg{width:12px;height:12px}
   .wm{background:linear-gradient(90deg,#f6efe2,#f6efe2);-webkit-background-clip:text;background-clip:text}
 }
 </style>
-<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BarOrPub","@id":"https://kavacrawl.app/bars/fl/largo/o2-easy-kava-lounge/#bar","name":"O2 Easy Kava Lounge","url":"https://kavacrawl.app/bars/fl/largo/o2-easy-kava-lounge/","telephone":"+17274085173","address":{"@type":"PostalAddress","streetAddress":"13433 S Belcher Rd","addressLocality":"Largo","addressRegion":"FL","postalCode":"33771","addressCountry":"US"},"geo":{"@type":"GeoCoordinates","latitude":27.8952986,"longitude":-82.74506699999999},"openingHoursSpecification":[{"@type":"OpeningHoursSpecification","dayOfWeek":["Monday","Tuesday","Wednesday"],"opens":"07:00","closes":"23:00"},{"@type":"OpeningHoursSpecification","dayOfWeek":["Thursday","Friday"],"opens":"07:00","closes":"00:00"},{"@type":"OpeningHoursSpecification","dayOfWeek":["Saturday"],"opens":"08:00","closes":"00:00"},{"@type":"OpeningHoursSpecification","dayOfWeek":["Sunday"],"opens":"09:00","closes":"23:00"}],"hasMenu":{"@type":"Menu","hasMenuItem":[{"@type":"MenuItem","name":"A Local Spot 10 Years Strong","offers":{"@type":"Offer","price":"4.00","priceCurrency":"USD"}},{"@type":"MenuItem","name":"Monday - 207 Off for Service Industry","offers":{"@type":"Offer","price":"5.00","priceCurrency":"USD"}},{"@type":"MenuItem","name":"T Wednesday","offers":{"@type":"Offer","price":"6.00","priceCurrency":"USD"}},{"@type":"MenuItem","name":"Unday","offers":{"@type":"Offer","price":"25.00","priceCurrency":"USD"}}]},"sameAs":"http://www.vapeslargo.com/"},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Florida","item":"https://kavacrawl.app/bars/fl/"},{"@type":"ListItem","position":2,"name":"Largo","item":"https://kavacrawl.app/bars/fl/largo/"},{"@type":"ListItem","position":3,"name":"O2 Easy Kava Lounge","item":"https://kavacrawl.app/bars/fl/largo/o2-easy-kava-lounge/"}]}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BarOrPub","@id":"https://kavacrawl.app/bars/fl/largo/o2-easy-kava-lounge/#bar","name":"O2 Easy Kava Lounge","url":"https://kavacrawl.app/bars/fl/largo/o2-easy-kava-lounge/","telephone":"+17274085173","address":{"@type":"PostalAddress","streetAddress":"13433 S Belcher Rd","addressLocality":"Largo","addressRegion":"FL","postalCode":"33771","addressCountry":"US"},"geo":{"@type":"GeoCoordinates","latitude":27.8952986,"longitude":-82.74506699999999},"openingHoursSpecification":[{"@type":"OpeningHoursSpecification","dayOfWeek":["Monday","Tuesday","Wednesday"],"opens":"07:00","closes":"23:00"},{"@type":"OpeningHoursSpecification","dayOfWeek":["Thursday","Friday"],"opens":"07:00","closes":"00:00"},{"@type":"OpeningHoursSpecification","dayOfWeek":["Saturday"],"opens":"08:00","closes":"00:00"},{"@type":"OpeningHoursSpecification","dayOfWeek":["Sunday"],"opens":"09:00","closes":"23:00"}],"hasMenu":{"@type":"Menu","hasMenuItem":[{"@type":"MenuItem","name":"Kava (quad)","offers":{"@type":"Offer","price":"16.00","priceCurrency":"USD"}},{"@type":"MenuItem","name":"Kava (double)","offers":{"@type":"Offer","price":"8.00","priceCurrency":"USD"}},{"@type":"MenuItem","name":"Kava (single)","offers":{"@type":"Offer","price":"4.00","priceCurrency":"USD"}},{"@type":"MenuItem","name":"K-Tea (red, green or white) (single)","offers":{"@type":"Offer","price":"6.00","priceCurrency":"USD"}},{"@type":"MenuItem","name":"K-Tea (red, green or white) (double)","offers":{"@type":"Offer","price":"12.00","priceCurrency":"USD"}}]},"sameAs":"http://www.vapeslargo.com/"},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Florida","item":"https://kavacrawl.app/bars/fl/"},{"@type":"ListItem","position":2,"name":"Largo","item":"https://kavacrawl.app/bars/fl/largo/"},{"@type":"ListItem","position":3,"name":"O2 Easy Kava Lounge","item":"https://kavacrawl.app/bars/fl/largo/o2-easy-kava-lounge/"}]}]}</script>
 </head>
 <body>
 <div class="wrap">
@@ -335,10 +335,11 @@ nav .btn.go svg{width:12px;height:12px}
   <section class="panel" id="menu" aria-labelledby="menu-h">
     <header><h2 id="menu-h">Menu</h2><p>Latest prices we have</p></header>
     <ul class="menu">
-      <li><span class="nm">A Local Spot 10 Years Strong</span><span class="price">$4.00</span></li>
-      <li><span class="nm">Monday - 207 Off for Service Industry</span><span class="price">$5.00</span></li>
-      <li><span class="nm">T Wednesday</span><span class="price">$6.00</span></li>
-      <li><span class="nm">Unday</span><span class="price">$25.00</span></li>
+      <li class="sel"><span><span class="nm">Kava (single)</span><span class="sub">The price the map uses</span></span><span class="price">$4.00</span></li>
+      <li><span class="nm">Kava (quad)</span><span class="price">$16.00</span></li>
+      <li><span class="nm">Kava (double)</span><span class="price">$8.00</span></li>
+      <li><span class="nm">K-Tea (red, green or white) (single)</span><span class="price">$6.00</span></li>
+      <li><span class="nm">K-Tea (red, green or white) (double)</span><span class="price">$12.00</span></li>
     </ul>
   </section>
   <section class="panel" id="event-days" aria-labelledby="event-days-h">
@@ -358,19 +359,25 @@ nav .btn.go svg{width:12px;height:12px}
   </div>
   </div>
   <aside class="bar-side" aria-label="More about this bar">
+  <section id="compare" aria-labelledby="compare-h">
+    <div class="divider"><h2 class="cta-tag" id="compare-h">// how it compares</h2></div>
+    <div class="cmp">
+    <div class="stat span2"><b>$4.00</b><span>Lowest shell price on the menu</span></div>
+    </div>
+  </section>
   <section class="panel near-panel" id="nearby" aria-labelledby="nearby-h">
     <header><h2 id="nearby-h">Nearby bars</h2><p>Closest, in a straight line</p></header>
     <ul class="near">
-      <li><a href="/bars/fl/largo/dharma-coffee-and-kava/"><span class="nm">Dharma Coffee &amp; Kava</span><span class="meta"><span class="score" title="KavaCrawl Index">71</span></span><span class="sub">0.9 mi</span></a></li>
-      <li><a href="/bars/fl/largo/java-kava-cafe/"><span class="nm">Java Kava Cafe</span><span class="sub">1 mi</span></a></li>
+      <li><a href="/bars/fl/largo/dharma-coffee-and-kava/"><span class="nm">Dharma Coffee &amp; Kava</span><span class="meta"><span class="price">$3.50</span><span class="score" title="KavaCrawl Index">71</span></span><span class="sub">0.9 mi</span></a></li>
+      <li><a href="/bars/fl/largo/java-kava-cafe/"><span class="nm">Java Kava Cafe</span><span class="meta"><span class="price">$6.00</span></span><span class="sub">1 mi</span></a></li>
       <li><a href="/bars/fl/largo/all-5-elements-kava-lounge/"><span class="nm">All 5 Elements Kava Lounge</span><span class="sub">1.2 mi</span></a><ul class="near-ev" aria-label="Weekly events at All 5 Elements Kava Lounge"><li><b>Mon</b> Tarot readings<small> 12 PM</small></li><li><b>Mon</b> Dound Bowl Healing<small> 7 PM</small></li><li class="more-ev">and 7 more weekly events</li></ul></li>
     </ul>
   </section>
   <section class="cta-card">
     <div class="cta-copy">
-      <div class="cta-tag">// help build the map</div>
-      <b>Been to O2 Easy Kava Lounge? Add the shell price</b>
-      <p>One price lights this bar up on the map for the next person.</p>
+      <div class="cta-tag">// take it with you</div>
+      <b>See O2 Easy Kava Lounge on the map</b>
+      <p>Set a budget, compare every bar nearby and get directions, all without an account.</p>
     </div>
     <div class="cta-act">
       <a class="btn go big" href="https://apps.apple.com/us/app/kavacrawl/id6772610237">Open in KavaCrawl <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4"/></svg></a>

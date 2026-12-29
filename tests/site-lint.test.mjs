@@ -93,7 +93,6 @@ test('stress set: long, emoji, quoted and chain names render within the limits w
       item_name: 'Shell',
       price_usd: 5 + (p.lat % 1),
       size_oz: null,
-      shell_equiv: null,
     })),
     shellHistory: [],
     events: places.map((p) => ({

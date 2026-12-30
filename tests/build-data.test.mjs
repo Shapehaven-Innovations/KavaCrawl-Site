@@ -65,6 +65,23 @@ test('build-data writes the refreshed list', () => {
   assert.equal(r.row('p1').price, 6)
 })
 
+test('build-data takes a ranked bar score from the rankings and its shell price from its menu', () => {
+  const r = run() // the stub's rankings say $5, its menus $6
+  assert.deepEqual([r.row('p0').idx, r.row('p0').price, r.row('p0').updated], [50, 6, '2026-02-02'])
+})
+
+test('build-data shows no shell price for a ranked bar whose menu has none', () => {
+  const r = run({ STUB_VENUES: '404' })
+  assert.equal(r.status, 0, r.out)
+  assert.deepEqual([r.row('p0').idx, r.row('p0').price], [50, null])
+})
+
+test('build-data keeps the committed price of a ranked bar whose lookup fails', () => {
+  const r = run({ STUB_BAD: 'p0' })
+  assert.equal(r.status, 0, r.out)
+  assert.deepEqual([r.row('p0').idx, r.row('p0').price], [50, 7])
+})
+
 test('build-data refuses a list much smaller than the committed one', () => {
   const r = run({}, pipeline.slice(0, 5))
   assert.notEqual(r.status, 0)

@@ -7,8 +7,8 @@
 //   exits non-zero and leaves mapdata/venues.json alone.
 // - Up to MAX_LOOKUP_FAILURES single-bar lookups may fail: those bars keep their committed score and
 //   price, with a warning. More than that exits non-zero in the same way.
-// - Ranked bars come from /rankings (Index score, shell price). Every other bar in the pipeline list
-//   is read from /venues/:id (shell price only).
+// - Index scores come from /rankings. Every bar's shell price comes from /venues/:id, the same menu rows the bar
+//   pages show: /rankings carries the weekly crawl's own copy, which misses menu fixes made in between.
 // - Every bar is placed by geocoding its street address at build time (scripts/geocode.mjs, cached in
 //   mapdata/geocache.json): US Census first, then Nominatim, then the ZIP centroid. Only ZIP-centroid rows
 //   carry approx:true. A ranked bar whose address cannot be geocoded keeps the API's lat_r/lng_r.
@@ -71,6 +71,29 @@ const prevById = new Map((prev?.venues ?? []).map((v) => [v.id, v]))
 const MAX_LOOKUP_FAILURES = 5
 let lookupFailures = 0
 
+// One bar's /venues/:id record. d is null when it is unknown or the lookup failed; a failed one also has the
+// committed row in kept.
+async function lookup(id, name) {
+  await sleep(250)
+  try {
+    return { d: await get(`/venues/${id}`) }
+  } catch (err) {
+    if (++lookupFailures > MAX_LOOKUP_FAILURES) throw err
+    console.log(`::warning::${err.message}; keeping the committed values for ${name}`)
+    return { d: null, kept: prevById.get(id) }
+  }
+}
+
+// Cheapest shell on the latest menu. Only real prices: a null, missing or non-numeric price must not become 0 in Math.min.
+function shellOf({ d, kept }) {
+  if (kept) return { price: kept.price ?? null, updated: kept.updated ?? null }
+  const shells = (d?.prices?.items ?? [])
+    .filter((i) => i.category === 'kava_shell' && i.price != null)
+    .map((i) => Number(i.price))
+    .filter((p) => Number.isFinite(p) && p > 0)
+  return shells.length ? { price: Math.min(...shells), updated: d.prices.observed_on } : { price: null, updated: null }
+}
+
 const ranked = []
 for (const st of statesIn(pipeline, prev?.venues)) {
   const j = await get(`/rankings?state=${st}`)
@@ -112,8 +135,7 @@ for (const v of ranked) {
     lng: g ? g.lng : v.lng_r,
     geo: g ? g.src : 'lat_r',
     idx: v.total,
-    price: v.shell_price > 0 ? v.shell_price : null,
-    updated: v.price_updated,
+    ...shellOf(await lookup(v.place_id, v.name)),
   })
 }
 if (latrFallback.length) console.log('ranked bars kept at API lat_r/lng_r (no plausible geocode):\n  ' + latrFallback.join('\n  '))
@@ -128,26 +150,14 @@ for (const p of pipeline) {
     skipped++
     continue
   }
-  let d = null,
-    kept = null
-  try {
-    d = await get(`/venues/${p.place_id}`)
-  } catch (err) {
-    if (++lookupFailures > MAX_LOOKUP_FAILURES) throw err
-    kept = prevById.get(p.place_id)
-    console.log(`::warning::${err.message}; keeping the committed values for ${p.name}`)
-  }
-  // Only real prices: a null, missing or non-numeric price must not become 0 in Math.min.
-  const shells = (d?.prices?.items ?? [])
-    .filter((i) => i.category === 'kava_shell' && i.price != null)
-    .map((i) => Number(i.price))
-    .filter((p) => Number.isFinite(p) && p > 0)
+  const found = await lookup(p.place_id, p.name)
+  const { d, kept } = found
   const row = {
     id: p.place_id,
     name: p.name,
     city: addrCity(p) ?? p.city,
     addr: street(p),
-    metro: d?.metro ?? null,
+    metro: (kept ?? d)?.metro ?? null,
     st: m[1],
     lat: g.lat,
     lng: g.lng,
@@ -158,14 +168,10 @@ for (const p of pipeline) {
   }
   row.geo = g.src
   Object.assign(row, {
-    idx: d?.score?.ranked ? d.score.total : null,
-    price: shells.length ? Math.min(...shells) : null,
-    updated: shells.length ? d.prices.observed_on : null,
+    idx: kept ? (kept.idx ?? null) : d?.score?.ranked ? d.score.total : null,
+    ...shellOf(found),
   })
-  if (kept)
-    Object.assign(row, { metro: kept.metro ?? null, idx: kept.idx ?? null, price: kept.price ?? null, updated: kept.updated ?? null })
   byId.set(p.place_id, row)
-  await sleep(250)
 }
 const venues = [...byId.values()]
 const next = { generated: new Date().toISOString().slice(0, 10), venues }

@@ -31,8 +31,8 @@
   "lat": 26.5137,
   "lng": -80.08098,
   "src": "census",
-  "match": "Non_Exact",
-  "addr": "1869 Woolbright Rd, Boynton Beach, FL 33426"
+  "match": "Exact",
+  "addr": "1869 W Woolbright Rd, Boynton Beach, FL 33426"
  },
  "ChIJ-TbCSdDb5ogR8KO_pCpATKE": {
   "lat": 29.21427,
@@ -987,11 +987,11 @@
   "addr": "4337 N Academy Blvd #100, Colorado Springs, CO 80918"
  },
  "ChIJH5kZM-n7wogR3ZPgJkz4pYs": {
-  "lat": 27.87793,
+  "lat": 27.87811,
   "lng": -82.78714,
   "src": "census",
   "match": "Exact",
-  "addr": "11594 Seminole Blvd, Largo, FL 33778"
+  "addr": "11610 Seminole Blvd, Largo, FL 33778"
  },
  "ChIJH9L01J8_24gRC16jFZT1lFw": {
   "lat": 26.68806,
@@ -1831,7 +1831,7 @@
   "lng": -80.09303,
   "src": "census",
   "match": "Exact",
-  "addr": "1878 Dr. Andres Way, Delray Beach, FL 33445"
+  "addr": "1878 Dr. Andres Way Suite 56, Delray Beach, FL 33445"
  },
  "ChIJRZe8hxnDrIkRcVoTOB9HQJ8": {
   "lat": 35.91022,
@@ -2569,11 +2569,11 @@
   "addr": "3301 Boynton Beach Blvd, Boynton Beach, FL 33436"
  },
  "ChIJe-86x-vvwogREucOXHXPvHs": {
-  "lat": 27.93117,
+  "lat": 27.93102,
   "lng": -82.7307,
   "src": "census",
   "match": "Non_Exact",
-  "addr": "17952 US Hwy 19 N, Clearwater, FL 33764"
+  "addr": "17948 US Hwy 19 N, Clearwater, FL 33764"
  },
  "ChIJe2hdHWpp54gRLtF26-CaVCE": {
   "lat": 28.65066,
@@ -3591,11 +3591,11 @@
   "addr": "205 N Banana River Dr Ste 102, Merritt Island, FL 32952"
  },
  "ChIJxZj_LJHNJIgRWXX7wXOEVJk": {
-  "lat": 42.36284,
-  "lng": -83.08257,
+  "lat": 42.35847,
+  "lng": -82.99954,
   "src": "census",
-  "match": "Exact",
-  "addr": "1331 Holden St #101, Detroit, MI 48202"
+  "match": "Non_Exact",
+  "addr": "8016 Kercheval Ave, Detroit, MI 48214"
  },
  "ChIJxbjo5RBzK4cRnv0GuaOSzYU": {
   "lat": 33.62275,

@@ -1,28 +1,32 @@
-// Builds the dashboard aggregates mapdata/venue-stats.json and mapdata/events-stats.json.
+// Builds the dashboard aggregates mapdata/venue-stats.json and mapdata/events-stats.json, and the event rows the
+// KavaCrawl app reads (mapdata/events.json).
 // Usage: node scripts/build-stats.mjs [--dry-run] [--events-file path] [--root dir]
 //
 // - Venues come from mapdata/venues.json, so counts match the home page map.
-// - Event rows come from --events-file (JSON array of {place_id, title, day_of_week}) or, when absent,
+// - Event rows come from --events-file (JSON array of venue_events rows) or, when absent,
 //   from Cloudflare D1 (env CLOUDFLARE_API_TOKEN, CLOUDFLARE_ACCOUNT_ID, D1_DATABASE_ID). Hidden places
 //   are filtered out in the SQL (a NULL hidden flag counts as visible).
 // - A file is written only when its numbers changed and both guards pass (no zero totals, no drop of
 //   more than 30% and no rise of more than 2x from the previous file). Prints one line per file: wrote, unchanged or refused.
 //   Exits non-zero on a refusal or a failed query. --dry-run writes nothing.
-// - Outputs hold aggregates only: no venue names, event titles or place ids.
+// - The two stats files hold aggregates only: no venue names, event titles or place ids. events.json holds the
+//   public rows the bar pages already show.
 import { readFile, writeFile } from 'node:fs/promises'
 import { join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { buildVenueStats } from './lib/venue-stats.mjs'
 import { buildEventStats } from './lib/event-stats.mjs'
+import { buildEventList } from './lib/event-list.mjs'
 import { loadRules } from './lib/event-types.mjs'
 import { checkTotals, sameNumbers } from './lib/guard.mjs'
 import { queryD1 } from './lib/site/d1.mjs'
 
 export const SQL =
-  'SELECT place_id, title, day_of_week FROM venue_events WHERE place_id IN (SELECT place_id FROM places WHERE IFNULL(hidden, 0) = 0)'
+  'SELECT place_id, title, day_of_week, start_time, end_time, is_recurring, start_date, end_date FROM venue_events WHERE place_id IN (SELECT place_id FROM places WHERE IFNULL(hidden, 0) = 0)'
 
 const VENUE_OUT = 'mapdata/venue-stats.json'
 const EVENTS_OUT = 'mapdata/events-stats.json'
+const LIST_OUT = 'mapdata/events.json'
 
 // The only network call: run SQL against D1 through the Cloudflare REST API.
 export async function fetchEventRows(env, fetchFn = fetch) {
@@ -85,10 +89,12 @@ async function main() {
 
   const venueStats = { ...buildVenueStats(venues, population.pop, asOf), vintage: population.vintage, excluded: { noLocation } }
   const eventStats = { ...buildEventStats(events, venueIndex, rules, asOf), vintage: population.vintage }
+  const eventList = buildEventList(events, venueIndex, rules, asOf)
 
   const outputs = [
     { file: VENUE_OUT, next: venueStats, total: (s) => s?.totals?.venues, label: 'venue' },
     { file: EVENTS_OUT, next: eventStats, total: (s) => s?.totals?.events, label: 'event' },
+    { file: LIST_OUT, next: eventList, total: (s) => s?.events?.length, label: 'event list', compact: true },
   ]
   for (const o of outputs) {
     o.prev = await readJson(at(o.file))
@@ -96,7 +102,7 @@ async function main() {
     o.guard = checkTotals(typeof prevTotal === 'number' ? prevTotal : null, o.total(o.next))
   }
 
-  // Both guards must pass before either file is written.
+  // Every guard must pass before any file is written.
   const failed = outputs.filter((o) => !o.guard.ok)
   if (failed.length) {
     const why = failed.map((o) => `${o.label} ${o.guard.reason}`).join('; ')
@@ -109,7 +115,7 @@ async function main() {
       console.log(`unchanged ${o.file}`)
       continue
     }
-    if (!opts.dryRun) await writeFile(at(o.file), JSON.stringify(o.next, null, 2) + '\n')
+    if (!opts.dryRun) await writeFile(at(o.file), JSON.stringify(o.next, null, o.compact ? 0 : 2) + '\n')
     console.log(`wrote ${o.file}${opts.dryRun ? ' (dry run, not saved)' : ''}`)
   }
   return 0

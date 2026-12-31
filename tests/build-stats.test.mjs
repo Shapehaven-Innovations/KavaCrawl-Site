@@ -31,19 +31,21 @@ const run = (args) => spawnSync(process.execPath, [cli, ...args], { encoding: 'u
 const lines = (r) => r.stdout.trim().split('\n')
 
 const rows = [
-  { place_id: venues[0].id, title: 'Trivia Night', day_of_week: 2 },
-  { place_id: venues[0].id, title: 'Open Mic', day_of_week: 4 },
-  { place_id: venues[1].id, title: 'Karaoke', day_of_week: 5 },
-  { place_id: venues[1].id, title: 'Weekly schedule', day_of_week: 1 },
-  { place_id: 'not-on-map', title: 'Trivia', day_of_week: 3 },
+  { place_id: venues[0].id, title: 'Trivia Night', day_of_week: 2, start_time: '19:00', end_time: '21:00', is_recurring: 1 },
+  { place_id: venues[0].id, title: 'Open Mic', day_of_week: 4, start_time: '19:00', end_time: '21:00', is_recurring: 1 },
+  { place_id: venues[1].id, title: 'Karaoke', day_of_week: 5, start_time: '19:00', end_time: '21:00', is_recurring: 1 },
+  { place_id: venues[1].id, title: 'Weekly schedule', day_of_week: 1, start_time: '19:00', end_time: '21:00', is_recurring: 1 },
+  { place_id: 'not-on-map', title: 'Trivia', day_of_week: 3, start_time: '19:00', end_time: '21:00', is_recurring: 1 },
 ]
 
-test('writes both files, then reports unchanged without touching them', () => {
+test('writes every file, then reports unchanged without touching them', () => {
   const root = makeRoot()
   const ev = eventsFile(root, rows)
   const first = run(['--root', root, '--events-file', ev])
   assert.equal(first.status, 0, first.stderr)
-  assert.deepEqual(lines(first), ['wrote mapdata/venue-stats.json', 'wrote mapdata/events-stats.json'])
+  assert.deepEqual(lines(first), ['wrote mapdata/venue-stats.json', 'wrote mapdata/events-stats.json', 'wrote mapdata/events.json'])
+  const list = JSON.parse(readFileSync(join(root, 'mapdata/events.json'), 'utf8')).events
+  assert.equal(list.length, 3)
 
   const vs = JSON.parse(readFileSync(join(root, 'mapdata/venue-stats.json'), 'utf8'))
   const es = JSON.parse(readFileSync(join(root, 'mapdata/events-stats.json'), 'utf8'))
@@ -63,7 +65,11 @@ test('writes both files, then reports unchanged without touching them', () => {
   const m2 = statSync(join(root, 'mapdata/events-stats.json')).mtimeMs
   const second = run(['--root', root, '--events-file', ev])
   assert.equal(second.status, 0, second.stderr)
-  assert.deepEqual(lines(second), ['unchanged mapdata/venue-stats.json', 'unchanged mapdata/events-stats.json'])
+  assert.deepEqual(lines(second), [
+    'unchanged mapdata/venue-stats.json',
+    'unchanged mapdata/events-stats.json',
+    'unchanged mapdata/events.json',
+  ])
   assert.equal(statSync(join(root, 'mapdata/venue-stats.json')).mtimeMs, m1)
   assert.equal(statSync(join(root, 'mapdata/events-stats.json')).mtimeMs, m2)
 })
@@ -77,7 +83,7 @@ test('an empty events file is refused and leaves the files alone', () => {
 
   const r = run(['--root', root, '--events-file', eventsFile(root, [], 'empty.json')])
   assert.notEqual(r.status, 0)
-  assert.ok(lines(r).length === 2 && lines(r).every((l) => l.startsWith('refused: ')), r.stdout)
+  assert.ok(lines(r).length === 3 && lines(r).every((l) => l.startsWith('refused: ')), r.stdout)
   assert.equal(readFileSync(join(root, 'mapdata/events-stats.json'), 'utf8'), before)
   assert.equal(statSync(join(root, 'mapdata/venue-stats.json')).mtimeMs, m1)
   assert.equal(statSync(join(root, 'mapdata/events-stats.json')).mtimeMs, m2)
@@ -87,7 +93,14 @@ test('an event total rise of more than 2x is refused and leaves the files alone'
   const root = makeRoot()
   run(['--root', root, '--events-file', eventsFile(root, rows)])
   const before = readFileSync(join(root, 'mapdata/events-stats.json'), 'utf8')
-  const spike = [0, 1, 2, 3, 4, 5, 6].map((d) => ({ place_id: venues[0].id, title: 'Trivia Night', day_of_week: d }))
+  const spike = [0, 1, 2, 3, 4, 5, 6].map((d) => ({
+    place_id: venues[0].id,
+    title: 'Trivia Night',
+    day_of_week: d,
+    start_time: '19:00',
+    end_time: '21:00',
+    is_recurring: 1,
+  }))
   const r = run(['--root', root, '--events-file', eventsFile(root, spike, 'spike.json')])
   assert.notEqual(r.status, 0)
   assert.ok(
@@ -118,9 +131,10 @@ test('--dry-run writes nothing', () => {
   const root = makeRoot()
   const r = run(['--root', root, '--events-file', eventsFile(root, rows), '--dry-run'])
   assert.equal(r.status, 0, r.stderr)
-  assert.equal(lines(r).length, 2)
+  assert.equal(lines(r).length, 3)
   assert.equal(existsSync(join(root, 'mapdata/venue-stats.json')), false)
   assert.equal(existsSync(join(root, 'mapdata/events-stats.json')), false)
+  assert.equal(existsSync(join(root, 'mapdata/events.json')), false)
 })
 
 const env = { CLOUDFLARE_API_TOKEN: 'tok', CLOUDFLARE_ACCOUNT_ID: 'acc', D1_DATABASE_ID: 'db' }
@@ -143,7 +157,7 @@ test('fetchEventRows posts the SQL and returns result[0].results', async () => {
   assert.deepEqual(JSON.parse(call.opts.body), { sql: SQL })
   assert.equal(
     SQL,
-    'SELECT place_id, title, day_of_week FROM venue_events WHERE place_id IN (SELECT place_id FROM places WHERE IFNULL(hidden, 0) = 0)',
+    'SELECT place_id, title, day_of_week, start_time, end_time, is_recurring, start_date, end_date FROM venue_events WHERE place_id IN (SELECT place_id FROM places WHERE IFNULL(hidden, 0) = 0)',
   )
 })
 

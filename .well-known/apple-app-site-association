@@ -1,0 +1,10 @@
+{
+  "applinks": {
+    "details": [
+      {
+        "appIDs": ["P9Z5QB8965.org.ShapehavenInnovations.KavaCrawl"],
+        "components": [{ "/": "/bars/?*/?*/?*", "comment": "One bar's page. State and city pages stay on the web." }]
+      }
+    ]
+  }
+}
